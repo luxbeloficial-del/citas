@@ -1,5 +1,8 @@
 import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, confirmSheet, calm, wait, myTz } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
+import { movil, vivir, fotoServicio } from './movil.js'
+
+const chico = matchMedia('(max-width:759px)')
 
 const qs = new URLSearchParams(location.search)
 const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.get('n') || ''
@@ -34,13 +37,16 @@ function show(html, back) {
 }
 const today = () => dayKey(Date.now(), B.timezone)
 const openOn = k => B.hours.some(h => h.weekday === weekday(k)) && !B.time_off.some(o => k >= o.start && k <= o.end)
-const head = (t, sub) => `<header class="bar"><button class="round" data-back aria-label="Volver">${ico('chevron-left')}</button><div><h1>${esc(t)}</h1>${sub ? `<p>${sub}</p>` : ''}</div></header>`
+const head = (t, sub, u) => `<header class="bar"><button class="round" data-back aria-label="Volver">${ico('chevron-left')}</button><div><h1>${esc(t)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${u ? `<img class="mini" src="${esc(u)}" alt="">` : ''}</header>`
 const tzNote = () => time(Date.now(), B.timezone) !== time(Date.now(), myTz()) ? `<p class="note">Las horas están en el horario local del negocio (${esc(B.timezone.split('/').pop().replace(/_/g, ' '))}).</p>` : ''
 
 function home(back) {
   moving = false
-  show(PLANTILLAS[dz](sitio(B, dz, demo)), back)
+  const x = sitio(B, dz, demo)
+  show(chico.matches ? movil(x, dz, demo) : PLANTILLAS[dz](x), back)
+  if (chico.matches) vivir()
 }
+chico.onchange = () => { if ($('.site,.mv')) home() }
 function days() {
   const a = []; for (let i = 0; i <= B.max_days_ahead; i++) a.push(addDays(today(), i))
   return a
@@ -48,7 +54,7 @@ function days() {
 function pick(back) {
   slot = null
   const ds = days(); day = ds.find(openOn)
-  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`)}
+  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, svc.id && fotoServicio(svc, dz))}
     <section class="col"><p class="month" id="month"></p><div class="strip" id="strip">${ds.map(k => `<button data-day="${k}" ${openOn(k) ? '' : 'disabled'} aria-label="${esc(fmtDay(k))}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</div>
     <div id="slots"></div>${tzNote()}</section>`, back)
   if (day) choose(day, true); else $('#slots').innerHTML = '<p class="none">No hay días disponibles por ahora.</p>'

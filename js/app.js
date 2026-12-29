@@ -153,6 +153,14 @@ const clientRow = c => { const n = S.appts.filter(a => a.client_id === c.id && a
 // ---------- Pantallas ----------
 const CATS = ['Belleza', 'Barbería', 'Estética', 'Spa y masajes', 'Salud', 'Uñas', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
 const fotoUrl = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
+async function subirFoto(f) {
+  const u = URL.createObjectURL(f), im = new Image(); im.src = u
+  try { await im.decode() } catch { return null } finally { URL.revokeObjectURL(u) }
+  const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height)
+  const p = `${S.user.id}/${crypto.randomUUID()}.jpg`, blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))
+  await ask(sb.storage.from('fotos').upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })); return p
+}
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
 let hoursDraft = null
 const need = f => (...a) => S.biz ? f(...a) : screen('Falta un paso', `<section class="card">${empty('store', 'Primero ponle nombre a tu negocio', 'Es el primer paso y toma menos de un minuto.', '<button class="btn small" data-go="negocio">Agregar mis datos</button>')}</section>`)
@@ -261,6 +269,7 @@ function serviceSheet(id) {
   sheet(`<h2>${id ? 'Editar servicio' : 'Nuevo servicio'}</h2><form data-f="servicio" data-id="${id || ''}" novalidate>${field('s-n', 'Nombre', `<input id="s-n" name="name" maxlength="60" value="${esc(s.name)}" placeholder="Corte de cabello">`)}
     <div class="duo">${field('s-p', `Precio (${cur()})`, `<input id="s-p" name="price" inputmode="decimal" value="${s.price === '' ? '' : +s.price}" placeholder="0">`)}${field('s-d', 'Duración', select('s-d', 'duration_min', [...new Set([...mins, s.duration_min])].sort((a, b) => a - b).map(m => [m, dur(m)]), s.duration_min))}</div>
     ${field('s-b', 'Pausa después', select('s-b', 'buffer_min', [0, 5, 10, 15, 20, 30, 45, 60].map(m => [m, m ? dur(m) : 'Sin pausa']), s.buffer_min), 'Tiempo para limpiar o prepararte antes del siguiente cliente.')}
+    ${field('s-f', 'Foto <span>(opcional)</span>', `<div class="sfoto">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : ''}<input id="s-f" name="foto" type="file" accept="image/*"></div>`, 'Si no subes una, usamos una de muestra según el nombre del servicio.')}
     ${field('s-t', 'Descripción <span>(opcional)</span>', `<textarea id="s-t" name="description" rows="2" maxlength="200">${esc(s.description)}</textarea>`)}
     <label class="sw line"><input type="checkbox" name="active" ${s.active ? 'checked' : ''}><i></i><span>Mostrar en mi página</span></label>
     <div class="stack"><button class="btn" type="submit">Guardar</button>${id ? `<button type="button" class="btn plain red" data-a="delservice" data-id="${id}">Eliminar servicio</button>` : ''}</div></form>`, 'Servicio')
@@ -306,7 +315,7 @@ const acts = {
     const r = await ask(sb.from('appointments').update({ status: d.s }).eq('id', d.id).select().single())
     S.appts = S.appts.map(a => a.id === r.id ? r : a); closeSheets(); draw(); toast(`Cita: ${STATUS[d.s].toLowerCase()}`)
   },
-  async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; await ask(sb.from('services').delete().eq('id', d.id)); await load(); closeSheets(); drawPanel(true); drawTab(false) },
+  async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; const f = S.services.find(s => s.id === d.id)?.photo; await ask(sb.from('services').delete().eq('id', d.id)); if (f) sb.storage.from('fotos').remove([f]); await load(); closeSheets(); drawPanel(true); drawTab(false) },
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },
   async deloff(d) { await ask(sb.from('time_off').delete().eq('id', d.id)); await load(); drawPanel(true) },
   async cover(d) { await saveBiz({ photos: [d.p, ...S.biz.photos.filter(p => p !== d.p)] }); drawPanel(true) },
@@ -320,7 +329,7 @@ const acts = {
   copyday() { hoursDraft.forEach((h, i) => { if (h.length && i !== 1) hoursDraft[i] = hoursDraft[1].map(t => [...t]) }); $('#hrs').innerHTML = hoursRows(); toast('Horario copiado') },
   password() { sheet(`<h2>Cambiar contraseña</h2><form data-f="password" novalidate><input class="vh" type="text" autocomplete="username" value="${esc(S.user.email)}" tabindex="-1" aria-hidden="true" readonly>${field('p-n', 'Contraseña nueva', '<input id="p-n" name="password" type="password" autocomplete="new-password" maxlength="72">', 'Mínimo 8 caracteres.')}${field('p-r', 'Escríbela otra vez', '<input id="p-r" name="repeat" type="password" autocomplete="new-password" maxlength="72">')}<button class="btn" type="submit">Guardar contraseña</button></form>`, 'Cambiar contraseña') },
   async logout() { closeSheets(); if (await confirmSheet('¿Cerrar sesión?', 'Para volver a entrar necesitas tu correo y tu contraseña.', 'Cerrar sesión', false)) await sb.auth.signOut({ scope: 'local' }) },
-  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { if (S.biz?.photos?.length) await sb.storage.from('fotos').remove(S.biz.photos); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
+  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { const todas = [...(S.biz?.photos || []), ...S.services.map(s => s.photo).filter(Boolean)]; if (todas.length) await sb.storage.from('fotos').remove(todas); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a],[data-go],[data-tab]'); if (!b || b.disabled || !S.user) return
@@ -356,7 +365,10 @@ const forms = {
     const p = Number((f.elements.price.value || '0').replace(',', '.')), v = { name: val(f, 'name'), description: val(f, 'description'), price: p, duration_min: +f.elements.duration_min.value, buffer_min: +f.elements.buffer_min.value, active: f.elements.active.checked }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre del servicio.')
     if (!(p >= 0 && p < 1e9)) return fail(f, 'price', 'El precio debe ser un número.')
+    const nueva = f.elements.foto.files[0], vieja = S.services.find(s => s.id === f.dataset.id)?.photo
+    if (nueva) { v.photo = await subirFoto(nueva); if (!v.photo) return fail(f, 'foto', 'No se pudo abrir esa foto. Prueba con JPG o PNG.') }
     await ask(f.dataset.id ? sb.from('services').update(v).eq('id', f.dataset.id) : sb.from('services').insert({ ...v, business_id: S.biz.id }))
+    if (nueva && vieja) sb.storage.from('fotos').remove([vieja])
     await load(); openStep = null; closeSheets(); drawPanel(true); drawTab(false); toast('Servicio guardado')
   },
   async horario() {
@@ -414,12 +426,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'fts' && t.files.length) busy($('label[for=fts]'), async () => {
     const add = []; let bad = 0
     for (const f of [...t.files].slice(0, 8 - S.biz.photos.length)) {
-      const u = URL.createObjectURL(f), im = new Image(); im.src = u
-      try { await im.decode() } catch { bad++; URL.revokeObjectURL(u); continue }
-      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k
-      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u)
-      const p = `${S.user.id}/${crypto.randomUUID()}.jpg`, blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))
-      await ask(sb.storage.from('fotos').upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })); add.push(p)
+      const p = await subirFoto(f); if (p) add.push(p); else bad++
     }
     if (add.length) await saveBiz({ photos: [...S.biz.photos, ...add] })
     drawPanel(true); toast(bad ? 'Algunas fotos no se pudieron abrir. Prueba con JPG o PNG.' : 'Fotos guardadas')

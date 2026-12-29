@@ -10,7 +10,7 @@ function show(html, dir = 'fwd') {
 const slip = (t, n, s) => `<li><time>${t}</time><span><b>${n}</b><small>${s}</small></span></li>`
 function welcome(dir) {
   const a = [slip('9:00', 'Mariana', 'Corte y peinado'), slip('10:30', 'Diego', 'Barba y corte'), slip('12:00', 'Sofía', 'Manicure en gel'), slip('1:30', 'Andrés', 'Masaje de espalda'), slip('4:00', 'Camila', 'Color completo')].join('')
-  show(`<div class="welcome"><p class="brand"><img src="icon.svg" alt="" width="34" height="34">${APP}</p><div class="roll" aria-hidden="true"><ul>${a}${a}</ul></div><div class="w-foot"><h1>Tu agenda, abierta todo el día</h1><p>Comparte un link y deja que tus clientes reserven solos.</p><button class="btn" id="go">Comenzar</button></div></div>`, dir)
+  show(`<div class="welcome"><div class="fondo" aria-hidden="true">${['belleza', 'barberia', 'spa', 'estetica'].map((n, i) => `<img src="img/m/${n}.jpg" alt="" style="animation-delay:${i * 4 - 1}s" ${i ? '' : 'fetchpriority="high"'}>`).join('')}</div><p class="brand"><img src="icon.svg" alt="" width="34" height="34">${APP}</p><div class="roll" aria-hidden="true"><ul>${a}${a}</ul></div><div class="w-foot"><h1>Tu agenda, abierta todo el día</h1><p>Comparte un link y deja que tus clientes reserven solos.</p><button class="btn" id="go">Comenzar</button></div></div>`, dir)
   $('#go').onclick = () => form()
 }
 function form(dir) {

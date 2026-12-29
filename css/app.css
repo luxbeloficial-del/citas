@@ -25,6 +25,12 @@ h1,h2,h3{font-weight:650;letter-spacing:-.015em;line-height:1.2;text-wrap:balanc
 .err{color:var(--red);font-size:15px;font-weight:500}.err:not(:empty){margin-bottom:14px}
 .pass{position:relative}.pass input{padding-right:50px!important}.pass .round{position:absolute;right:3px;top:2px;color:var(--mute)}.pass [aria-pressed=true]{color:var(--ink)}.fwd{animation:in .42s cubic-bezier(.2,.8,.2,1)}.bwd{animation:in2 .36s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateX(36px)}}@keyframes in2{from{opacity:0;transform:translateX(-36px)}}
 
+/* En celular la entrada es de fotos; en computadora sigue la agenda */
+.fondo{display:none}
+@media(max-width:759px){.welcome{position:relative;justify-content:space-between;background:#1a0a10}.roll{display:none}.fondo{display:block;position:absolute;inset:0}.fondo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:foto 16s infinite}@keyframes foto{0%{opacity:0;transform:scale(1)}6%,25%{opacity:1}32%,100%{opacity:0;transform:scale(1.07)}}.fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 24%,#0000 40%,#1a0a10e0 74%,#1a0a10)}.w-foot{position:relative;margin:0 auto}.w-foot h1{font-size:clamp(42px,13vw,58px);line-height:.98}}
+@media(max-width:759px) and (prefers-reduced-motion:reduce){.fondo img:first-child{opacity:1;animation:none}}
+.sfoto{display:flex;gap:12px;align-items:center}.sfoto img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+
 /* Estructura */
 .shell{height:100%;display:flex;flex-direction:column;transition:transform .36s cubic-bezier(.22,.9,.25,1)}.shell.under{transform:translateX(-22%)}
 #tab{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
