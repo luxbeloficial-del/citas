@@ -1,6 +1,7 @@
-import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, confirmSheet, calm, wait, myTz } from '../js/common.js'
+import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
+import { portada, ajusta } from './portadas.js'
 
 const chico = matchMedia('(max-width:759px)')
 
@@ -8,19 +9,20 @@ const qs = new URLSearchParams(location.search)
 const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.get('n') || ''
 const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, preview = demo || !!forced
 const page = $('#page')
-const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d) })
-let B, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
+const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d.base, d.g) })
+let B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
 
 async function start() {
   try {
-    if (demo) B = sample(forced || 'belleza')
+    if (demo) B = sample(DESIGNS.find(d => d.id === (forced || 'belleza')))
     else if (slug) B = await ask(sb.rpc('booking_page', { p_slug: slug }))
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
-    dz = forced || (DESIGNS.some(x => x.id === B.design) ? B.design : designFor(B.category))
-    if (preview && !B.services.length) B.services = ejemplo(dz).services
-    if (preview && !B.hours.length) B.hours = ejemplo(dz).hours
-    document.body.dataset.d = dz; loadFonts()
+    D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
+    dz = D.base; giro = demo ? D.g : giroDe(B.category)
+    if (preview && !B.services.length) B.services = ejemplo(dz, giro).services
+    if (preview && !B.hours.length) B.hours = ejemplo(dz, giro).hours
+    document.body.dataset.d = dz; if (D.c) document.body.dataset.c = D.c; for (const k in D.v || {}) document.body.style.setProperty(k.includes('-') ? k : '--' + k, D.v[k]); loadFonts()
     document.title = `Reservar en ${B.name}`
     if (token) return await manage()
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
@@ -42,8 +44,10 @@ const tzNote = () => time(Date.now(), B.timezone) !== time(Date.now(), myTz()) ?
 
 function home(back) {
   moving = false
-  const x = sitio(B, dz, demo)
-  show(chico.matches ? movil(x, dz, demo) : PLANTILLAS[dz](x), back)
+  const x = sitio(B, dz, demo, giro)
+  if (D.c) { x.po = portada(x, D); x.cab = `<header class="cab pcab">${x.nombre}${x.nav}</header>` }
+  show(chico.matches ? movil(x, dz, demo, giro) : PLANTILLAS[dz](x), back)
+  if (D.c) ajusta()
   if (chico.matches) vivir()
 }
 chico.onchange = () => { if ($('.site,.mv')) home() }
@@ -54,7 +58,7 @@ function days() {
 function pick(back) {
   slot = null
   const ds = days(); day = ds.find(openOn)
-  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, svc.id && fotoServicio(svc, dz))}
+  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, svc.id && fotoServicio(svc, dz, giro))}
     <section class="col"><p class="month" id="month"></p><div class="strip" id="strip">${ds.map(k => `<button data-day="${k}" ${openOn(k) ? '' : 'disabled'} aria-label="${esc(fmtDay(k))}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</div>
     <div id="slots"></div>${tzNote()}</section>`, back)
   if (day) choose(day, true); else $('#slots').innerHTML = '<p class="none">No hay días disponibles por ahora.</p>'

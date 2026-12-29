@@ -123,13 +123,6 @@ export async function copy(t) {
 }
 
 // ---------- Catálogo de diseños ----------
-export const DESIGNS = [
-  { id: 'barberia', name: 'Barbería', cats: ['Barbería', 'Tatuajes'], text: 'Foto grande de portada, lista de precios como en la pared del local, galería y mapa.' },
-  { id: 'belleza', name: 'Belleza', cats: ['Belleza', 'Uñas', 'Clases'], text: 'Portada a dos columnas, servicios con foto y precio, y fotos del salón.' },
-  { id: 'estetica', name: 'Estética', cats: ['Estética'], text: 'Tratamientos que se despliegan con su duración y precio, más indicaciones para el paciente.' },
-  { id: 'spa', name: 'Spa', cats: ['Spa y masajes', 'Entrenamiento'], text: 'Fotos amplias, rituales presentados uno por uno e información de la visita.' },
-  { id: 'salud', name: 'Salud', cats: ['Salud', 'Mascotas', 'Otro'], text: 'Agenda desde la portada, tabla de consultas, horario y cómo llegar.' }
-]
-export const designFor = cat => DESIGNS.find(d => d.cats.includes(cat))?.id || 'belleza'
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Gilda+Display&family=Jost:wght@400;500;600&family=Marcellus&family=Mulish:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap'
+export { DESIGNS, GIROS, giroDe, designFor } from './disenos.js'
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@115,800&family=Bodoni+Moda:opsz,wght@6..96,500&family=Bowlby+One&family=Italiana&family=Syne:wght@700&family=Young+Serif&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Gilda+Display&family=Jost:wght@400;500;600&family=Marcellus&family=Mulish:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap'
 export function loadFonts() { if ($('#gf')) return; const l = document.createElement('link'); l.id = 'gf'; l.rel = 'stylesheet'; l.href = FONTS; document.head.append(l) }

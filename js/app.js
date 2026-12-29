@@ -1,4 +1,4 @@
-import { APP, sb, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, copy, calm, DESIGNS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
+import { APP, sb, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
 import { auth, stopAuth } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
@@ -180,8 +180,10 @@ const tabs = {
     <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}</div>`
   },
   disenos() {
-    const mio = S.biz ? designFor(S.biz.category) : '', l = [...DESIGNS].sort((a, b) => (b.id === mio) - (a.id === mio))
-    return `${top('Diseños', '', '')}<div class="shop">${l.map(d => `<button class="item" data-go="diseno/${d.id}" aria-label="Diseño ${d.name}${S.biz?.design === d.id ? ', en uso' : ''}"><img src="img/disenos/${d.id}.jpg" alt="" loading="lazy" width="390" height="780"><b>${d.name}</b>${S.biz?.design === d.id ? '<em>En uso</em>' : d.id === mio ? '<em class="ti">Para ti</em>' : ''}</button>`).join('')}</div>`
+    const usa = S.biz?.design, mio = GIROS.includes(S.biz?.category) ? S.biz.category : ''
+    const uno = d => `<button class="item" data-go="diseno/${d.id}" aria-label="${d.g}, diseño ${d.name}${usa === d.id ? ', en uso' : ''}"><img src="img/disenos/${d.id}.webp" alt="" loading="lazy" width="390" height="780"><span><b>${d.name}</b>${usa === d.id ? '<em>En uso</em>' : ''}</span></button>`
+    const sec = g => { const l = DESIGNS.filter(d => d.g === g).sort((a, b) => (b.id === usa) - (a.id === usa)); return `<section class="giro${g === mio ? ' mio' : ''}"><h2>${g}${g === mio ? '<small>Para tu negocio</small>' : ''}</h2><div>${l.map(uno).join('')}</div></section>` }
+    return `${top('Diseños', '', '')}<div class="giros">${[...GIROS].sort((a, b) => (b === mio) - (a === mio)).map(sec).join('')}</div>`
   },
   clientes() {
     if (!S.biz) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Primero agrega la información de tu negocio y aquí guardas a tus clientes', '<button class="btn neg" data-go="negocio">Agregar mi negocio</button>')}`
@@ -254,8 +256,8 @@ const panels = {
   pagina: need(() => S.biz.active ? screen('Mi página', `<section class="card qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button></section>
     <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Diseño', '', 'data-go="disenos"', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir')}${row('camera', 'Fotos', '', 'data-go="fotos"', S.biz.photos?.length || '')}${row('qr-code', 'Descargar código QR', '', 'data-a="dlqr"')}</section><button class="suelto rojo" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide()), 'link'),
   diseno(id) {
-    const d = DESIGNS.find(x => x.id === id) || DESIGNS[0], used = S.biz?.design === d.id
-    return `${top(d.name, `<a class="round" href="r/?demo&d=${d.id}" target="_blank" rel="noopener" aria-label="Ver en pantalla completa">${ico('external-link', 19)}</a>`)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy"><button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
+    const d = DESIGNS.find(x => x.id === id) || DESIGNS[0], used = S.biz?.design === d.id, nf = d.fo?.length || 1, faltan = S.biz ? (S.biz.photos?.length || 0) < nf : false
+    return `${top(d.name, `<a class="round" href="r/?demo&d=${d.id}" target="_blank" rel="noopener" aria-label="Ver en pantalla completa">${ico('external-link', 19)}</a>`)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy">${faltan ? `<p>${nf > 1 ? `Esta portada lleva ${nf} fotos` : 'Las fotos son de muestra'}. Pon las tuyas en Menú, Fotos.</p>` : ''}<button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
   },
   cliente: need(id => {
     const c = S.clients.find(x => x.id === id); if (!c) return screen('Cliente', nada('Este cliente ya no existe', 'Puede que lo hayas borrado.'))
