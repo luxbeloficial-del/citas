@@ -24,7 +24,7 @@ h1,h2,h3{font-weight:650;letter-spacing:-.015em;line-height:1.2;text-wrap:balanc
 .still .seg i{animation:segl .3s cubic-bezier(.2,.8,.2,1)}.still .seg:has([data-m=entrar][aria-pressed=true]) i{animation-name:segr}@keyframes segl{from{transform:translateX(100%)}}@keyframes segr{from{transform:none}}
 .code{font-size:28px!important;letter-spacing:.3em;font-weight:600;text-align:center;min-height:64px!important;font-variant-numeric:tabular-nums}.code.no{animation:no .35s}@keyframes no{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 .err{color:var(--red);font-size:15px;font-weight:500}.err:not(:empty){margin-bottom:14px}
-.waitbox{background:#fff4dc;border-radius:12px;padding:14px 16px 4px;margin:12px 0;font-size:15px}#have{display:block}.fwd{animation:in .42s cubic-bezier(.2,.8,.2,1)}.bwd{animation:in2 .36s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateX(36px)}}@keyframes in2{from{opacity:0;transform:translateX(-36px)}}
+.waitbox{background:#fff4dc;border-radius:12px;padding:14px 16px;margin:12px 0;font-size:15px}#have{display:block}.fwd{animation:in .42s cubic-bezier(.2,.8,.2,1)}.bwd{animation:in2 .36s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateX(36px)}}@keyframes in2{from{opacity:0;transform:translateX(-36px)}}
 
 /* Estructura */
 .shell{height:100%;display:flex;flex-direction:column;transition:transform .36s cubic-bezier(.22,.9,.25,1)}.shell.under{transform:translateX(-22%)}
