@@ -1,9 +1,9 @@
-import { APP, sb, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, copy, wait, calm, DESIGNS, loadFonts, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
+import { APP, sb, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, copy, wait, calm, DESIGNS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
 import { auth, stopAuth } from './auth.js'
 
 const app = $('#app')
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, '')
-const S = { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, kind: 'Todos', q: '' }
+const S = { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '' }
 const tz = () => S.biz?.timezone || myTz()
 const today = () => dayKey(Date.now(), tz())
 const link = () => `${BASE}r/?${S.biz.slug}`
@@ -73,7 +73,6 @@ function drawTab(anim) {
   $$('[data-tab]').forEach(b => b.dataset.tab === lastTab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'))
   if (anim) { t.scrollTop = 0; t.classList.remove('enter'); t.offsetWidth; t.classList.add('enter') } else { t.classList.remove('enter'); t.scrollTop = y }
   if (lastTab === 'reservas') { if (st != null && !anim) $('.strip').scrollLeft = st; else center(false) }
-  if (lastTab === 'disenos') loadFonts()
 }
 function drawPanel(force) {
   const p = $('#panel'), r = route()
@@ -103,7 +102,7 @@ function steps() {
     { t: 'Ponle nombre a tu negocio', d: 'Nombre, teléfono y dirección. También eliges cómo se lee tu link.', b: 'Agregar mis datos', go: 'negocio', ok: !!b },
     { t: 'Agrega tus servicios', d: 'Qué ofreces, cuánto dura y cuánto cuesta. Con uno ya puedes empezar.', b: 'Agregar servicio', go: 'servicios', ok: S.services.some(s => s.active) },
     { t: 'Marca tu horario', d: 'Tus clientes solo verán horas libres dentro de los días que atiendes.', b: 'Poner horario', go: 'horario', ok: S.hours.length > 0 },
-    { t: 'Elige el diseño de tu página', d: 'Hay ocho estilos en la tienda. Puedes cambiarlo cuando quieras.', b: 'Ver diseños', go: 'disenos', ok: !!b?.design },
+    { t: 'Elige el diseño de tu página', d: 'Belleza, barbería, estética, spa o salud. Puedes cambiarlo cuando quieras.', b: 'Ver diseños', go: 'disenos', ok: !!b?.design },
     { t: 'Define tus reglas', d: 'Con cuánta anticipación reservan, hasta cuándo cancelan y si confirmas tú cada cita.', b: 'Revisar reglas', go: 'reglas', ok: !!b?.rules_done },
     { t: 'Activa tu link', d: 'Tu página queda abierta y empiezas a recibir reservas.', b: 'Activar mi link', act: 'activate', ok: !!b?.active }
   ]
@@ -134,9 +133,9 @@ const tabs = {
     ${list.length ? list.map(a => apptRow(a)).join('') : empty('calendar-days', 'Sin citas este día', S.biz?.active ? 'Comparte tu link para que te reserven.' : 'Cuando actives tu link, las reservas llegarán aquí.')}</section></div>`
   },
   disenos() {
-    const kinds = ['Todos', ...new Set(DESIGNS.map(d => d.kind))], l = DESIGNS.filter(d => S.kind === 'Todos' || d.kind === S.kind)
-    return `<header class="big"><h1>Tienda de diseños</h1><p>Elige cómo se ve tu página de reservas. Todos son gratis.</p></header><div class="chips">${kinds.map(k => `<button data-a="kind" data-k="${k}" aria-pressed="${k === S.kind}">${k}</button>`).join('')}</div>
-    <div class="shop">${l.map(d => `<button class="item" data-go="diseno/${d.id}">${mini(d.id)}<span><b>${d.name}</b>${S.biz?.design === d.id ? '<em>En uso</em>' : `<small>${d.kind}</small>`}</span></button>`).join('')}</div>`
+    const rec = S.biz ? designFor(S.biz.category) : '', l = [...DESIGNS].sort((a, b) => (b.id === rec) - (a.id === rec))
+    return `<header class="big"><h1>Tienda de diseños</h1><p>Páginas completas para tu negocio. Todas son gratis.</p></header>
+    <div class="shop">${l.map(d => `<button class="item" data-go="diseno/${d.id}"><img src="img/disenos/${d.id}.jpg" alt="Página de ${d.name}" loading="lazy" width="390" height="560"><span><b>${d.name}</b>${S.biz?.design === d.id ? '<em>En uso</em>' : d.id === rec ? '<em class="rec">Para ti</em>' : ''}</span></button>`).join('')}</div>`
   },
   clientes() {
     return `<header class="big"><h1>Clientes</h1>${S.biz ? `<button class="round solid" data-a="editclient" aria-label="Agregar cliente">${ico('plus', 22)}</button>` : ''}</header><div class="wrap">
@@ -150,10 +149,10 @@ function clientList() {
   return l.length ? l.map(clientRow).join('') : `<p class="nores">Nadie coincide con “${esc(S.q)}”.</p>`
 }
 const clientRow = c => { const n = S.appts.filter(a => a.client_id === c.id && a.status !== 'cancelled').length; return `<button class="row" data-go="cliente/${c.id}">${avatar(c.name)}<span><b>${esc(c.name)}</b><small>${esc(c.phone || 'Sin teléfono')}</small></span><small class="mute">${n} ${n === 1 ? 'cita' : 'citas'}</small></button>` }
-const mini = id => `<span class="mini" data-d="${id}" aria-hidden="true"><span class="m-top"><i>${esc(initials(S.biz?.name || 'Tu Negocio'))}</i><b>${esc(S.biz?.name || 'Tu negocio')}</b></span><span class="m-list">${(S.services.length ? S.services.slice(0, 3).map(s => s.name) : ['Corte', 'Color', 'Manicure']).map(n => `<span><u>${esc(n)}</u></span>`).join('')}</span><span class="m-btn">Reservar</span></span>`
 
 // ---------- Pantallas ----------
-const CATS = ['Barbería', 'Belleza', 'Uñas', 'Spa y masajes', 'Salud', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
+const CATS = ['Belleza', 'Barbería', 'Estética', 'Spa y masajes', 'Salud', 'Uñas', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
+const fotoUrl = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
 let hoursDraft = null
 const need = f => (...a) => S.biz ? f(...a) : screen('Falta un paso', `<section class="card">${empty('store', 'Primero ponle nombre a tu negocio', 'Es el primer paso y toma menos de un minuto.', '<button class="btn small" data-go="negocio">Agregar mis datos</button>')}</section>`)
@@ -173,6 +172,10 @@ const panels = {
       ${field('b-tz', 'Zona horaria', select('b-tz', 'timezone', [...new Set([z, myTz(), ...(Intl.supportedValuesOf?.('timeZone') || []).filter(t => /^(America|Europe|Atlantic)\//.test(t))])].map(t => [t, t.replace(/_/g, ' ')]), z))}
       <button class="btn" type="submit">Guardar</button></form>`)
   },
+  fotos: need(() => { const f = S.biz.photos || []
+    return screen('Fotos', `<p class="hint out">La primera es la portada de tu página. Las demás salen en la galería. Si no subes ninguna, usamos fotos de muestra en la portada.</p>
+      ${f.length ? `<div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="btn small line" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b>Portada</b>'}<button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 19)}</button></figure>`).join('')}</div>` : `<section class="card">${empty('camera', 'Sube fotos de tu negocio', 'Tu local, tu equipo trabajando y tus resultados.')}</section>`}
+      ${f.length < 8 ? `<label class="btn" for="fts">${ico('plus', 20)}Agregar fotos</label><input class="vh" id="fts" type="file" accept="image/*" multiple>` : '<p class="hint out">Llegaste al máximo de 8 fotos.</p>'}`) }),
   servicios: need(() => screen('Servicios', `<section class="card">${S.services.length ? S.services.map(s => `<button class="row" data-a="editservice" data-id="${s.id}"><span><b>${esc(s.name)}</b><small>${dur(s.duration_min)}${s.buffer_min ? ` + ${dur(s.buffer_min)} de pausa` : ''}${s.active ? '' : ' · Oculto'}</small></span><b>${price(s.price, cur())}</b>${ico('chevron-right', 18)}</button>`).join('') : empty('scissors', 'Agrega tu primer servicio', 'Por ejemplo: corte, manicure, consulta o clase.')}</section><button class="btn" data-a="editservice">${ico('plus', 20)}Agregar servicio</button>`)),
   horario: need(() => {
     hoursDraft = [0, 1, 2, 3, 4, 5, 6].map(d => S.hours.filter(h => h.weekday === d).map(h => [h.opens.slice(0, 5), h.closes.slice(0, 5)]))
@@ -190,10 +193,10 @@ const panels = {
       ${field('r-p', 'Mensaje para tus clientes <span>(opcional)</span>', `<textarea id="r-p" name="policy" rows="3" maxlength="400" placeholder="Ejemplo: llega 5 minutos antes de tu cita.">${esc(b.policy)}</textarea>`)}
       <button class="btn" type="submit">Guardar reglas</button></form>`) }),
   pagina: need(() => S.biz.active ? screen('Mi página', `<section class="card pad qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><div class="duo"><button class="btn line" data-a="copy">${ico('copy', 20)}Copiar</button><button class="btn" data-a="share">${ico('share-2', 20)}Compartir</button></div></section>
-    <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Cambiar diseño', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Clásico', 'data-go="disenos"')}${row('qr-code', 'Descargar código QR', 'Para imprimir y ponerlo en tu local', 'data-a="dlqr"')}</section><button class="btn plain red" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide())),
+    <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Cambiar diseño', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir', 'data-go="disenos"')}${row('camera', 'Fotos', 'Portada y galería de tu página', 'data-go="fotos"')}${row('qr-code', 'Descargar código QR', 'Para imprimir y ponerlo en tu local', 'data-a="dlqr"')}</section><button class="btn plain red" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide())),
   diseno(id) {
     const d = DESIGNS.find(x => x.id === id) || DESIGNS[0], used = S.biz?.design === d.id
-    return `${top(d.name)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy"><p>${d.text}</p><button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
+    return `${top(d.name)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy"><p>${d.text} <a href="r/?demo&d=${d.id}" target="_blank" rel="noopener">Ver en pantalla completa</a></p><button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
   },
   cliente: need(id => {
     const c = S.clients.find(x => x.id === id); if (!c) return screen('Cliente', `<section class="card">${empty('users', 'Este cliente ya no existe', 'Puede que lo hayas borrado.')}</section>`)
@@ -240,7 +243,7 @@ const after = {
 
 // ---------- Hojas ----------
 function menuSheet() {
-  const g = [[['link-2', 'Mi página', 'pagina'], ['scissors', 'Servicios', 'servicios'], ['clock-3', 'Horario', 'horario'], ['plane', 'Días libres', 'libres'], ['sliders-horizontal', 'Reglas de reserva', 'reglas'], ['chart-no-axes-column', 'Reportes', 'reportes']], [['store', 'Datos del negocio', 'negocio'], ['user', 'Perfil', 'perfil'], ['bell', 'Notificaciones', 'notificaciones'], ['circle-help', 'Ayuda', 'ayuda']]]
+  const g = [[['link-2', 'Mi página', 'pagina'], ['camera', 'Fotos', 'fotos'], ['scissors', 'Servicios', 'servicios'], ['clock-3', 'Horario', 'horario'], ['plane', 'Días libres', 'libres'], ['sliders-horizontal', 'Reglas de reserva', 'reglas'], ['chart-no-axes-column', 'Reportes', 'reportes']], [['store', 'Datos del negocio', 'negocio'], ['user', 'Perfil', 'perfil'], ['bell', 'Notificaciones', 'notificaciones'], ['circle-help', 'Ayuda', 'ayuda']]]
   const o = sheet(`<h2>Menú</h2><div class="menu">${g.map(l => `<div>${l.map(([i, n, h]) => `<button data-go="${h}">${ico(i)}<span>${n}</span>${h === 'notificaciones' && unread() ? `<i>${unread()}</i>` : ''}</button>`).join('')}</div>`).join('')}<div><button data-a="logout">${ico('log-out')}<span>Cerrar sesión</span></button></div></div>`, 'Menú')
   const t = $('[data-tab=menu]'); t.classList.add('x'); const c = o.close; o.close = () => { t.classList.remove('x'); c() }; $('.shade', o.el).onclick = o.close
 }
@@ -287,7 +290,6 @@ const acts = {
     const i = +d.i, next = steps().findIndex(s => !s.ok); openStep = (openStep ?? next) === i ? -1 : i
     $$('.guide li').forEach((li, n) => { const on = n === openStep; li.classList.toggle('open', on); $('.g-row', li).setAttribute('aria-expanded', on); $('.btn', li).tabIndex = on ? 0 : -1 })
   },
-  kind: d => { S.kind = d.k; drawTab(false); $('.shop').classList.add('swap') },
   appt: d => apptSheet(d.id), note: d => d.id && apptSheet(d.id),
   newappt: d => bookSheet(d.client), editservice: d => serviceSheet(d.id), editclient: d => clientSheet(d.id),
   copy: () => copy(link()), view: () => open(link(), '_blank', 'noopener'),
@@ -307,6 +309,8 @@ const acts = {
   async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; await ask(sb.from('services').delete().eq('id', d.id)); await load(); closeSheets(); drawPanel(true); drawTab(false) },
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },
   async deloff(d) { await ask(sb.from('time_off').delete().eq('id', d.id)); await load(); drawPanel(true) },
+  async cover(d) { await saveBiz({ photos: [d.p, ...S.biz.photos.filter(p => p !== d.p)] }); drawPanel(true) },
+  async delfoto(d) { if (!await confirmSheet('¿Quitar esta foto?', 'Dejará de verse en tu página.', 'Quitar')) return; await saveBiz({ photos: S.biz.photos.filter(p => p !== d.p) }); drawPanel(true); await sb.storage.from('fotos').remove([d.p]) },
   async nologo() { await saveBiz({ logo: null }); drawPanel(true); drawTab(false) },
   addturn(d) {
     const h = hoursDraft[d.d]
@@ -316,7 +320,7 @@ const acts = {
   copyday() { hoursDraft.forEach((h, i) => { if (h.length && i !== 1) hoursDraft[i] = hoursDraft[1].map(t => [...t]) }); $('#hrs').innerHTML = hoursRows(); toast('Horario copiado') },
   password() { sheet(`<h2>Cambiar contraseña</h2><form data-f="password" novalidate><input class="vh" type="text" autocomplete="username" value="${esc(S.user.email)}" tabindex="-1" aria-hidden="true" readonly>${field('p-n', 'Contraseña nueva', '<input id="p-n" name="password" type="password" autocomplete="new-password" maxlength="72">', 'Mínimo 8 caracteres.')}${field('p-r', 'Escríbela otra vez', '<input id="p-r" name="repeat" type="password" autocomplete="new-password" maxlength="72">')}<button class="btn" type="submit">Guardar contraseña</button></form>`, 'Cambiar contraseña') },
   async logout() { closeSheets(); if (await confirmSheet('¿Cerrar sesión?', 'Para volver a entrar necesitas tu correo y tu contraseña.', 'Cerrar sesión', false)) await sb.auth.signOut({ scope: 'local' }) },
-  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
+  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { if (S.biz?.photos?.length) await sb.storage.from('fotos').remove(S.biz.photos); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a],[data-go],[data-tab]'); if (!b || b.disabled || !S.user) return
@@ -407,6 +411,19 @@ document.addEventListener('change', e => {
   if (t.dataset.hd) { hoursDraft[t.dataset.hd] = t.checked ? [['09:00', '18:00']] : []; $('#hrs').innerHTML = hoursRows(); $(`[data-hd="${t.dataset.hd}"]`).focus({ preventScroll: true }) }
   else if (t.id === 'n-c') $('#n-new').hidden = !!t.value
   else if (t.id === 'o-a') { const b = $('#o-b'); b.min = t.value; if (b.value < t.value) b.value = t.value }
+  else if (t.id === 'fts' && t.files.length) busy($('label[for=fts]'), async () => {
+    const add = []; let bad = 0
+    for (const f of [...t.files].slice(0, 8 - S.biz.photos.length)) {
+      const u = URL.createObjectURL(f), im = new Image(); im.src = u
+      try { await im.decode() } catch { bad++; URL.revokeObjectURL(u); continue }
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u)
+      const p = `${S.user.id}/${crypto.randomUUID()}.jpg`, blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))
+      await ask(sb.storage.from('fotos').upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })); add.push(p)
+    }
+    if (add.length) await saveBiz({ photos: [...S.biz.photos, ...add] })
+    drawPanel(true); toast(bad ? 'Algunas fotos no se pudieron abrir. Prueba con JPG o PNG.' : 'Fotos guardadas')
+  })
   else if (t.id === 'lg' && t.files[0]) busy(null, async () => {
     const u = URL.createObjectURL(t.files[0]), im = new Image(); im.src = u
     try { await im.decode() } catch { return toast('No pudimos abrir esa imagen. Prueba con JPG o PNG.') } finally { setTimeout(() => URL.revokeObjectURL(u), 1000) }

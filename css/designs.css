@@ -1,9 +1,7 @@
-/* Colores y letra de cada diseño: los usan la página pública y la tienda */
-[data-d]{--bg:#fff;--ink:#161616;--mute:#666;--line:#e4e4e4;--card:#fff;--ac:#161616;--on:#fff;--r:12px;--hf:Inter,system-ui,sans-serif;--bf:Inter,system-ui,sans-serif;--hw:700;--top:#fff;--topink:#161616}
-[data-d=noir]{--bg:#0e0e0e;--ink:#f3f1ee;--mute:#a19d97;--line:#2c2b29;--card:#0e0e0e;--ac:#f3f1ee;--on:#0e0e0e;--r:0px;--hf:"Bodoni Moda",Didot,serif;--hw:500;--top:#0e0e0e;--topink:#f3f1ee}
-[data-d=rosa]{--bg:#fbe9ec;--ink:#4a1227;--mute:#8a5264;--line:#f0ccd4;--card:#fff;--ac:#7a1c3f;--on:#fff;--r:20px;--hf:"DM Serif Display",Georgia,serif;--hw:400;--top:#f5bfca;--topink:#4a1227}
-[data-d=barbero]{--bg:#fff;--ink:#14213d;--mute:#596177;--line:#d5d9e2;--card:#fff;--ac:#c1121f;--on:#fff;--r:4px;--hf:Oswald,Impact,sans-serif;--hw:600;--top:#14213d;--topink:#fff}
-[data-d=estudio]{--bg:#ffe04a;--ink:#111;--mute:#4d4414;--line:#111;--card:#fff;--ac:#111;--on:#ffe04a;--r:0px;--hf:"Archivo Black",Impact,sans-serif;--hw:400;--top:#ffe04a;--topink:#111}
-[data-d=spa]{--bg:#eef1e8;--ink:#2b3a2e;--mute:#64725f;--line:#d3dacb;--card:#f8faf5;--ac:#3f5a43;--on:#fff;--r:28px;--hf:"Cormorant Garamond",Georgia,serif;--hw:600;--top:#b9c8b0;--topink:#24331f}
-[data-d=clinica]{--bg:#f4f8fc;--ink:#10283f;--mute:#55708a;--line:#d6e3ef;--card:#fff;--ac:#1667c7;--on:#fff;--r:14px;--hf:Figtree,system-ui,sans-serif;--bf:Figtree,system-ui,sans-serif;--hw:700;--top:#fff;--topink:#10283f}
-[data-d=pop]{--bg:#cdb8ff;--ink:#24104f;--mute:#574088;--line:#b79df7;--card:#fff;--ac:#ff5a1f;--on:#24104f;--r:26px;--hf:Unbounded,system-ui,sans-serif;--hw:600;--top:#cdb8ff;--topink:#24104f}
+/* Color y letra de cada página: los usan la página pública y los pasos para reservar */
+[data-d]{--bg:#fff;--ink:#1c1a1a;--mute:#6a6565;--line:#e3dfdf;--card:#fff;--ac:#1c1a1a;--on:#fff;--r:4px;--hf:Jost,system-ui,sans-serif;--bf:Jost,system-ui,sans-serif;--hw:500}
+[data-d=barberia]{--bg:#fff;--ink:#141414;--mute:#5d5d5d;--line:#d6d6d6;--ac:#8c1c1c;--r:0px;--hf:"Barlow Condensed",Impact,sans-serif;--bf:Barlow,system-ui,sans-serif;--hw:700}
+[data-d=belleza]{--ink:#2a2023;--mute:#75666b;--line:#eadfe2;--ac:#b03a5b}
+[data-d=estetica]{--ink:#38302b;--mute:#756a63;--line:#e2dbd5;--ac:#6d5648;--r:2px;--hf:Marcellus,Georgia,serif;--bf:Mulish,system-ui,sans-serif;--hw:400}
+[data-d=spa]{--bg:#fff;--ink:#26332f;--mute:#5f6d68;--line:#d9e0dc;--ac:#2f4a42;--r:2px;--hf:"Gilda Display",Georgia,serif;--bf:"Nunito Sans",system-ui,sans-serif;--hw:400}
+[data-d=salud]{--ink:#1b2b3a;--mute:#566879;--line:#d5dee6;--ac:#0b62a4;--r:6px;--hf:"Source Sans 3",system-ui,sans-serif;--bf:"Source Sans 3",system-ui,sans-serif;--hw:600}

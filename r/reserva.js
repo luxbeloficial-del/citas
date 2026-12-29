@@ -1,27 +1,23 @@
-import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, DAYS, initials, telField, readTel, wa, loadFonts, DESIGNS, confirmSheet, calm, wait, myTz } from '../js/common.js'
+import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, confirmSheet, calm, wait, myTz } from '../js/common.js'
+import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 
 const qs = new URLSearchParams(location.search)
 const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.get('n') || ''
 const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, preview = demo || !!forced
 const page = $('#page')
-const SAMPLE = {
-  active: true, slug: 'demo', name: 'Estudio Marea', category: 'Belleza', description: 'Cortes, color y uñas en un lugar tranquilo. Atendemos solo con cita.', phone: '', address: 'Calle 12 #48, Centro', instagram: 'estudiomarea',
-  timezone: myTz(), currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, policy: 'Si llegas más de 15 minutos tarde, es posible que tengamos que cambiar tu cita.',
-  services: [['Corte y peinado', 'Incluye lavado', 45, 280], ['Color completo', 'Raíz a puntas, con tratamiento', 120, 950], ['Manicure en gel', '', 60, 320], ['Diseño de ceja', '', 30, 150]].map(([name, description, duration_min, price], i) => ({ id: 's' + i, name, description, duration_min, price })),
-  hours: [1, 2, 3, 4, 5, 6].map(weekday => ({ weekday, opens: '10:00', closes: weekday === 6 ? '15:00' : '19:00' })), time_off: []
-}
-let B, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
+const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d) })
+let B, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
 
 async function start() {
   try {
-    if (demo) B = SAMPLE
+    if (demo) B = sample(forced || 'belleza')
     else if (slug) B = await ask(sb.rpc('booking_page', { p_slug: slug }))
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
-    if (preview && !B.services.length) B.services = SAMPLE.services
-    if (preview && !B.hours.length) B.hours = SAMPLE.hours
-    const d = forced || B.design || 'clasico'
-    document.body.dataset.d = d; if (d !== 'clasico') loadFonts()
+    dz = forced || (DESIGNS.some(x => x.id === B.design) ? B.design : designFor(B.category))
+    if (preview && !B.services.length) B.services = ejemplo(dz).services
+    if (preview && !B.hours.length) B.hours = ejemplo(dz).hours
+    document.body.dataset.d = dz; loadFonts()
     document.title = `Reservar en ${B.name}`
     if (token) return await manage()
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
@@ -41,28 +37,9 @@ const openOn = k => B.hours.some(h => h.weekday === weekday(k)) && !B.time_off.s
 const head = (t, sub) => `<header class="bar"><button class="round" data-back aria-label="Volver">${ico('chevron-left')}</button><div><h1>${esc(t)}</h1>${sub ? `<p>${sub}</p>` : ''}</div></header>`
 const tzNote = () => time(Date.now(), B.timezone) !== time(Date.now(), myTz()) ? `<p class="note">Las horas están en el horario local del negocio (${esc(B.timezone.split('/').pop().replace(/_/g, ' '))}).</p>` : ''
 
-function hoursList() {
-  return [1, 2, 3, 4, 5, 6, 0].map(d => {
-    const h = B.hours.filter(x => x.weekday === d)
-    return `<div class="${d === weekday(today()) ? 'now' : ''}"><dt>${DAYS[d]}</dt><dd>${h.length ? h.map(x => `${hhmm(x.opens)} – ${hhmm(x.closes)}`).join('<br>') : 'Cerrado'}</dd></div>`
-  }).join('')
-}
 function home(back) {
   moving = false
-  show(`<header class="hero"><div class="hero-in">
-    <div class="logo">${B.logo ? `<img src="${esc(B.logo)}" alt="">` : esc(initials(B.name))}</div>
-    <div><p class="cat">${esc(B.category)}</p><h1>${esc(B.name)}</h1></div>
-    ${B.description ? `<p class="about">${esc(B.description)}</p>` : ''}
-    <div class="links">
-      ${B.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(B.address)}" target="_blank" rel="noopener">${ico('map-pin', 18)}${esc(B.address)}</a>` : ''}
-      ${B.phone ? `<a href="${esc(wa(B.phone, 'Hola, tengo una pregunta sobre las citas.'))}" target="_blank" rel="noopener">${ico('message-circle', 18)}WhatsApp</a>` : ''}
-      ${B.instagram ? `<a href="https://instagram.com/${esc(B.instagram)}" target="_blank" rel="noopener">${ico('instagram', 18)}${esc(B.instagram)}</a>` : ''}
-    </div></div></header>
-    <section class="col"><h2>Elige un servicio</h2><ul class="svcs">
-    ${B.services.map(s => `<li><button data-svc="${esc(s.id)}"><span><b>${esc(s.name)}</b>${s.description ? `<small>${esc(s.description)}</small>` : ''}<em>${dur(s.duration_min)}</em></span><strong>${price(s.price, B.currency)}</strong>${ico('chevron-right', 20)}</button></li>`).join('') || '<li class="none">Este negocio aún no tiene servicios publicados.</li>'}
-    </ul></section>
-    <section class="col info"><div><h2>Horario</h2><dl>${hoursList()}</dl></div>
-    <div><h2>Antes de venir</h2>${B.policy ? `<p>${esc(B.policy)}</p>` : ''}<p>${B.cancel_hours ? `Puedes cancelar o cambiar tu cita hasta ${B.cancel_hours} h antes.` : 'Puedes cancelar o cambiar tu cita en cualquier momento antes de que empiece.'}</p></div></section>`, back)
+  show(PLANTILLAS[dz](sitio(B, dz, demo)), back)
 }
 function days() {
   const a = []; for (let i = 0; i <= B.max_days_ahead; i++) a.push(addDays(today(), i))
@@ -139,6 +116,8 @@ function ics() {
 const keep = () => { const f = $('#f'); if (f) form = { name: f.name.value, phone: readTel(f), email: f.email.value, notes: f.notes.value } }
 
 document.addEventListener('click', async e => {
+  const a = e.target.closest('a[href^="#"],a[data-demo]')
+  if (a) { e.preventDefault(); return a.dataset.demo === undefined ? $(a.getAttribute('href'))?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }) : toast('Es una página de ejemplo.') }
   const b = e.target.closest('button'); if (!b) return
   const d = b.dataset
   if ('svc' in d) { svc = B.services.find(s => s.id === d.svc); pick() }
@@ -165,7 +144,9 @@ document.addEventListener('click', async e => {
   }
 })
 document.addEventListener('submit', async e => {
-  e.preventDefault(); keep()
+  e.preventDefault()
+  if (e.target.dataset.agenda !== undefined) { svc = B.services.find(s => s.id === $('#sv').value); return svc && pick() }
+  keep()
   const err = $('#err'), fail = (m, id) => { err.textContent = m; if (id) $(id).focus() }
   err.textContent = ''
   if (form.name.trim().length < 2) return fail('Escribe tu nombre.', '#nm')

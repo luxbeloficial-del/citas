@@ -124,14 +124,12 @@ export async function copy(t) {
 
 // ---------- Catálogo de diseños ----------
 export const DESIGNS = [
-  { id: 'clasico', name: 'Clásico', kind: 'Para todo', text: 'Blanco, limpio y directo. Tus servicios son lo primero que se ve.' },
-  { id: 'noir', name: 'Noir', kind: 'Belleza', text: 'Fondo negro y letra editorial, para estudios y marcas de lujo.' },
-  { id: 'rosa', name: 'Rosa', kind: 'Belleza', text: 'Rosa y vino con tarjetas suaves. Va muy bien con uñas, pestañas y maquillaje.' },
-  { id: 'barbero', name: 'Barbero', kind: 'Barbería', text: 'Letra alta y franja de poste de barbero. Con carácter de barrio.' },
-  { id: 'estudio', name: 'Estudio', kind: 'Barbería', text: 'Amarillo con bordes negros. Para tatuajes, piercing y gente sin miedo.' },
-  { id: 'spa', name: 'Spa', kind: 'Bienestar', text: 'Verdes tranquilos, arco y letra ligera. Para masajes, yoga y terapias.' },
-  { id: 'clinica', name: 'Clínica', kind: 'Bienestar', text: 'Azul claro y ordenado. Para dentistas, psicólogos y consultorios.' },
-  { id: 'pop', name: 'Pop', kind: 'Para todo', text: 'Lila y naranja con formas redondas. Para clases, mascotas y negocios alegres.' }
+  { id: 'barberia', name: 'Barbería', cats: ['Barbería', 'Tatuajes'], text: 'Foto grande de portada, lista de precios como en la pared del local, galería y mapa.' },
+  { id: 'belleza', name: 'Belleza', cats: ['Belleza', 'Uñas', 'Clases'], text: 'Portada a dos columnas, servicios con foto y precio, y fotos del salón.' },
+  { id: 'estetica', name: 'Estética', cats: ['Estética'], text: 'Tratamientos que se despliegan con su duración y precio, más indicaciones para el paciente.' },
+  { id: 'spa', name: 'Spa', cats: ['Spa y masajes', 'Entrenamiento'], text: 'Fotos amplias, rituales presentados uno por uno e información de la visita.' },
+  { id: 'salud', name: 'Salud', cats: ['Salud', 'Mascotas', 'Otro'], text: 'Agenda desde la portada, tabla de consultas, horario y cómo llegar.' }
 ]
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Archivo+Black&family=Cormorant+Garamond:wght@500;600&family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&family=Oswald:wght@500;600&family=Unbounded:wght@600&display=swap'
+export const designFor = cat => DESIGNS.find(d => d.cats.includes(cat))?.id || 'belleza'
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Gilda+Display&family=Jost:wght@400;500;600&family=Marcellus&family=Mulish:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap'
 export function loadFonts() { if ($('#gf')) return; const l = document.createElement('link'); l.id = 'gf'; l.rel = 'stylesheet'; l.href = FONTS; document.head.append(l) }
