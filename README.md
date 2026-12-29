@@ -4,6 +4,7 @@ App web para que un negocio reciba reservas con su propio link.
 
 - `index.html`, `js/`, `css/`: la app del negocio.
 - `r/`: la página pública donde reservan los clientes (`r/?nombre-del-negocio`).
+- `img/r/`: fotos recortadas sin fondo para la app; `img/locales/`: locales de la entrada.
 - `img/`: fotos de Unsplash (licencia Unsplash, uso comercial libre).
 - `supabase/functions/crear-cuenta`: función que da de alta cuentas con correo y contraseña, sin enviar correos.
 

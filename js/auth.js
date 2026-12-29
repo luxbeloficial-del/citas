@@ -1,4 +1,4 @@
-import { APP, sb, esc, ico, $, say, toast, busy } from './common.js'
+import { APP, sb, esc, ico, $, say, toast, busy, calm } from './common.js'
 
 const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 let root, mode = 'nueva', email = ''
@@ -7,11 +7,26 @@ export function auth(el) { root = el; welcome() }
 function show(html, dir = 'fwd') {
   root.innerHTML = html; const s = root.firstElementChild; s.classList.add(dir)
 }
-const slip = (t, n, s) => `<li><time>${t}</time><span><b>${n}</b><small>${s}</small></span></li>`
+const LOCALES = [['barberia', 'Barbería'], ['belleza', 'Belleza'], ['consultorio', 'Consultorio'], ['spa', 'Spa'], ['estetica', 'Estética'], ['dentista', 'Dentista'], ['gimnasio', 'Gimnasio'], ['barberia-2', 'Barbería']]
 function welcome(dir) {
-  const a = [slip('9:00', 'Mariana', 'Corte y peinado'), slip('10:30', 'Diego', 'Barba y corte'), slip('12:00', 'Sofía', 'Manicure en gel'), slip('1:30', 'Andrés', 'Masaje de espalda'), slip('4:00', 'Camila', 'Color completo')].join('')
-  show(`<div class="welcome"><div class="fondo" aria-hidden="true">${['belleza', 'barberia', 'spa', 'estetica'].map((n, i) => `<img src="img/m/${n}.jpg" alt="" style="animation-delay:${i * 4 - 1}s" ${i ? '' : 'fetchpriority="high"'}>`).join('')}</div><p class="brand"><img src="icon.svg" alt="" width="34" height="34">${APP}</p><div class="roll" aria-hidden="true"><ul>${a}${a}</ul></div><div class="w-foot"><h1>Tu agenda, abierta todo el día</h1><p>Comparte un link y deja que tus clientes reserven solos.</p><button class="btn" id="go">Comenzar</button></div></div>`, dir)
-  $('#go').onclick = () => form()
+  const l = LOCALES.map(([f, n], i) => `<li><img src="img/locales/${f}.jpg" alt="" draggable="false" ${i < 2 ? 'fetchpriority="high"' : ''}><span>${n}</span></li>`).join('')
+  show(`<div class="welcome"><p class="brand"><img src="icon.svg" alt="" width="34" height="34">${APP}</p><div class="pasarela" aria-hidden="true"><ul>${l}${l}</ul></div><div class="w-foot"><h1>Tu agenda, abierta todo el día</h1><p>Comparte un link y deja que tus clientes reserven solos.</p><button class="btn" id="go">Comenzar</button></div></div>`, dir)
+  $('#go').onclick = () => form(); pasar($('.pasarela'))
+}
+// Avanza sola y sin fin; al deslizarla con el dedo se detiene un momento
+function pasar(p) {
+  let x = 0, last = 0, quieta = 0
+  const pausa = () => { quieta = performance.now() + 1800 }
+  for (const e of ['pointerdown', 'touchmove', 'wheel']) p.addEventListener(e, pausa, { passive: true })
+  const paso = t => {
+    if (!p.isConnected) return
+    const largo = p.firstElementChild.scrollWidth / 2, dt = Math.min(50, t - last); last = t
+    if (t < quieta) x = p.scrollLeft
+    else if (!calm()) { x += dt * .045; p.scrollLeft = x }
+    if (x >= largo) { x -= largo; p.scrollLeft = x }
+    requestAnimationFrame(paso)
+  }
+  requestAnimationFrame(paso)
 }
 function form(dir) {
   const nu = mode === 'nueva'
