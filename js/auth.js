@@ -1,12 +1,12 @@
 import { APP, sb, esc, $, $$, say, busy, calm } from './common.js'
-import { AZUL, barra, mancha, llena, entra, sale, bolitas, pasarela } from './mueve.js'
+import { A1, A2, MEDIO, barra, mancha, llena, entra, sale, bolitas, pasarela } from './mueve.js'
 
 const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 let root, email = '', cambia = false
 export function stopAuth() { email = '' }
 export function auth(el) { root = el; welcome() }
 const LOCALES = [['barberia', 'Barbería'], ['belleza', 'Belleza'], ['consultorio', 'Consultorio'], ['spa', 'Spa'], ['estetica', 'Estética'], ['dentista', 'Dentista'], ['gimnasio', 'Gimnasio'], ['barberia-2', 'Barbería']]
-const L = '<path d="M19 14h10v27h17v9H19z" fill="#2B90FF"/><circle cx="43" cy="21" r="6" fill="#2B90FF"/>'
+const L = '<linearGradient id="lg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><path d="M19 14h10v27h17v9H19z" fill="url(#lg)"/><circle cx="43" cy="21" r="6" fill="#8B4DFF"/>'
 const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 20 20 4"/></svg>'
 
 function welcome() {
@@ -20,8 +20,8 @@ const VISTAS = {
   nueva: { sub: 'Crea tu cuenta y abre tu página de citas.', t: 'Crear cuenta', b: 'Crear cuenta', pie: '¿Ya tienes cuenta?', ir: 'Iniciar sesión' }
 }
 function acceso(m, primera) {
-  barra(AZUL)
-  root.innerHTML = `<main class="auth"><svg class="mancha" preserveAspectRatio="none" aria-hidden="true"><path fill="${AZUL}"/></svg>
+  barra(MEDIO)
+  root.innerHTML = `<main class="auth"><svg class="mancha" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0"><stop stop-color="${A1}"/><stop offset="1" stop-color="${A2}"/></linearGradient><path fill="url(#mg)"/></svg>
     <header class="marca"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/>${L}</svg><b>${APP}</b><p id="sub"></p></header><div class="vista"></div></main>`
   const ola = mancha($('.mancha')); let w = innerWidth
   addEventListener('resize', function r() { if (!root.querySelector('.mancha')) return removeEventListener('resize', r); if (innerWidth !== w) { w = innerWidth; mancha($('.mancha')).quieta() } })

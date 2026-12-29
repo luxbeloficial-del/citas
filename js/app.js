@@ -368,7 +368,7 @@ function bookSheet(clientId) {
     <div class="duo">${field('n-d', 'Día', `<input id="n-d" name="date" type="date" value="${S.day}">`)}${field('n-h', 'Hora', '<input id="n-h" name="time" type="time" step="300" value="10:00">')}</div></div>${nota('n-o', '', 500)}`, 'Agendar', true)
 }
 function liveSheet() {
-  sheet(`<div class="yay"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M24 41.500 35.500 53 57 30"/></svg><h2>Tu link ya está activo</h2><p>Compártelo donde te encuentran tus clientes</p><p class="url">${esc(link().replace(/^https?:\/\//, ''))}</p></div><div class="stack"><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button><button class="suelto" data-a="view">Ver mi página</button></div>`, 'Link activo'); confeti()
+  sheet(`<div class="yay"><svg viewBox="0 0 80 80" aria-hidden="true"><linearGradient id="dg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><circle cx="40" cy="40" r="38"/><path d="M24 41.500 35.500 53 57 30"/></svg><h2>Tu link ya está activo</h2><p>Compártelo donde te encuentran tus clientes</p><p class="url">${esc(link().replace(/^https?:\/\//, ''))}</p></div><div class="stack"><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button><button class="suelto" data-a="view">Ver mi página</button></div>`, 'Link activo'); confeti()
 }
 
 // ---------- Acciones ----------
@@ -537,7 +537,7 @@ let entering = null
 async function enter(session) {
   if (S.user?.id === session.user.id || entering === session.user.id) return
   entering = session.user.id
-  // Del acceso a la app: lo azul se aclara a blanco
+  // Del acceso a la app: el color se aclara a blanco
   if ($('.auth') && !calm()) { const v = document.createElement('div'); v.className = 'blanco'; app.append(v); await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }).finished }
   barra('#ffffff'); app.innerHTML = '<div class="boot"></div>'; bolitas($('.boot'))
   try { S.user = session.user; await load(); stopAuth(); shell(); live() }

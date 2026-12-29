@@ -1,6 +1,6 @@
-// Movimiento: la mancha azul del acceso, las bolitas de carga, la pasarela diagonal y el confeti
+// Movimiento: la mancha de color del acceso, las bolitas de carga, la pasarela diagonal y el confeti
 import { $, calm } from './common.js'
-export const AZUL = '#2B90FF', SUAVE = 'cubic-bezier(.22,1,.36,1)'
+export const A1 = '#2B90FF', A2 = '#8B4DFF', MEDIO = '#5B6FFF', SUAVE = 'cubic-bezier(.22,1,.36,1)'
 const NS = 'http://www.w3.org/2000/svg'
 export const barra = c => { $('meta[name=theme-color]').content = c }
 
@@ -17,7 +17,8 @@ export function mancha(svg) {
   const W = svg.parentNode.clientWidth, H = Math.max(420, svg.parentNode.clientHeight), n = v => (v * H).toFixed(1), [d0, e0, f0] = REF
   svg.setAttribute('viewBox', `0 ${n(-1.15)} ${W} ${n(1.6)}`)
   Object.assign(svg.style, { top: n(-1.15) + 'px', height: n(1.6) + 'px', transformOrigin: `0 ${n(1.15)}px` })
-  svg.firstElementChild.setAttribute('d', `M0 ${n(-1.15)}H${W}V${n(f0)}Q${W * M} ${n(e0)} 0 ${n(d0)}Z`)
+  $('linearGradient', svg).setAttribute('x2', W)
+  $('path', svg).setAttribute('d', `M0 ${n(-1.15)}H${W}V${n(f0)}Q${W * M} ${n(e0)} 0 ${n(d0)}Z`)
   const tr = ([d, e, f]) => {
     const a = (e - d - (f - d) * M) / (e0 - d0 - (f0 - d0) * M), b = ((f - d) - a * (f0 - d0)) * H / W
     return `translateY(${((d - a * d0) * H).toFixed(2)}px) skewY(${Math.atan(b).toFixed(5)}rad) scaleY(${a.toFixed(4)})`
@@ -30,14 +31,14 @@ export function mancha(svg) {
   }
   return { recoge: () => ir(LLENO, REF, 900, [60, 130, 0]), quieta: () => { svg.style.transform = tr(REF) } }
 }
-// El azul nace en el botón y llena la pantalla
+// El color nace en el botón y llena la pantalla; al final su degradado cae justo donde el de la mancha
 export async function llena(btn, caja) {
   if (calm()) return () => {}
   const q = btn.getBoundingClientRect(), a = caja.getBoundingClientRect(), W = a.width, H = a.height, g = document.createElement('i')
   const x = q.left - a.left + q.width / 2, y = q.top - a.top + q.height / 2, d = 2 * Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 40)
-  g.className = 'gota'; Object.assign(g.style, { width: d + 'px', height: d + 'px', left: x - d / 2 + 'px', top: y - d / 2 + 'px' }); caja.append(g)
+  g.className = 'gota'; Object.assign(g.style, { width: d + 'px', height: d + 'px', left: x - d / 2 + 'px', top: y - d / 2 + 'px', background: `linear-gradient(90deg,${A1} ${d / 2 - x}px,${A2} ${d / 2 - x + W}px)` }); caja.append(g)
   btn.animate([{ color: '#fff' }, { color: 'transparent' }], { duration: 140, fill: 'forwards' })
-  setTimeout(() => barra(AZUL), 330)
+  setTimeout(() => barra(MEDIO), 330)
   await g.animate([{ transform: `scale(${(q.height - 4) / d})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' }).finished.catch(() => {})
   return () => g.remove()
 }
@@ -91,7 +92,7 @@ export function pasarela(p, fotos) {
 export function confeti() {
   if (calm()) return
   const c = document.createElement('div'); c.className = 'confeti'; c.setAttribute('aria-hidden', 'true'); document.body.append(c)
-  const col = ['#2B90FF', '#A9D3FF', '#FFC83D', '#FF6B5E', '#3ACB7A']
+  const col = ['#2B90FF', '#8B4DFF', '#FFC83D', '#FF6B5E', '#3ACB7A']
   for (let i = 0; i < 44; i++) {
     const b = document.createElement('i'), x = (Math.random() - .5) * Math.min(innerWidth, 620), y = -(innerHeight * (.25 + Math.random() * .35)), r = Math.random() * 720 - 360
     b.style.cssText = `background:${col[i % 5]};width:${6 + i % 4}px;height:${9 + i % 6}px;border-radius:${i % 3 ? 2 : 9}px`; c.append(b)
