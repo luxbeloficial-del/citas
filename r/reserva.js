@@ -1,0 +1,187 @@
+import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, DAYS, initials, telField, readTel, wa, loadFonts, DESIGNS, confirmSheet, calm, wait, myTz } from '../js/common.js'
+
+const qs = new URLSearchParams(location.search)
+const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.get('n') || ''
+const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, preview = demo || !!forced
+const page = $('#page')
+const SAMPLE = {
+  active: true, slug: 'demo', name: 'Estudio Marea', category: 'Belleza', description: 'Cortes, color y uñas en un lugar tranquilo. Atendemos solo con cita.', phone: '', address: 'Calle 12 #48, Centro', instagram: 'estudiomarea',
+  timezone: myTz(), currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, policy: 'Si llegas más de 15 minutos tarde, es posible que tengamos que cambiar tu cita.',
+  services: [['Corte y peinado', 'Incluye lavado', 45, 280], ['Color completo', 'Raíz a puntas, con tratamiento', 120, 950], ['Manicure en gel', '', 60, 320], ['Diseño de ceja', '', 30, 150]].map(([name, description, duration_min, price], i) => ({ id: 's' + i, name, description, duration_min, price })),
+  hours: [1, 2, 3, 4, 5, 6].map(weekday => ({ weekday, opens: '10:00', closes: weekday === 6 ? '15:00' : '19:00' })), time_off: []
+}
+let B, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
+
+async function start() {
+  try {
+    if (demo) B = SAMPLE
+    else if (slug) B = await ask(sb.rpc('booking_page', { p_slug: slug }))
+    if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
+    if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
+    if (preview && !B.services.length) B.services = SAMPLE.services
+    if (preview && !B.hours.length) B.hours = SAMPLE.hours
+    const d = forced || B.design || 'clasico'
+    document.body.dataset.d = d; if (d !== 'clasico') loadFonts()
+    document.title = `Reservar en ${B.name}`
+    if (token) return await manage()
+    if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
+    home()
+  } catch (e) { blank('No se pudo abrir la página', say(e), true) }
+}
+function blank(h, p, retry) {
+  page.innerHTML = `<div class="blank"><h1>${esc(h)}</h1><p>${esc(p)}</p>${retry ? '<button class="btn" id="again">Intentar de nuevo</button>' : ''}</div>`
+  if (retry) $('#again').onclick = () => location.reload()
+}
+function show(html, back) {
+  const go = () => { page.innerHTML = html; scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
+  go()
+}
+const today = () => dayKey(Date.now(), B.timezone)
+const openOn = k => B.hours.some(h => h.weekday === weekday(k)) && !B.time_off.some(o => k >= o.start && k <= o.end)
+const head = (t, sub) => `<header class="bar"><button class="round" data-back aria-label="Volver">${ico('chevron-left')}</button><div><h1>${esc(t)}</h1>${sub ? `<p>${sub}</p>` : ''}</div></header>`
+const tzNote = () => time(Date.now(), B.timezone) !== time(Date.now(), myTz()) ? `<p class="note">Las horas están en el horario local del negocio (${esc(B.timezone.split('/').pop().replace(/_/g, ' '))}).</p>` : ''
+
+function hoursList() {
+  return [1, 2, 3, 4, 5, 6, 0].map(d => {
+    const h = B.hours.filter(x => x.weekday === d)
+    return `<div class="${d === weekday(today()) ? 'now' : ''}"><dt>${DAYS[d]}</dt><dd>${h.length ? h.map(x => `${hhmm(x.opens)} – ${hhmm(x.closes)}`).join('<br>') : 'Cerrado'}</dd></div>`
+  }).join('')
+}
+function home(back) {
+  moving = false
+  show(`<header class="hero"><div class="hero-in">
+    <div class="logo">${B.logo ? `<img src="${esc(B.logo)}" alt="">` : esc(initials(B.name))}</div>
+    <div><p class="cat">${esc(B.category)}</p><h1>${esc(B.name)}</h1></div>
+    ${B.description ? `<p class="about">${esc(B.description)}</p>` : ''}
+    <div class="links">
+      ${B.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(B.address)}" target="_blank" rel="noopener">${ico('map-pin', 18)}${esc(B.address)}</a>` : ''}
+      ${B.phone ? `<a href="${esc(wa(B.phone, 'Hola, tengo una pregunta sobre las citas.'))}" target="_blank" rel="noopener">${ico('message-circle', 18)}WhatsApp</a>` : ''}
+      ${B.instagram ? `<a href="https://instagram.com/${esc(B.instagram)}" target="_blank" rel="noopener">${ico('instagram', 18)}${esc(B.instagram)}</a>` : ''}
+    </div></div></header>
+    <section class="col"><h2>Elige un servicio</h2><ul class="svcs">
+    ${B.services.map(s => `<li><button data-svc="${esc(s.id)}"><span><b>${esc(s.name)}</b>${s.description ? `<small>${esc(s.description)}</small>` : ''}<em>${dur(s.duration_min)}</em></span><strong>${price(s.price, B.currency)}</strong>${ico('chevron-right', 20)}</button></li>`).join('') || '<li class="none">Este negocio aún no tiene servicios publicados.</li>'}
+    </ul></section>
+    <section class="col info"><div><h2>Horario</h2><dl>${hoursList()}</dl></div>
+    <div><h2>Antes de venir</h2>${B.policy ? `<p>${esc(B.policy)}</p>` : ''}<p>${B.cancel_hours ? `Puedes cancelar o cambiar tu cita hasta ${B.cancel_hours} h antes.` : 'Puedes cancelar o cambiar tu cita en cualquier momento antes de que empiece.'}</p></div></section>`, back)
+}
+function days() {
+  const a = []; for (let i = 0; i <= B.max_days_ahead; i++) a.push(addDays(today(), i))
+  return a
+}
+function pick(back) {
+  slot = null
+  const ds = days(); day = ds.find(openOn)
+  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`)}
+    <section class="col"><p class="month" id="month"></p><div class="strip" id="strip">${ds.map(k => `<button data-day="${k}" ${openOn(k) ? '' : 'disabled'} aria-label="${esc(fmtDay(k))}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</div>
+    <div id="slots"></div>${tzNote()}</section>`, back)
+  if (day) choose(day, true); else $('#slots').innerHTML = '<p class="none">No hay días disponibles por ahora.</p>'
+}
+async function slotsFor(k) {
+  if (demo || (preview && svc.id.startsWith('s') && svc.id.length < 4)) {
+    await wait(150); const out = [], h = B.hours.find(x => x.weekday === weekday(k)); if (!h) return out
+    for (let m = +h.opens.slice(0, 2) * 60; m + svc.duration_min <= +h.closes.slice(0, 2) * 60; m += 30) if ((m / 30 + weekday(k)) % 4) out.push({ label: hhmm(`${m / 60 | 0}:${m % 60}`), h: m / 60 | 0 })
+    return out
+  }
+  const r = await ask(sb.rpc('available_slots', { p_slug: slug, p_service: svc.id || null, p_day: k, p_token: moving ? token : null }))
+  return r.map(t => ({ iso: t, label: time(t, B.timezone), h: +new Intl.DateTimeFormat('en-GB', { timeZone: B.timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(t)) }))
+}
+async function choose(k, auto) {
+  const me = ++req; let tries = 0
+  for (;;) {
+    day = k
+    $$('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === k))
+    const b = $(`[data-day="${k}"]`), st = $('#strip')
+    st.scrollTo({ left: b.offsetLeft - st.clientWidth / 2 + b.offsetWidth / 2, behavior: auto || calm() ? 'auto' : 'smooth' })
+    $('#month').textContent = fmtDay(k)
+    const box = $('#slots'); box.innerHTML = '<div class="ghost" aria-label="Buscando horas">' + '<i></i>'.repeat(8) + '</div>'
+    let list
+    try { list = await slotsFor(k) } catch (e) { if (me === req) { box.innerHTML = `<p class="none">${esc(say(e))}</p>` } return }
+    if (me !== req || !$('#slots')) return
+    if (!list.length && auto && ++tries < 10) { const n = days().find(d => d > k && openOn(d)); if (n) { k = n; continue } }
+    window.__slots = list
+    const g = [['Mañana', x => x.h < 12], ['Tarde', x => x.h >= 12 && x.h < 19], ['Noche', x => x.h >= 19]]
+    box.innerHTML = list.length ? g.map(([n, f]) => { const l = list.filter(f); return l.length ? `<h2>${n}</h2><div class="slots">${l.map(x => `<button data-slot="${list.indexOf(x)}">${x.label}</button>`).join('')}</div>` : '' }).join('') : '<p class="none">Ese día ya está lleno. Prueba con otro.</p>'
+    return
+  }
+}
+function details(back) {
+  show(`${head('Tus datos')}<section class="col"><div class="sum"><b>${esc(svc.name)}</b><span>${esc(fmtDay(day))}, ${esc(slot.label)}</span><span>${dur(svc.duration_min)} · ${price(svc.price, B.currency)}</span></div>
+    <form id="f" novalidate><label for="nm">Nombre y apellido</label><input id="nm" name="name" autocomplete="name" maxlength="80" value="${esc(form.name)}">
+    <label for="ph">Teléfono</label>${telField('ph', form.phone, B.timezone)}
+    <label for="em">Correo <span>(opcional)</span></label><input id="em" name="email" type="email" autocomplete="email" maxlength="120" value="${esc(form.email)}">
+    <label for="nt">¿Algo que debamos saber? <span>(opcional)</span></label><textarea id="nt" name="notes" rows="3" maxlength="500">${esc(form.notes)}</textarea>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit">${B.auto_confirm ? 'Reservar cita' : 'Pedir cita'}</button>
+    <p class="note">El negocio usará estos datos solo para atender tu cita.</p></form></section>`, back)
+}
+const link = () => `${location.origin}${location.pathname}?${slug}&cita=${token}`
+const state = { pending: 'Por confirmar', confirmed: 'Confirmada', cancelled: 'Cancelada', completed: 'Terminada', no_show: 'No asististe' }
+async function manage(fresh) {
+  done = await ask(sb.rpc('my_appointment', { p_token: token }))
+  if (!done) return blank('No encontramos esta cita', 'Revisa que el link esté completo.')
+  const k = dayKey(done.starts_at, B.timezone), live = ['pending', 'confirmed'].includes(done.status)
+  show(`<section class="col ok">${live ? `<svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8.5 8.5L45 24"/></svg>` : ''}
+    <h1>${fresh === 'moved' ? 'Listo, cambiamos tu cita' : done.status === 'cancelled' ? 'Tu cita está cancelada' : fresh ? (done.status === 'pending' ? 'Recibimos tu solicitud' : 'Tu cita está reservada') : 'Tu cita'}</h1>
+    ${done.status === 'pending' ? `<p>${esc(B.name)} tiene que confirmarla. Vuelve a esta página para ver si ya quedó.</p>` : ''}
+    <div class="ticket"><p class="st">${state[done.status]}</p><b>${esc(done.service_name)}</b><p>${esc(fmtDay(k))}</p><p>${time(done.starts_at, B.timezone)} a ${time(done.ends_at, B.timezone)}</p><hr><p>${esc(B.name)}${B.address ? `<br>${esc(B.address)}` : ''}</p><p>${price(done.price, B.currency)}</p></div>
+    ${tzNote()}
+    ${live ? `<button class="btn" data-ics>${ico('calendar-plus', 20)}Agregar a mi calendario</button>
+    <button class="btn line" data-savelink>${ico('link-2', 20)}Guardar el link de mi cita</button>` : ''}
+    ${B.phone ? `<a class="btn line" target="_blank" rel="noopener" href="${esc(wa(B.phone, `Hola, soy ${done.client_name}. Tengo una cita de ${done.service_name} el ${fmtDay(k)} a las ${time(done.starts_at, B.timezone)}.`))}">${ico('message-circle', 20)}Escribir al negocio</a>` : ''}
+    ${done.can_change ? '<div class="two"><button class="txt" data-move>Cambiar hora</button><button class="txt" data-cancel>Cancelar cita</button></div>' : live ? `<p class="note">Ya no se puede cambiar en línea. Si no puedes ir, escríbele al negocio.</p>` : ''}
+    <button class="txt" data-home>${live ? 'Ver la página del negocio' : 'Reservar otra cita'}</button></section>`)
+}
+function ics() {
+  const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), t = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n')
+  const s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Citas//ES', 'BEGIN:VEVENT', `UID:${token}`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(done.starts_at)}`, `DTEND:${z(done.ends_at)}`, `SUMMARY:${t(done.service_name + ' en ' + B.name)}`, `LOCATION:${t(B.address)}`, `DESCRIPTION:${t(link())}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = 'mi-cita.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+const keep = () => { const f = $('#f'); if (f) form = { name: f.name.value, phone: readTel(f), email: f.email.value, notes: f.notes.value } }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return
+  const d = b.dataset
+  if ('svc' in d) { svc = B.services.find(s => s.id === d.svc); pick() }
+  else if ('day' in d) choose(d.day)
+  else if ('slot' in d) {
+    slot = window.__slots[d.slot]
+    if (moving) {
+      await busy(b, async () => {
+        try { await ask(sb.rpc('change_my_appointment', { p_token: token, p_start: slot.iso })); moving = false; await manage('moved') }
+        catch (x) { toast(say(x)); choose(day) }
+      })
+    } else details()
+  }
+  else if ('back' in d) { if ($('#f')) { keep(); const k = day; pick(true); choose(k) } else if (moving) { moving = false; busy(b, manage) } else home(true) }
+  else if ('home' in d) home(true)
+  else if ('ics' in d) ics()
+  else if ('savelink' in d) {
+    if (navigator.share) navigator.share({ title: 'Mi cita', url: link() }).catch(() => {})
+    else { try { await navigator.clipboard.writeText(link()); toast('Link copiado') } catch { prompt('Copia tu link:', link()) } }
+  }
+  else if ('move' in d) { moving = true; svc = { name: done.service_name, duration_min: (new Date(done.ends_at) - new Date(done.starts_at)) / 6e4 }; pick() }
+  else if ('cancel' in d) {
+    if (await confirmSheet('¿Cancelar tu cita?', 'Tu lugar quedará libre para otra persona.', 'Sí, cancelar')) await busy(b, async () => { await ask(sb.rpc('change_my_appointment', { p_token: token })); await manage() })
+  }
+})
+document.addEventListener('submit', async e => {
+  e.preventDefault(); keep()
+  const err = $('#err'), fail = (m, id) => { err.textContent = m; if (id) $(id).focus() }
+  err.textContent = ''
+  if (form.name.trim().length < 2) return fail('Escribe tu nombre.', '#nm')
+  if (form.phone.replace(/\D/g, '').length < 8) return fail('Revisa tu número de teléfono.', '#ph')
+  if (form.email && !/^\S+@\S+\.\S+$/.test(form.email.trim())) return fail('Revisa tu correo.', '#em')
+  if (preview) return fail('Esto es una vista previa: aquí no se guardan reservas.')
+  const b = $('#f button[type=submit]')
+  if (b.classList.contains('busy')) return
+  await busy(b, async () => {
+    try {
+      const r = await ask(sb.rpc('book_appointment', { p_slug: slug, p_service: svc.id, p_start: slot.iso, p_name: form.name, p_phone: form.phone, p_email: form.email, p_notes: form.notes }))
+      token = r.token; history.replaceState(null, '', link()); await manage('new')
+    } catch (x) {
+      if (token) return blank('Tu cita quedó reservada', 'No pudimos mostrarla, pero ya está guardada. Vuelve a cargar la página para verla.', true)
+      if (/slot_taken/.test(x?.message)) { toast(say(x)); const k = day; pick(true); choose(k) } else fail(say(x))
+    }
+  })
+})
+start()
