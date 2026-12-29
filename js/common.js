@@ -51,14 +51,13 @@ const ERR = {
   too_late: 'Ya no se puede cambiar en línea. Escríbele al negocio.', hours_overlap: 'Hay turnos encimados en el mismo día.', setup_incomplete: 'Agrega al menos un servicio y un horario antes de activar.',
   appointments_no_overlap: 'Esa hora ya está ocupada por otra cita.', businesses_slug_key: 'Ese link ya lo usa otro negocio. Prueba con otro.', services_name_unique: 'Ya tienes un servicio con ese nombre.',
   clients_business_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', time_off_business_id: 'Esas fechas ya están marcadas.',
-  over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera un rato y vuelve a intentarlo.', email_address_not_authorized: 'Todavía no se pueden enviar códigos a este correo: falta configurar el envío de correos en Supabase.',
-  otp_expired: 'El código no es correcto o ya venció. Pide uno nuevo.', email_address_invalid: 'Revisa el correo, parece que está mal escrito.', validation_failed: 'Revisa el correo, parece que está mal escrito.',
-  over_request_rate_limit: 'Demasiados intentos. Espera un momento.', signup_disabled: 'El registro está cerrado por ahora.', unexpected_failure: 'No se pudo enviar el correo. Inténtalo en unos minutos.'
+  invalid_credentials: 'El correo o la contraseña no son correctos.', weak_password: 'Usa una contraseña más segura, de al menos 8 caracteres.', same_password: 'Esa ya es tu contraseña actual.',
+  email_address_invalid: 'Revisa el correo, parece que está mal escrito.', validation_failed: 'Revisa el correo, parece que está mal escrito.',
+  over_request_rate_limit: 'Demasiados intentos. Espera un momento.', signup_disabled: 'El registro está cerrado por ahora.'
 }
 export function say(e) {
   const t = [e?.code, e?.message, e?.details].join(' ')
   for (const k in ERR) if (t.includes(k)) return ERR[k]
-  if (/security purposes|after \d+ seconds/i.test(t)) return 'Espera un minuto antes de pedir otro código.'
   if (/fetch|network|load failed/i.test(t) || !navigator.onLine) return 'No hay conexión. Revisa tu internet e inténtalo de nuevo.'
   console.error(e)
   return 'Algo salió mal. Inténtalo de nuevo.'

@@ -212,7 +212,7 @@ const panels = {
     return screen('Reportes', `<p class="hint out">${fmtDay(S.day, { month: 'long', year: 'numeric' })}. Para ver otro mes, elígelo en el calendario.</p><section class="card pad"><p class="mute">Ingresos de citas terminadas</p><p class="huge">${money(sum, cur())}</p><div class="nums"><div><b>${l.length}</b><small>Reservas</small></div><div><b>${ok.length}</b><small>Terminadas</small></div><div><b>${l.filter(a => a.status === 'cancelled').length}</b><small>Canceladas</small></div><div><b>${l.filter(a => a.status === 'no_show').length}</b><small>Faltas</small></div></div></section>
       <section class="card pad"><h2>Servicios más pedidos</h2>${topS.length ? `<ul class="bars">${topS.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b><i style="width:${c / mx * 100}%"></i></li>`).join('')}</ul>` : '<p class="mute">Cuando tengas citas este mes, las verás aquí.</p>'}</section><p class="hint out">Marca tus citas como terminadas para que cuenten en los ingresos.</p>`)
   }),
-  perfil: () => screen('Perfil', `<section class="card pad me">${avatar(S.biz?.name || S.user.email, S.biz?.logo)}<h2>${esc(S.biz?.name || 'Tu negocio')}</h2><p class="mute">${esc(S.user.email)}</p></section><section class="card">${row('store', 'Datos del negocio', 'Nombre, foto, contacto y link', 'data-go="negocio"')}${row('link-2', 'Mi página', S.biz?.active ? 'Activa' : 'Sin activar', 'data-go="pagina"')}</section><section class="card">${row('log-out', 'Cerrar sesión', '', 'data-a="logout"')}</section><button class="btn plain red" data-a="delaccount">Eliminar mi cuenta</button>`),
+  perfil: () => screen('Perfil', `<section class="card pad me">${avatar(S.biz?.name || S.user.email, S.biz?.logo)}<h2>${esc(S.biz?.name || 'Tu negocio')}</h2><p class="mute">${esc(S.user.email)}</p></section><section class="card">${row('store', 'Datos del negocio', 'Nombre, foto, contacto y link', 'data-go="negocio"')}${row('link-2', 'Mi página', S.biz?.active ? 'Activa' : 'Sin activar', 'data-go="pagina"')}</section><section class="card">${row('pencil', 'Cambiar contraseña', '', 'data-a="password"')}${row('log-out', 'Cerrar sesión', '', 'data-a="logout"')}</section><button class="btn plain red" data-a="delaccount">Eliminar mi cuenta</button>`),
   ayuda: () => screen('Ayuda', `<section class="card faq">${[
     ['¿Cómo recibo reservas?', 'Termina los pasos de la guía, activa tu link y compártelo en WhatsApp, Instagram o con el código QR.'],
     ['¿Pueden reservar dos personas a la misma hora?', 'No. En cuanto alguien toma una hora, deja de aparecer para los demás.'],
@@ -314,7 +314,8 @@ const acts = {
     const last = +h.at(-1)[1].split(':')[0]; if (last > 21) return toast('Ya no cabe otro turno ese día.'); const p = n => String(n).padStart(2, '0'); h.push([`${p(last + 1)}:00`, `${p(Math.min(23, last + 4))}:00`]); $('#hrs').innerHTML = hoursRows() },
   delturn(d) { hoursDraft[d.d].splice(d.i, 1); $('#hrs').innerHTML = hoursRows() },
   copyday() { hoursDraft.forEach((h, i) => { if (h.length && i !== 1) hoursDraft[i] = hoursDraft[1].map(t => [...t]) }); $('#hrs').innerHTML = hoursRows(); toast('Horario copiado') },
-  async logout() { closeSheets(); if (await confirmSheet('¿Cerrar sesión?', 'Para volver a entrar te enviaremos otro código.', 'Cerrar sesión', false)) await sb.auth.signOut({ scope: 'local' }) },
+  password() { sheet(`<h2>Cambiar contraseña</h2><form data-f="password" novalidate><input class="vh" type="text" autocomplete="username" value="${esc(S.user.email)}" tabindex="-1" aria-hidden="true" readonly>${field('p-n', 'Contraseña nueva', '<input id="p-n" name="password" type="password" autocomplete="new-password" maxlength="72">', 'Mínimo 8 caracteres.')}${field('p-r', 'Escríbela otra vez', '<input id="p-r" name="repeat" type="password" autocomplete="new-password" maxlength="72">')}<button class="btn" type="submit">Guardar contraseña</button></form>`, 'Cambiar contraseña') },
+  async logout() { closeSheets(); if (await confirmSheet('¿Cerrar sesión?', 'Para volver a entrar necesitas tu correo y tu contraseña.', 'Cerrar sesión', false)) await sb.auth.signOut({ scope: 'local' }) },
   async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
 }
 document.addEventListener('click', e => {
@@ -327,6 +328,12 @@ document.addEventListener('click', e => {
 const fail = (f, name, msg) => { const i = f.elements[name]; toast(msg); i.setAttribute('aria-invalid', 'true'); i.focus(); i.addEventListener('input', () => i.removeAttribute('aria-invalid'), { once: true }) }
 const val = (f, n) => f.elements[n].value.trim() || null
 const forms = {
+  async password(f) {
+    const p = f.elements.password.value
+    if (p.length < 8) return fail(f, 'password', 'La contraseña necesita al menos 8 caracteres.')
+    if (p !== f.elements.repeat.value) return fail(f, 'repeat', 'Las contraseñas no son iguales.')
+    await ask(sb.auth.updateUser({ password: p })); closeSheets(); toast('Contraseña cambiada')
+  },
   async negocio(f) {
     const v = { name: val(f, 'name'), slug: slugify(f.elements.slug.value || f.elements.name.value), category: val(f, 'category'), description: val(f, 'description'), phone: readTel(f) || null, address: val(f, 'address'), instagram: (val(f, 'instagram') || '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@/, '') || null, currency: val(f, 'currency'), timezone: val(f, 'timezone') }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre de tu negocio.')
