@@ -216,13 +216,14 @@ async function subirFoto(f) {
   await ask(sb.storage.from('fotos').upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })); return p
 }
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
-let hoursDraft = null
+let hoursDraft = null, logoNuevo = null // la foto elegida antes de crear el negocio se guarda junto con él
+const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico('pencil', 17)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
 const need = (f, im = 'negocio') => (...a) => S.biz ? f(...a) : `${top('')}<div class="scroll">${cero(im, 'Primero, tu negocio', 'Agrega el nombre de tu negocio y sigue con este paso', '<button class="btn neg" data-go="negocio">Agregar mi negocio</button>')}</div>`
 const panels = {
   negocio() {
     const b = S.biz || {}, z = tz()
     return screen('Información de negocio', `<form data-f="negocio" novalidate>
-      ${b.id ? `<div class="logoform">${b.logo ? avatar(b.name, b.logo) : `<span class="av vacio">${ico('camera', 32)}</span>`}<label class="round" for="lg" aria-label="Cambiar foto o logo">${ico('pencil', 17)}</label><input class="vh" id="lg" type="file" accept="image/*">${b.logo ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}</div>` : ''}
+      <div class="logoform">${logoHtml()}</div>
       ${grupo('Nombre del negocio', field('b-name', 'Nombre del negocio', `<input id="b-name" name="name" maxlength="60" autocomplete="organization" value="${esc(b.name)}">`, 'Se muestra en tu página') + field('b-cat', 'Tipo de negocio', select('b-cat', 'category', CATS.map(c => [c, c]), b.category || 'Otro')) + field('b-desc', 'Descripción (opcional)', `<textarea id="b-desc" name="description" rows="3" maxlength="300">${esc(b.description)}</textarea>`))}
       ${grupo('Tu link', `<div class="field"><div class="cp slug"><span>/r/?</span><input id="b-slug" name="slug" maxlength="40" placeholder="tu-negocio" aria-label="Tu link" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(b.slug)}"></div><p class="hint" id="slug-msg">${b.active ? 'Si lo cambias, el link anterior deja de funcionar' : 'Usa letras, números y guiones'}</p></div>`)}
       ${grupo('Detalles de contacto', tel('b-tel', 'WhatsApp (opcional)', b.phone, z, 'Aparece en tu página para que te escriban') + field('b-ig', 'Instagram (opcional)', `<input id="b-ig" name="instagram" maxlength="60" autocapitalize="none" value="${esc(b.instagram)}">`))}
@@ -411,7 +412,7 @@ const acts = {
   async deloff(d) { await ask(sb.from('time_off').delete().eq('id', d.id)); await load(); drawPanel(true) },
   async cover(d) { await saveBiz({ photos: [d.p, ...S.biz.photos.filter(p => p !== d.p)] }); drawPanel(true) },
   async delfoto(d) { if (!await confirmSheet('¿Quitar esta foto?', 'Dejará de verse en tu página.', 'Quitar')) return; await saveBiz({ photos: S.biz.photos.filter(p => p !== d.p) }); drawPanel(true); await sb.storage.from('fotos').remove([d.p]) },
-  async nologo() { await saveBiz({ logo: null }); drawPanel(true); drawTab(false) },
+  async nologo() { if (S.biz) await saveBiz({ logo: null }); logoNuevo = null; $('.logoform').innerHTML = logoHtml(); drawTab(false) },
   addturn(d) {
     const h = hoursDraft[d.d]
     if (h.length === 1 && h[0][0] < '14:00' && h[0][1] > '16:00') { h.splice(0, 1, [h[0][0], '14:00'], ['16:00', h[0][1]]); $('#hrs').innerHTML = hoursRows(); return }
@@ -446,8 +447,9 @@ const forms = {
     if (v.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(v.instagram)) return fail(f, 'instagram', 'Escribe solo tu usuario de Instagram.')
     if (S.biz) await saveBiz(v)
     else {
-      const { data, error } = await sb.from('businesses').insert(v).select().single()
-      if (error && /owner_id/.test(error.message)) { await load(); await saveBiz(v) } else if (error) throw error; else S.biz = data
+      const { data, error } = await sb.from('businesses').insert({ ...v, logo: logoNuevo }).select().single()
+      if (error && /owner_id/.test(error.message)) { await load(); await saveBiz(logoNuevo ? { ...v, logo: logoNuevo } : v) } else if (error) throw error; else S.biz = data
+      logoNuevo = null
       live()
     }
     leave('Datos guardados')
@@ -528,7 +530,8 @@ document.addEventListener('change', e => {
     try { await im.decode() } catch { return toast('No pudimos abrir esa imagen. Prueba con JPG o PNG.') } finally { setTimeout(() => URL.revokeObjectURL(u), 1000) }
     const c = document.createElement('canvas'), n = Math.min(im.width, im.height); c.width = c.height = 256
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.drawImage(im, (im.width - n) / 2, (im.height - n) / 2, n, n, 0, 0, 256, 256)
-    await saveBiz({ logo: c.toDataURL('image/jpeg', .82) }); const a = $('.logoform .av'); if (a) a.innerHTML = `<img src="${esc(S.biz.logo)}" alt="">`; drawTab(false); toast('Foto guardada')
+    const foto = c.toDataURL('image/jpeg', .82); if (S.biz) await saveBiz({ logo: foto }); else logoNuevo = foto
+    const a = $('.logoform'); if (a) a.innerHTML = logoHtml(); drawTab(false); if (S.biz) toast('Foto guardada')
   })
 })
 
@@ -549,7 +552,7 @@ sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
   else if (ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') {
     if (chan) { sb.removeChannel(chan); chan = null }
     closeSheets(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); slugMine = false; lastTab = 'reservas'; depth = 0
-    if (ev === 'SIGNED_OUT') history.replaceState(null, '', location.pathname)
+    logoNuevo = null; if (ev === 'SIGNED_OUT') history.replaceState(null, '', location.pathname)
     auth(app)
   }
 }))
