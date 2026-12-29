@@ -51,6 +51,7 @@ const PIC = {
   persona: '<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   campana: lleno('M12 2.500a6.600 6.600 0 0 1 6.600 6.600v3.300c0 .7.200 1.300.6 1.900l.9 1.400a1.400 1.400 0 0 1-1.200 2.100H5.100a1.400 1.400 0 0 1-1.200-2.100l.9-1.400c.4-.6.6-1.200.6-1.900V9.100A6.600 6.600 0 0 1 12 2.500ZM8.700 19.200h6.600a3.400 3.400 0 0 1-6.600 0Z'),
   clave: lleno('M12 2.300l7.300 2.600a1.500 1.500 0 0 1 1 1.400V11.500c0 4.900-3.300 8.400-8.300 10.200-5-1.800-8.300-5.300-8.300-10.200V6.300a1.500 1.500 0 0 1 1-1.400zM16.700 9.700l-1.600-1.600-4.200 4.200-1.900-1.900-1.600 1.600 3.500 3.500z'),
+  candado: lleno('M12 2.500a4.700 4.700 0 0 1 4.700 4.700v2.100h.3a2.500 2.500 0 0 1 2.500 2.500v7a2.500 2.500 0 0 1-2.500 2.500H7a2.500 2.500 0 0 1-2.500-2.500v-7A2.500 2.500 0 0 1 7 9.300h.3V7.200A4.700 4.700 0 0 1 12 2.500Zm0 2.200a2.500 2.500 0 0 0-2.500 2.500v2.100h5V7.200A2.500 2.500 0 0 0 12 4.700Z'),
   duda: lleno('M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19Zm0 4.300c-1.900 0-3.200 1.100-3.400 2.800l2 .3c.1-.8.6-1.200 1.400-1.200s1.300.4 1.300 1.100c0 .6-.3.900-1 1.400-.9.600-1.300 1.200-1.300 2.300v.3h2v-.2c0-.6.2-.9 1-1.400.9-.6 1.400-1.300 1.400-2.400 0-1.800-1.400-3-3.400-3ZM12 15a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Z'),
   imagen: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.500"/><circle cx="8.700" cy="9.400" r="1.600"/><path d="m4 18 5.200-4.800 3 2.600L16 12l5 4.600"/></svg>`,
   puntos: lleno('M4.500 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM19.500 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z'),
@@ -175,8 +176,8 @@ const tabs = {
     <div class="strip">${ds.map(k => `<button data-a="day" data-k="${k}" aria-pressed="${k === S.day}" class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}${has.has(k) ? ', con citas' : ''}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><i class="${has.has(k) ? 'has' : ''}"></i></button>`).join('')}</div>` : '<h1 class="vh">Inicio</h1>'}</header>
     <div class="wrap">${S.biz?.active ? linkCard() : guide()}
     ${pend.length ? `<section><h3>Por confirmar</h3><div class="card">${pend.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
-    ${ver ? `<section id="dia"><h3>${S.day === t ? 'Hoy' : fmtDay(S.day)}${on.length ? `<small>${on.length} ${on.length === 1 ? 'cita' : 'citas'} · ${money(total, cur())}</small>` : ''}</h3>
-    ${list.length ? `<div class="card">${list.map(a => apptRow(a)).join('')}</div>` : nada('Aún no hay citas', S.biz?.active ? 'Comparte tu link para que te reserven este día.' : 'Las reservas de este día aparecerán aquí.')}</section>` : ''}</div>`
+    ${list.length ? `<section id="dia"><h3>${S.day === t ? 'Hoy' : fmtDay(S.day)}${on.length ? `<small>${on.length} ${on.length === 1 ? 'cita' : 'citas'} · ${money(total, cur())}</small>` : ''}</h3>
+    <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}</div>`
   },
   disenos() {
     const mio = S.biz ? designFor(S.biz.category) : '', l = [...DESIGNS].sort((a, b) => (b.id === mio) - (a.id === mio))
@@ -278,8 +279,10 @@ const panels = {
       ${topS.length ? `<section class="card graf"><p>Servicios más pedidos</p><ul class="bars">${topS.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b><i style="width:${c / mx * 100}%"></i></li>`).join('')}</ul></section>` : ''}<p class="hint out">Marca tus citas como terminadas para que cuenten en los ingresos.</p>`)
   }, 'reportes'),
   perfil: () => screen('Cuenta', `<button class="card yo-c" data-go="negocio"><span class="av">${S.biz?.logo ? `<img src="${esc(S.biz.logo)}" alt="">` : esc(initials(S.biz?.name || S.user.email))}</span><span><b>${esc(S.biz?.name || S.user.email)}</b>${S.biz ? `<small>${esc(S.user.email)}</small>` : ''}</span>${ico('chevron-right', 20)}</button>
-    <section><h3>Datos de la cuenta</h3><div class="card">${row(PIC.clave, 'Contraseña', '', 'data-a="password"')}${row(PIC.tienda, 'Mi página', '', 'data-go="pagina"', S.biz?.active ? 'Activa' : 'Sin activar')}${row(PIC.campana, 'Notificaciones', '', 'data-go="notificaciones"', unread() || '')}${row(PIC.duda, 'Ayuda', '', 'data-go="ayuda"')}</div></section>
-    <button class="suelto" data-a="logout">${ico('log-out', 19)}Cerrar sesión</button><button class="suelto rojo" data-a="delaccount">Eliminar mi cuenta</button>`),
+    <section><h3>Datos de la cuenta</h3><div class="card">${row(PIC.clave, 'Contraseña', '', 'data-a="password"')}${row(PIC.candado, 'Datos y privacidad', '', 'data-go="privacidad"')}${row(PIC.tienda, 'Mi página', '', 'data-go="pagina"', S.biz?.active ? 'Activa' : 'Sin activar')}${row(PIC.campana, 'Notificaciones', '', 'data-go="notificaciones"', unread() || '')}${row(PIC.duda, 'Ayuda', '', 'data-go="ayuda"')}</div></section>
+    <button class="suelto" data-a="logout">${ico('log-out', 19)}Cerrar sesión</button>`),
+  privacidad: () => screen('Datos y privacidad', `<section><h3>Tus datos</h3><div class="card totales"><div><span>Correo</span><b>${esc(S.user.email)}</b></div><div><span>Clientes guardados</span><b>${S.clients.length}</b></div></div><p class="hint">Solo tú ves tus clientes y tus citas. En tu página pública salen los datos y el contacto de tu negocio, tus servicios, tu horario y tus fotos.</p></section>
+    <section><h3>Eliminar cuenta</h3><p class="intro">Se borran para siempre tu negocio, tus clientes y tus citas.</p><div class="stack"><button class="btn line rojo" data-a="delaccount">Eliminar mi cuenta</button></div></section>`),
   ayuda: () => screen('Ayuda', `<section class="card faq">${[
     ['¿Cómo recibo reservas?', 'Termina los pasos de la guía, activa tu link y compártelo en WhatsApp, Instagram o con el código QR.'],
     ['¿Pueden reservar dos personas a la misma hora?', 'No. En cuanto alguien toma una hora, deja de aparecer para los demás.'],
