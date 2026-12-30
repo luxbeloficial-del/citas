@@ -1,0 +1,8 @@
+export const letra = 'family=Patrick+Hand&family=Sniglet:wght@800'
+export const ph = ['kc22', 'kc25'], gal = ['kc19', 'kc17', 'kc18', 'kc16']
+export const ej = { name: 'Regularización Lucy', category: 'Clases', description: 'Matemáticas, español e inglés para primaria y secundaria. Hacemos la tarea y repasamos lo que no quedó claro.', address: 'Colonia Lomas Verdes, Naucalpan', instagram: 'regularizacion.lucy', policy: 'Trae el cuaderno de la escuela y la tarea de la semana.', services: [['Clase de prueba', 'Vemos en qué va', 45, 90], ['Matemáticas', 'De sumas a álgebra', 60, 220], ['Español y lectura', 'Comprensión y ortografía', 60, 200], ['Inglés', 'Niños y principiantes', 60, 230], ['Tarea acompañada', 'Hasta 4 alumnos', 90, 180]] }
+export default x => { const g = x.g('', '(min-width:900px) 25vw,60vw'); return `<div class="pg"><main class="hoja"><section class="he" id="inicio">${x.h(3)}${x.d ? `<p>${x.d}</p>` : ''}<div class="ft">${x.i(0, '', '(min-width:900px) 45vw,84vw', 1)}</div>${x.c()}</section>
+<section id="servicios"><h2>${x.t.serv}</h2>${x.s.map(s => `<button ${s.a}><b>${s.n}</b><strong>${s.p}</strong><span>${s.d ? s.d + ', ' : ''}${s.t.replace(/ /g, '\u00a0')}</span></button>`).join('') || x.vacio}</section>
+<section><h2>${x.t.antes}</h2>${x.pol}</section><section id="horario"><h2>Horario</h2>${x.hs}</section></main>
+<section class="co"><div class="ft">${x.i(1, '', '(min-width:900px) 45vw,90vw')}</div><div id="contacto"><h2>Encuéntranos</h2>${x.con}</div></section>
+${g.length ? `<section class="gg" id="fotos">${g.join('')}</section>` : ''}<footer>${x.fin}</footer></div>` }

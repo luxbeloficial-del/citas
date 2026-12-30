@@ -955,3 +955,38 @@ Manos | Hands | Mãos | Mains
 Orquídea | Orchid | Orquídea | Orchidée
 Sauna | Sauna | Sauna | Sauna
 Sombra | Shade | Sombra | Ombre
+Secadora | Blow dryer | Secador | Sèche-cheveux
+Revista | Magazine | Revista | Magazine
+Neón | Neon | Neon | Néon
+Tocador | Vanity | Penteadeira | Coiffeuse
+Poste | Barber pole | Poste | Enseigne
+Cuero | Leather | Couro | Cuir
+Barrio | Neighborhood | Bairro | Quartier
+Herramienta | Tools | Ferramentas | Outils
+Muestrario | Swatches | Mostruário | Nuancier
+Cromo | Chrome | Cromado | Chrome
+Jardín | Garden | Jardim | Jardin
+Corazones | Hearts | Corações | Cœurs
+Aguacate | Avocado | Abacate | Avocat
+Laboratorio | Lab | Laboratório | Laboratoire
+Botánica | Botanical | Botânica | Botanique
+Familia | Family | Família | Famille
+Receta | Prescription | Receita | Ordonnance
+Nutrición | Nutrition | Nutrição | Nutrition
+Directorio | Directory | Diretório | Répertoire
+Línea fina | Fine line | Traço fino | Trait fin
+Hoja de flash | Flash sheet | Folha de flash | Planche de flash
+Brasa | Ember | Brasa | Braise
+Mandala | Mandala | Mandala | Mandala
+Marcador | Scoreboard | Placar | Tableau de score
+Pandilla | Crew | Turma | La bande
+Discos | Plates | Anilhas | Disques
+Atardecer | Sunset | Pôr do sol | Coucher de soleil
+Danza | Dance | Dança | Danse
+Cuaderno | Notebook | Caderno | Cahier
+Círculo | Circle | Círculo | Cercle
+Naranja | Orange | Laranja | Orange
+Gatos | Cats | Gatos | Chats
+Placas | Tags | Plaquinhas | Médailles
+En casa | At home | Em casa | À la maison
+Dónde estamos | Where we are | Onde estamos | Où nous trouver

@@ -1,0 +1,8 @@
+export const letra = 'family=Rammetto+One&family=Asap:wght@400;600'
+export const ph = ['mas145', 'km17'], gal = ['km15', 'km18', 'mas140', 'mas14']
+export const ej = { name: 'Siete Vidas', description: 'Solo gatos. Sala aparte, sin perros y con mucha paciencia.', address: 'Colonia Portales, Ciudad de México', instagram: 'sietevidas.gatos', policy: 'Tráelo en transportadora, con una cobija que huela a casa.', services: [['Consulta felina', 'Revisión completa', 40, 450], ['Baño en seco', 'Sin agua y sin pleito', 40, 320], ['Corte de uñas', 'Rápido y tranquilo', 15, 90], ['Vacunas', 'Con registro en cartilla', 20, 300], ['Hospedaje por día', 'Cuarto individual', 600, 280]] }
+export default x => { const g = x.g('', '(min-width:900px) 25vw,50vw'), or = '<svg class="or" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V26L8 2Q20 10 28 22H72Q80 10 92 2L100 26V34z"/></svg>'; return `<div class="pg"><section class="he" id="inicio">${x.i(0, '', '(min-width:900px) 100vw,160vw', 1)}</section><section class="ti">${x.h(3)}${x.d ? `<p>${x.d}</p>` : ''}${x.c()}</section>
+<section class="ga" id="servicios"><h2>${x.t.serv}</h2><div>${x.s.map(s => `<button ${s.a}>${or}<b>${s.n}</b><span>${s.t}</span><strong>${s.p}</strong></button>`).join('') || x.vacio}</div></section>
+<section class="an">${x.i(1, '', '(min-width:900px) 50vw,100vw')}<div><h2>${x.t.antes}</h2>${x.pol}</div></section>
+<section class="ho" id="horario"><h2>Horario</h2>${x.hs}</section>
+${g.length ? `<section class="gg" id="fotos">${g.join('')}</section>` : ''}<footer id="contacto">${x.con}<p>${x.fin}</p></footer></div>` }

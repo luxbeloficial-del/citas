@@ -1,0 +1,10 @@
+export const letra = 'family=Rye&family=Alegreya+Sans:wght@500;700'
+export const ph = ['tat14', 'tat5'], gal = ['kt4', 'tat2', 'tat3', 'tat7']
+export const ej = { name: 'El Puerto', description: 'Tatuaje tradicional: línea gruesa, rojo, negro y que dure toda la vida.', address: 'Malecón, Veracruz', instagram: 'elpuerto.tattoo' }
+// Dibujos de la hoja: ancla, corazón, golondrina, daga, estrella y luna
+const D = ['<path class="r" d="M32 6a7 7 0 1 0 .1 0z"/><path d="M29 19h6v28c8-1 13-6 15-13l-5 2 7-12 7 12-5-2c-2 13-11 21-22 22-11-1-20-9-22-22l-5 2 7-12 7 12-5-2c2 7 7 12 15 13V30H19v-5h10z"/>', '<path class="r" d="M32 57C15 44 7 35 7 23 7 9 25 6 32 19 39 6 57 9 57 23c0 12-8 21-25 34z"/><path class="w" d="M4 30l56-7v12L4 42z"/>', '<path d="M5 14c13 0 21 5 26 14C38 14 49 8 61 8c-9 5-13 12-15 21-2 8-8 12-15 13l3 15-8-9-11 8 7-14C11 36 9 24 5 14z"/><path class="r" d="M24 34c4 5 10 6 16 3-2 5-7 6-12 5z"/>', '<path d="M32 60l-6-10V24h12v26z"/><path class="r" d="M16 18h32v6H16z"/><path d="M29 4h6v14h-6z"/><path class="w" d="M31 27h2v22h-2z"/>', '<path class="r" d="M32 4l7 20 21 1-17 13 6 21-17-12-17 12 6-21L4 25l21-1z"/><path class="w" d="M32 20l3 9 10 1-8 6 3 10-8-6-8 6 3-10-8-6 10-1z"/>', '<path d="M42 6A27 27 0 1 0 58 44 22 22 0 0 1 42 6z"/><path class="r" d="M46 20l2 6 6 0-5 4 2 6-5-4-5 4 2-6-5-4 6 0z"/>']
+export default x => { const g = x.g('', '(min-width:900px) 25vw,50vw'); return `<div class="pg"><section class="he" id="inicio"><div>${x.h(3)}${x.d ? `<p>${x.d}</p>` : ''}</div>${x.i(0, '', '(min-width:900px) 50vw,94vw', 1)}${x.c()}</section>
+<section class="fl" id="servicios">${x.s.map(s => `<button ${s.a}><svg viewBox="0 0 64 64" aria-hidden="true">${D[s.i % 6]}</svg><b>${s.n}</b><span>${s.t}</span><strong>${s.p}</strong></button>`).join('') || x.vacio}</section>
+<section class="an">${x.i(1, '', '(min-width:900px) 50vw,100vw')}<div><h2>${x.t.antes}</h2>${x.pol}</div></section>
+<section class="ho" id="horario"><h2>Horario</h2>${x.hs}</section>
+${g.length ? `<section class="gg" id="fotos">${g.join('')}</section>` : ''}<footer id="contacto">${x.con}<p>${x.fin}</p></footer></div>` }

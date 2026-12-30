@@ -1,0 +1,7 @@
+export const letra = 'family=Julius+Sans+One&family=Karla:wght@400;600'
+export const ph = ['tat7', 'tat1'], gal = ['tat2', 'kt9', 'tat147', 'tat5']
+export const ej = { name: 'Una Aguja', description: 'Línea fina, botánica y letras chicas. Un solo trazo, sin repasar.', address: 'Barrio de Jalatlaco, Oaxaca', instagram: 'unaaguja.tattoo' }
+export default x => { const g = x.g('', '(min-width:900px) 33vw,90vw'); return `<div class="pg"><section class="he" id="inicio">${x.h(3)}<div class="fo">${x.i(0, '', '(min-width:900px) 34vw,74vw', 1)}<svg viewBox="0 0 120 460" aria-hidden="true"><path pathLength="1" d="M66 458C58 380 40 330 58 262S84 150 56 92 62 18 74 4M57 268c-26-8-42-30-44-58 28 6 44 26 44 58zM60 220c24-6 40-26 42-54-28 6-42 24-42 54zM66 172c-24-6-38-22-40-48 26 4 40 20 40 48zM62 330c26-4 44-22 48-50-30 2-48 20-48 50zM56 372c-24-2-42-16-48-42 28 0 46 14 48 42zM58 98c20-8 30-26 28-50-20 8-30 26-28 50z"/></svg></div>${x.d ? `<p>${x.d}</p>` : ''}${x.c()}</section>
+<section class="li" id="servicios"><h2>${x.t.serv}</h2>${x.s.map(s => `<button ${s.a}><b>${s.n}</b><span>${s.t}</span><strong>${s.p}</strong></button>`).join('') || x.vacio}</section>
+<section class="do">${x.i(1, '', '(min-width:900px) 40vw,100vw')}<div><h2>${x.t.antes}</h2>${x.pol}</div></section>
+${g.length ? `<section class="gg" id="fotos">${g.join('')}</section>` : ''}<section class="ho" id="horario"><h2>Horario</h2>${x.hc}</section><footer id="contacto">${x.con}<p>${x.fin}</p></footer></div>` }

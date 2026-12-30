@@ -2,7 +2,7 @@
 #page:has(.pg){padding:0}.fwd>.pg,.bwd>.pg{animation:ver .5s both}
 :where(.pg img,.mv img,.site img){width:auto;height:auto}
 .pg{overflow-x:clip;position:relative}.pg img{display:block;width:100%;object-fit:cover}.pg a{text-decoration:none}.pg section,.pg [id]{scroll-margin-top:70px}
-.pg h1,.pg h2,.pg h3{margin:0;text-wrap:balance}.pg [data-fit]{width:100%;hyphens:manual}.pg small{font-size:inherit}.pg button{width:100%}.pg em,.pg i{font-style:normal}
+.pg h1,.pg h2,.pg h3{margin:0;text-wrap:balance}.pg h1:where([data-fit]){width:100%;hyphens:manual}.pg small{font-size:inherit}.pg button{width:100%}.pg em,.pg i{font-style:normal}
 .pg b,.pg strong{font-weight:inherit}.pg dl{margin:0}.pg .hs div{display:flex;justify-content:space-between;gap:18px}.pg .hs dd{text-align:right}.pg .con li,.pg .cot dd{overflow-wrap:anywhere}.pg .con a,.pg .cot a,.pg .nv a{min-height:44px;display:inline-flex;align-items:center}
 .pg .mapa{display:block;width:100%;border:0}.pg .mk{display:flex;align-items:center;gap:10px;min-height:44px}.pg .mk img{width:38px;height:38px;border-radius:50%;flex:none}.pg .mk span{overflow:hidden;text-overflow:ellipsis}
 .pg button>*,.pg summary>*{min-width:0}.pg [data-svc] b,.pg summary b{overflow-wrap:normal;hyphens:manual;max-width:100%}.pg .none{color:inherit;opacity:.75;grid-column:1/-1;padding:18px 0}.pg .mk{min-width:0}.pg header .b,.pg header .nv{flex:none}.pg .ham{width:48px;flex:none}.pg .mm .mk{opacity:1}.pg .mm .nv{display:grid}.pg .mm .con{padding:0 20px}
