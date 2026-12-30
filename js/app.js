@@ -56,6 +56,7 @@ const PIC = {
   idioma: linea('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.600 2.500 3.900 5.500 3.900 9s-1.300 6.500-3.900 9c-2.600-2.500-3.900-5.500-3.900-9S9.400 5.500 12 3z"/>'),
   actualiza: lleno('M12 3.500a8.500 8.500 0 0 1 6.300 2.800V3.500h2.200v6.800h-6.800V8.100h3.200A6.300 6.300 0 0 0 5.900 10.500l-2.100-.6A8.500 8.500 0 0 1 12 3.500zM3.500 13.700h6.800v2.200H7.100a6.300 6.300 0 0 0 11-2.400l2.100.6A8.500 8.500 0 0 1 5.700 17.700v2.800H3.500z'),
   salir: lleno('M5 3h7.500v2.300H6v13.400h6.500V21H5a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 5 3zm11 4.300L20.700 12 16 16.700l-1.600-1.600 1.900-1.950H9.500v-2.300h6.800L14.400 8.900z'),
+  regalo: linea('<path d="M4 11.500h16V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7.500h18v4H3zM12 7.500V21M12 7.500C10.500 3.500 6.500 2.500 6.500 5.200c0 1.500 1.800 2.300 5.500 2.300zM12 7.500c1.500-4 5.500-5 5.500-2.300 0 1.500-1.800 2.300-5.500 2.300z"/>', 1.9),
   duda: lleno('M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19Zm0 4.300c-1.900 0-3.200 1.100-3.400 2.800l2 .3c.1-.8.6-1.200 1.400-1.200s1.300.4 1.300 1.100c0 .6-.3.900-1 1.400-.9.600-1.300 1.200-1.300 2.300v.3h2v-.2c0-.6.2-.9 1-1.400.9-.6 1.400-1.300 1.400-2.400 0-1.800-1.400-3-3.400-3ZM12 15a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Z'),
   imagen: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.500"/><circle cx="8.700" cy="9.400" r="1.600"/><path d="m4 18 5.200-4.800 3 2.600L16 12l5 4.600"/></svg>`,
   puntos: lleno('M4.500 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM19.500 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z'),
@@ -211,8 +212,8 @@ const tabs = {
     return `${top('Diseños', '', '')}<div class="giros">${[...GIROS].sort((a, b) => (b === mio) - (a === mio)).map(sec).join('')}</div>`
   },
   clientes() {
-    if (!S.clients.length) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Se guardan solos cuando reservan, y también puedes agregarlos tú', negro('Crear cliente', 'data-a="editclient"'))}`
-    return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div><div class="lista" id="clist">${clientList()}</div>`
+    if (!S.clients.length) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Se guardan solos cuando reservan, y también puedes agregarlos tú', negro('Crear cliente', 'data-a="editclient"') + (S.biz ? '<button class="suelto" data-go="lealtad">Tarjeta de lealtad</button>' : ''))}`
+    return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div><div class="lealw">${lealFila()}</div><div class="lista" id="clist">${clientList()}</div>`
   },
   menu() {
     const m = [['servicio', 'Servicios', 'servicios'], ['horario', 'Horario', 'horario'], ['libres', 'Días libres', 'libres'], ['reglas', 'Reglas de reserva', 'reglas'], ['pagina', 'Mi página', 'pagina'], ['fotos', 'Fotos', 'fotos'], ['reportes', 'Informes y estadísticas', 'reportes'], ['negocio', 'Información de negocio', 'negocio'], ['ayuda', 'Ayuda', 'ayuda']]
@@ -223,12 +224,53 @@ const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const match = (c, q) => norm(c.name).includes(norm(q)) || (digits(q).length > 2 && digits(c.phone).includes(digits(q)))
 const ORDEN = { nuevo: 'Más recientes', nombre: 'Nombre (A-Z)', total: 'Más gastado', citas: 'Más citas' }
 const suma = id => { const l = S.appts.filter(a => a.client_id === id && a.status !== 'cancelled'); return { n: l.length, v: l.filter(a => a.status === 'completed').reduce((s, a) => s + +a.price, 0) } }
+
+// ---------- Tarjeta de lealtad ----------
+// Cada cita terminada suma una visita (lo hace la base). Ideas según el giro: [visitas, descuento, cortesías]
+const LEAL = {
+  'Belleza': [6, 20, ['Un peinado de cortesía', 'Un tratamiento capilar de cortesía', 'Una hidratación de cortesía']],
+  'Barbería': [6, 50, ['Un corte de cortesía', 'Un arreglo de barba de cortesía', 'Una bebida de cortesía']],
+  'Estética': [5, 20, ['Una limpieza facial de cortesía', 'Una mascarilla de cortesía', 'Un diseño de ceja de cortesía']],
+  'Spa y masajes': [5, 20, ['15 minutos más de masaje', 'Una exfoliación de cortesía', 'Aromaterapia de cortesía']],
+  'Salud': [6, 15, ['Una revisión de cortesía', 'Una consulta de seguimiento de cortesía']],
+  'Uñas': [6, 20, ['Un diseño de uñas de cortesía', 'Un esmaltado de cortesía', 'Un retiro de cortesía']],
+  'Tatuajes': [3, 15, ['Un retoque de cortesía', 'Un tatuaje mini de cortesía', 'Una crema de cuidado de regalo']],
+  'Entrenamiento': [10, 20, ['Una sesión de cortesía', 'Un pase para un amigo', 'Una evaluación física de cortesía']],
+  'Clases': [10, 20, ['Una clase de cortesía', 'Un pase para un amigo']],
+  'Mascotas': [6, 20, ['Un baño de cortesía', 'Un corte de uñas de cortesía', 'Un moño o pañuelo de regalo']],
+  'Otro': [6, 15, ['Un servicio de cortesía', 'Un regalo sorpresa']]
+}
+const leal = () => S.biz?.loyalty_on, premio = (b = S.biz) => b.loyalty_pct ? `${b.loyalty_pct}% de descuento` : b.loyalty_gift
+const gano = c => leal() && c.stamps >= S.biz.loyalty_visits, nVis = n => `${n} ${n === 1 ? 'visita' : 'visitas'}`
+function tarjeta(n, meta, p) {
+  const col = Math.min(meta, [6, 5, 4].find(k => meta % k === 0) || 5), v = Math.min(n, meta)
+  return `<div class="leal"><header><b>${esc(S.biz.name)}</b>${S.biz.logo ? `<img src="${esc(S.biz.logo)}" alt="">` : ''}</header><div class="sellos" style="--c:${col}" role="img" aria-label="${v} de ${nVis(meta)}">${[...Array(meta)].map((_, i) => `<i class="${i < v ? 'si' : ''}">${i === meta - 1 ? PIC.regalo : i < v ? ico('check', 18) : i + 1}</i>`).join('')}</div><footer><span>${v} de ${nVis(meta)}</span><b>${esc(p)}</b></footer></div>`
+}
+const lealFila = () => S.biz ? `<button class="card lealf" data-go="lealtad">${PIC.regalo}<span><b>Tarjeta de lealtad</b><small>${leal() ? `${nVis(S.biz.loyalty_visits)}: ${esc(premio())}` : 'Premia a los que siempre regresan'}</small></span>${ico('chevron-right', 18)}</button>` : ''
+function lealMira(f) {
+  const e = f.elements, d = e.tipo.value === 'd'
+  $('.l-d', f).hidden = !d; $('.l-c', f).hidden = d
+  $('#l-ve').innerHTML = tarjeta(Math.max(1, +e.visitas.value - 2), +e.visitas.value, d ? `${e.pct.value}% de descuento` : e.gift.value.trim() || 'Tu cortesía')
+  $$('.ideas button', f).forEach(b => b.setAttribute('aria-pressed', b.textContent === e.gift.value.trim()))
+}
+function lealCliente(c) {
+  if (!leal()) return ''
+  const m = S.biz.loyalty_visits, falta = m - c.stamps, ya = falta <= 0, nom = c.name.split(' ')[0]
+  const msg = ya ? `Hola ${nom}, ya completaste tu tarjeta de lealtad en ${S.biz.name}. Tu premio: ${premio()}. Úsalo en tu próxima visita.` : `Hola ${nom}, llevas ${c.stamps} de ${nVis(m)} en ${S.biz.name}. Te ${falta === 1 ? 'falta 1' : `faltan ${falta}`} para tu premio: ${premio()}.`
+  return `<section><h3>Tarjeta de lealtad</h3>${tarjeta(c.stamps, m, premio())}<p class="lealt">${ya ? 'Ya ganó su premio' : `Le ${falta === 1 ? 'falta 1 visita' : `faltan ${falta} visitas`} para su premio`}${c.rewards ? `. Lleva ${c.rewards} ${c.rewards === 1 ? 'premio entregado' : 'premios entregados'}` : ''}</p>
+    ${ya ? `<button class="btn" data-a="premio" data-id="${c.id}">Entregar premio</button>` : ''}<div class="duo"><button class="btn line" data-a="sello" data-id="${c.id}">${ico('plus', 19)}Visita</button>${c.phone ? `<a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}Avisarle</a>` : ''}</div></section>`
+}
+async function ponSellos(c, v) {
+  const l = await ask(sb.from('clients').update(v).eq('id', c.id).eq('stamps', c.stamps).select())
+  if (l.length) S.clients = S.clients.map(x => x.id === c.id ? l[0] : x); else await load()
+  draw(); return l.length
+}
 function clientList() {
   const t = Object.fromEntries(S.clients.map(c => [c.id, suma(c.id)])), nom = (a, b) => a.name.localeCompare(b.name), k = S.ord
   const l = S.clients.filter(c => !S.q || match(c, S.q)).sort((a, b) => k === 'nombre' ? nom(a, b) : k === 'total' ? t[b.id].v - t[a.id].v || nom(a, b) : k === 'citas' ? t[b.id].n - t[a.id].n || nom(a, b) : String(b.created_at).localeCompare(String(a.created_at)))
   return l.length ? l.map(clientRow).join('') : nada('Sin resultados', `No hay clientes que coincidan con “${S.q}”.`)
 }
-const clientRow = c => { const { n, v } = suma(c.id); return `<button class="cl" data-go="cliente/${c.id}"><b>${esc(c.name)}</b><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`])}</small></button>` }
+const clientRow = c => { const { n, v } = suma(c.id); return `<button class="cl" data-go="cliente/${c.id}"><b>${esc(c.name)}</b><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(leal() ? [gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${nVis(S.biz.loyalty_visits)}`] : [])])}</small></button>` }
 
 // ---------- Pantallas ----------
 const CATS = ['Belleza', 'Barbería', 'Estética', 'Spa y masajes', 'Salud', 'Uñas', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
@@ -251,7 +293,7 @@ let hoursDraft = null, logoNuevo = null // la foto elegida antes de crear el neg
 const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico(f ? 'pencil' : 'plus', f ? 17 : 20)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
 // Hay secciones que no sirven hasta terminar de configurar. Clientes, diseños, notificaciones y cuenta nunca se bloquean
 const TODO = ['libres', 'pagina', 'reportes'], listo = () => !!S.biz && (S.biz.active || S.appts.length > 0 || steps().slice(0, 5).every(s => s.ok))
-const cerrada = k => TODO.includes(k) ? !listo() : ['servicios', 'horario', 'reglas', 'fotos'].includes(k) && !S.biz
+const cerrada = k => TODO.includes(k) ? !listo() : ['servicios', 'horario', 'reglas', 'fotos', 'lealtad'].includes(k) && !S.biz
 function traba(titulo, im) {
   const st = steps(), n = st.filter(s => s.ok).length, sig = st.find(s => !s.ok) || st[5]
   return `${top(titulo)}<div class="scroll">${cero(im, 'Todavía no puedes usar esta sección', S.biz ? 'Termina de configurar tu negocio y se abre sola' : 'Agrega primero la información de tu negocio', `<div class="avance" role="img" aria-label="${n} de ${st.length} pasos listos">${st.map(s => `<i class="${s.ok ? 'ok' : ''}"></i>`).join('')}</div><small class="sigue">${n} de ${st.length} pasos listos. Sigue: ${sig.t.toLowerCase()}</small>${S.biz ? `<button class="btn neg" ${sig.act ? `data-a="${sig.act}"` : `data-go="${sig.go}"`}>Seguir configurando</button>` : negro('Agregar mi negocio', 'data-go="negocio"')}`)}</div>`
@@ -296,13 +338,23 @@ const panels = {
     return `${top(d.name, `<a class="round" href="r/?demo&d=${d.id}" target="_blank" rel="noopener" aria-label="Ver en pantalla completa">${ico('external-link', 19)}</a>`)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy">${faltan ? `<p>${nf > 1 ? `Esta portada lleva ${nf} fotos` : 'Las fotos son de muestra'}. Pon las tuyas en Menú, Fotos.</p>` : ''}<button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
   },
   agendar: () => traba('Nueva cita', 'libres'),
+  lealtad: need('lealtad', 'Tarjeta de lealtad', 'cliente', () => {
+    const b = S.biz, [v0, d0, ideas] = LEAL[b.category] || LEAL.Otro, nueva = !b.loyalty_pct && !b.loyalty_gift, v = nueva ? v0 : b.loyalty_visits, corte = !nueva && !b.loyalty_pct
+    return screen('Tarjeta de lealtad', `<form data-f="lealtad" novalidate><div id="l-ve">${tarjeta(Math.max(1, v - 2), v, nueva ? `${d0}% de descuento` : premio())}</div>
+      <div class="card cc"><label class="sw"><input type="checkbox" name="on" ${b.loyalty_on || nueva ? 'checked' : ''}><i></i><span>Tarjeta activa</span></label></div>
+      ${grupo('Premio', field('l-v', 'Se gana con', select('l-v', 'visitas', [...Array(19)].map((_, i) => [i + 2, nVis(i + 2)]), v)) + field('l-t', 'Qué se gana', select('l-t', 'tipo', [['d', 'Un descuento'], ['c', 'Una cortesía']], corte ? 'c' : 'd'))
+      + `<div class="l-d" ${corte ? 'hidden' : ''}>${field('l-p', 'Descuento', select('l-p', 'pct', [5, 10, 15, 20, 25, 30, 40, 50, 100].map(p => [p, `${p}%`]), b.loyalty_pct || d0))}</div>
+      <div class="l-c" ${corte ? '' : 'hidden'}>${field('l-g', 'Cortesía', `<input id="l-g" name="gift" maxlength="80" autocomplete="off" value="${esc(b.loyalty_gift || ideas[0])}">`)}<div class="ideas" aria-label="Ideas para tu negocio">${ideas.map(t => `<button type="button" data-a="idea" aria-pressed="${t === (b.loyalty_gift || ideas[0])}">${t}</button>`).join('')}</div></div>`)}
+      <p class="intro">Cada cita que marcas como terminada suma una visita. Empieza a contar desde que la activas.</p>
+      <button class="btn" type="submit">Guardar tarjeta</button></form>`)
+  }),
   cliente: id => {
     const c = S.clients.find(x => x.id === id); if (!c) return screen('Cliente', nada('Este cliente ya no existe', 'Puede que lo hayas borrado.'))
     const l = S.appts.filter(a => a.client_id === id).reverse(), { n, v } = suma(id), faltas = l.filter(a => a.status === 'no_show').length
     const mas = (t, attr) => `<button class="btn line izq" ${attr}>${PIC.agrega}<span>${t}</span></button>`
     return screen('', `<div class="quien"><h1>${esc(c.name)}</h1><p>${c.created_at ? `Desde ${fmtDay(dayKey(c.created_at, tz()), { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase()}` : ''}</p><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(faltas ? [`${faltas} ${faltas === 1 ? 'falta' : 'faltas'}`] : [])])}</small></div>
       <section><h3>Información de contacto</h3>${c.phone || c.email ? `<div class="card">${c.phone ? `<a class="row" href="tel:+${digits(c.phone)}">${ico('phone')}<span><b>${esc(c.phone)}</b></span>${ico('chevron-right', 18)}</a><a class="row" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo${S.biz ? ` de ${S.biz.name}` : ''}.`))}">${ico('message-circle')}<span><b>Escribir por WhatsApp</b></span>${ico('chevron-right', 18)}</a>` : ''}${c.email ? `<a class="row" href="mailto:${esc(c.email)}">${ico('mail')}<span><b>${esc(c.email)}</b></span>${ico('chevron-right', 18)}</a>` : ''}</div>` : mas('Agregar información de contacto', `data-a="editclient" data-id="${c.id}"`)}</section>
-      <section><h3>Nota</h3>${c.notes ? `<button class="card nota-c" data-a="editclient" data-id="${c.id}" aria-label="Cambiar nota">${esc(c.notes)}</button>` : mas('Agregar nota', `data-a="editclient" data-id="${c.id}" data-nota="1"`)}</section>
+      ${lealCliente(c)}<section><h3>Nota</h3>${c.notes ? `<button class="card nota-c" data-a="editclient" data-id="${c.id}" aria-label="Cambiar nota">${esc(c.notes)}</button>` : mas('Agregar nota', `data-a="editclient" data-id="${c.id}" data-nota="1"`)}</section>
       <section><h3>Citas</h3>${l.length ? `<div class="card">${l.map(a => apptRow(a, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`))
   },
   buscar: () => `<header class="top b"><div>${VOLVER}</div><h1 class="vh">Buscar</h1><div class="find">${ico('search', 21)}<input id="gq" type="search" placeholder="Buscar" aria-label="Buscar citas o clientes" autocomplete="off" enterkeyhint="search"></div></header><div class="scroll"><div class="wrap" id="res">${results('')}</div></div>`,
@@ -336,6 +388,7 @@ const panels = {
     ['¿Cómo recibo reservas?', 'Termina los pasos de la guía, activa tu link y compártelo en WhatsApp, Instagram o con el código QR.'],
     ['¿Pueden reservar dos personas a la misma hora?', 'No. En cuanto alguien toma una hora, deja de aparecer para los demás.'],
     ['¿Tengo que guardar a mis clientes a mano?', 'No. Se guardan solos al reservar, y si vuelven con el mismo teléfono no se repiten.'],
+    ['¿Cómo funciona la tarjeta de lealtad?', 'En Clientes, entra a Tarjeta de lealtad y elige cuántas visitas y qué premio. Cada cita terminada suma una visita, y cuando alguien la completa te avisamos.'],
     ['¿Cómo cierro un día?', 'En Menú, entra a Días libres y elige las fechas.'],
     ['¿Mis clientes necesitan una cuenta?', 'No. Solo dejan su nombre y teléfono. Con el link de su cita pueden cambiarla o cancelarla.'],
     ['¿Cómo dejo de recibir reservas por un tiempo?', 'En Mi página, toca Pausar mi página. Tus datos y citas se quedan guardados.']
@@ -392,7 +445,7 @@ function apptSheet(id) {
   const msg = a.status === 'pending' ? `Hola ${a.client_name.split(' ')[0]}, recibimos tu solicitud de ${a.service_name} para el ${day} a las ${t}.` : `Hola ${a.client_name.split(' ')[0]}, te recordamos tu cita de ${a.service_name} el ${day} a las ${t} en ${S.biz.name}.${a.source === 'online' ? ` Para cambiarla o cancelarla: ${link()}&cita=${a.token}` : ''}`
   const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`
   sheet(`<div class="cita-t"><h2>${esc(a.client_name)}</h2>${badge(a.status)}</div><div class="card totales">${fila('Día', day)}${fila('Hora', `${t} a ${time(a.ends_at, tz())}`)}${fila('Servicio', esc(a.service_name))}${fila('Total', price(a.price, cur()))}</div>${a.notes ? `<p class="quote">${esc(a.notes)}</p>` : ''}
-    <div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : 'WhatsApp'}</a></div>` : ''}
+    ${c && gano(c) && ['pending', 'confirmed', 'completed'].includes(a.status) ? `<p class="premio-l">${PIC.regalo}<span>Tiene premio: <b>${esc(premio())}</b></span></p>` : ''}<div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : 'WhatsApp'}</a></div>` : ''}
     ${a.status === 'pending' ? b('confirmed', 'Confirmar cita') + b('cancelled', 'Rechazar', 'line rojo') : a.status === 'confirmed' ? b('completed', 'Marcar como terminada') + `<div class="duo">${b('no_show', 'No asistió', 'line')}${b('cancelled', 'Cancelar cita', 'line rojo')}</div>` : a.status === 'cancelled' ? b('confirmed', 'Volver a agendar', 'line') : b('confirmed', 'Volver a confirmada', 'line')}
     ${c ? `<button class="suelto" data-go="cliente/${c.id}">Ver cliente</button>` : ''}</div>`, 'Detalle de la cita')
 }
@@ -437,7 +490,14 @@ const acts = {
     pop(b, [...s.options].map(o => ({ n: esc(o.textContent), si: o.selected, ir() { s.value = o.value; const em = $('em', b.parentNode); if (em) { em.textContent = o.textContent; em.className = o.value === '0' && s.name === 'active' ? 'no' : '' } s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })) } })))
   },
   mes: (d, b) => { const h = today().slice(0, 7), l = [...Array(6)].map((_, i) => new Date(Date.UTC(+h.slice(0, 4), +h.slice(5) - 1 - i, 1)).toISOString().slice(0, 7)); pop(b, l.map(m => ({ n: fmtDay(m + '-01', { month: 'long', year: 'numeric' }), si: S.mes === m, ir() { S.mes = m; drawPanel(true) } }))) },
-  masclient: (d, b) => pop(b, [{ n: 'Editar cliente', ic: 'pencil', ir: () => clientSheet(d.id) }, { n: 'Eliminar cliente', ic: 'trash-2', rojo: true, ir: () => acts.delclient(d) }]),
+  masclient: (d, b) => pop(b, [{ n: 'Editar cliente', ic: 'pencil', ir: () => clientSheet(d.id) }, ...(leal() && S.clients.find(c => c.id === d.id)?.stamps ? [{ n: 'Quitar una visita', ic: 'x', ir: () => busy(null, () => acts.quitasello(d)) }] : []), { n: 'Eliminar cliente', ic: 'trash-2', rojo: true, ir: () => acts.delclient(d) }]),
+  idea(d, b) { const f = b.closest('form'); f.elements.gift.value = b.textContent; lealMira(f) },
+  async sello(d) { const c = S.clients.find(x => x.id === d.id); if (c && await ponSellos(c, { stamps: c.stamps + 1 })) toast('Visita agregada') },
+  async quitasello(d) { const c = S.clients.find(x => x.id === d.id); if (c?.stamps && await ponSellos(c, { stamps: c.stamps - 1 })) toast('Visita quitada') },
+  async premio(d) {
+    const c = S.clients.find(x => x.id === d.id); if (!c || !gano(c) || !await confirmSheet('¿Entregar el premio?', `${c.name.split(' ')[0]} recibe: ${premio()}. Su tarjeta empieza otra vez.`, 'Entregar', false, 'Cancelar')) return
+    if (await ponSellos(c, { stamps: c.stamps - S.biz.loyalty_visits, rewards: c.rewards + 1 })) toast('Premio entregado')
+  },
   copy: () => copy(link()), view: () => open(link(), '_blank', 'noopener'),
   share: () => navigator.share ? navigator.share({ title: S.biz.name, text: `Reserva tu cita en ${S.biz.name}`, url: link() }).catch(() => {}) : copy(link()),
   async activate() {
@@ -454,7 +514,10 @@ const acts = {
   async status(d) {
     if (d.s === 'cancelled' && !await confirmSheet('¿Cancelar esta cita?', 'La hora quedará libre. Avísale a tu cliente por WhatsApp o llamada.', 'Sí, cancelar')) return
     const r = await ask(sb.from('appointments').update({ status: d.s }).eq('id', d.id).select().single())
-    S.appts = S.appts.map(a => a.id === r.id ? r : a); closeSheets(); draw(); toast(`Cita: ${STATUS[d.s].toLowerCase()}`)
+    const antes = S.appts.find(a => a.id === r.id)?.stamped; S.appts = S.appts.map(a => a.id === r.id ? r : a)
+    if (antes !== r.stamped) await load()
+    const c = r.stamped && S.clients.find(x => x.id === r.client_id)
+    closeSheets(); draw(); toast(c && leal() ? gano(c) ? `${c.name.split(' ')[0]} ya ganó: ${premio()}` : `Terminada. Lleva ${c.stamps} de ${nVis(S.biz.loyalty_visits)}` : `Cita: ${STATUS[d.s].toLowerCase()}`)
   },
   async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; const f = S.services.find(s => s.id === d.id)?.photo; await ask(sb.from('services').delete().eq('id', d.id)); if (f) sb.storage.from('fotos').remove(conChicas([f])); await load(); closeSheets(); drawPanel(true); drawTab(false) },
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },
@@ -529,6 +592,12 @@ const forms = {
     const a = val(f, 'a'), b = val(f, 'b') || a; if (!a || b < a) return fail(f, 'b', 'La fecha final debe ser igual o después de la inicial.')
     await ask(sb.from('time_off').insert({ business_id: S.biz.id, start_date: a, end_date: b, reason: val(f, 'reason') })); await load(); drawPanel(true); toast('Días bloqueados')
   },
+  async lealtad(f) {
+    const e = f.elements, d = e.tipo.value === 'd', gift = val(f, 'gift')
+    if (!d && !gift) return fail(f, 'gift', 'Escribe qué le vas a regalar.')
+    await saveBiz({ loyalty_on: e.on.checked, loyalty_visits: +e.visitas.value, loyalty_pct: d ? +e.pct.value : null, loyalty_gift: gift })
+    drawTab(false); back(); toast(e.on.checked ? 'Tarjeta activada' : 'Tarjeta guardada, sin activar')
+  },
   async reglas(f) {
     const v = { auto_confirm: f.elements.auto.value === '1', policy: val(f, 'policy'), rules_done: true }; for (const k of ['min_notice_hours', 'max_days_ahead', 'slot_step', 'cancel_hours']) v[k] = +f.elements[k].value
     await saveBiz(v); leave('Reglas guardadas')
@@ -553,6 +622,7 @@ document.addEventListener('submit', e => { const f = e.target, k = f.dataset.f; 
 let slugT, slugMine = false
 document.addEventListener('input', e => {
   const t = e.target, ok = t.form && $('.hoja .ok[hidden]', t.form.parentNode); if (ok) ok.hidden = false
+  if (t.form?.dataset.f === 'lealtad') lealMira(t.form)
   if (t.id === 'cq') { S.q = t.value; $('#clist').innerHTML = clientList() }
   else if (t.id === 'gq') $('#res').innerHTML = results(t.value)
   else if (t.id === 'b-name' && !S.biz && !slugMine) { $('#b-slug').value = slugify(t.value); checkSlug() }
