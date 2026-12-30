@@ -547,7 +547,7 @@ document.addEventListener('change', e => {
 
 // ---------- Arranque ----------
 let entering = null, viejo = false, otra, pausa = 4000
-const { aviso } = window
+const aviso = window.aviso || (() => {})
 function conSenal() { clearTimeout(otra); pausa = 4000; aviso() }
 // Sin señal nunca se cierra la sesión ni se queda en blanco: avisa y vuelve a intentar solo
 function sinRed() {
@@ -586,6 +586,7 @@ function sale(fuera) {
   logoNuevo = null; if (fuera) history.replaceState(null, '', location.pathname)
   auth(app)
 }
+await window.estilos?.()
 // Si ya había entrado, la agenda guardada se ve de inmediato, sin esperar al servidor
 const yo = lee(SESION)?.user, copia = yo && lee(COPIA)
 if (copia?.u === yo?.id && copia?.d) { S.user = yo; viejo = true; Object.assign(S, copia.d); S.day = today(); shell() }
@@ -595,7 +596,7 @@ sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
   else if (ev === 'SIGNED_OUT') sale(true)
   else if (ev === 'INITIAL_SESSION') lee(SESION) ? sinRed() : sale()
 }))
-window.lista()
+window.lista?.()
 
 // La app queda guardada en el celular (sw.js): abre aunque no haya internet y se actualiza sola
 if ('serviceWorker' in navigator && isSecureContext) {

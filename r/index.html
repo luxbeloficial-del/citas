@@ -6,17 +6,22 @@
 <title>Reservar cita</title>
 <meta name="description" content="Elige servicio, día y hora, y reserva tu cita en línea.">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
 <link rel="icon" href="../icon.svg">
 <link rel="preconnect" href="https://ertycamsmzpguksirvet.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
 // Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
-(function(){var w=window,d=document,yendo
+(function(){var w=window,d=document,yendo;w.V='bd2d25bde0'
 w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=t;if(b){var x=d.createElement('button');x.textContent=b;x.onclick=f||function(){location.reload()};a.appendChild(x)}}
 function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
 w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Se perdió la señal. Volviendo a intentar…','Reintentar');baja()}
 w.lista=function(){w.__ok=1;try{sessionStorage.removeItem('re')}catch(e){}w.aviso()}
-addEventListener('error',function(e){var t=e.target;if(t&&t!==w?t.tagName=='SCRIPT'||t.rel=='stylesheet'&&!t.hasAttribute('data-d'):(e.filename||'').indexOf(location.origin)==0)w.falla()},true)
+addEventListener('error',function(e){var t=e.target;if(t&&t!==w&&t.rel=='stylesheet'){if(!t.hasAttribute('data-d'))otro(t);return}if(t&&t!==w?t.tagName=='SCRIPT':(e.filename||'').indexOf(location.origin)==0)w.falla()},true)
+// Los estilos se piden de nuevo hasta que bajen, y la app espera a tenerlos: nunca se ve la página sin diseño
+function otro(l){if(!w.__ok)w.aviso('Se perdió la señal. Volviendo a intentar…','Reintentar');setTimeout(function(){var c=l.cloneNode();c.href=l.href.split('?')[0]+'?r='+Date.now();l.parentNode.replaceChild(c,l)},2000)}
+d.addEventListener('load',function(e){if(e.target.rel=='stylesheet')e.target._ok=1},true)
+w.estilos=function(){return new Promise(function(si){(function ve(){[].every.call(d.querySelectorAll('body>link[rel=stylesheet]:not([data-d])'),function(l){return l._ok})?si():setTimeout(ve,40)})()})}
 setTimeout(function(){if(!w.__ok&&!yendo)w.aviso('Tu internet está lento. Ya casi…')},7000)
 setTimeout(function(){if(!w.__ok&&!yendo)w.aviso('Tu internet está muy lento.','Intentar de nuevo')},30000)})();
 
@@ -28,7 +33,7 @@ trae(d);if(s&&!q.has('demo'))return document.write('<script defer src="../vendor
 if(n&&!q.has('demo')){var c=new AbortController();setTimeout(function(){c.abort()},15000);window.__pide=fetch('https://ertycamsmzpguksirvet.supabase.co/rest/v1/rpc/booking_page',{method:'POST',signal:c.signal,headers:{apikey:'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA','Content-Type':'application/json'},body:JSON.stringify({p_slug:n})}).then(function(r){return r.ok?r.json():0}).then(function(b){if(b&&!d)trae(b.design);return b});window.__pide.catch(function(){})}})()
 </script>
 <style>
-body{margin:0}.esq{height:100vh;height:100dvh;overflow:hidden}.esq i{display:block;border-radius:10px;background:#ececee;animation:pulso 1.5s ease-in-out infinite alternate}@keyframes pulso{to{opacity:.45}}.esq i:first-child{height:56%;border-radius:0;margin-bottom:26px}.esq i+i{height:30px;width:62%;margin:0 24px 14px}.esq i+i+i{height:16px;width:78%}.esq i+i+i+i{height:50px;width:calc(100% - 48px);margin-top:26px}
+html{color-scheme:only light}body{margin:0}.esq{height:100vh;height:100dvh;overflow:hidden}.esq i{display:block;border-radius:10px;background:#ececee;animation:pulso 1.5s ease-in-out infinite alternate}@keyframes pulso{to{opacity:.45}}.esq i:first-child{height:56%;border-radius:0;margin-bottom:26px}.esq i+i{height:30px;width:62%;margin:0 24px 14px}.esq i+i+i{height:16px;width:78%}.esq i+i+i+i{height:50px;width:calc(100% - 48px);margin-top:26px}
 #aviso{position:fixed;z-index:95;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;min-height:44px;border-radius:22px;background:#242424;color:#fff;font:500 15px/1.3 Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}#aviso{animation:sube .4s both}@keyframes sube{from{opacity:0}}#aviso button{flex:none;border:0;background:none;color:#a9c8ff;font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
 </style>
 <link rel="modulepreload" href="../js/common.js">
@@ -44,11 +49,11 @@ body{margin:0}.esq{height:100vh;height:100dvh;overflow:hidden}.esq i{display:blo
 <body data-d="belleza">
 <main id="page" aria-live="polite"><div class="esq" role="status" aria-label="Cargando"><i></i><i></i><i></i><i></i></div></main>
 <noscript>Activa JavaScript para reservar tu cita.</noscript>
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/designs.css">
-<link rel="stylesheet" href="reserva.css">
-<link rel="stylesheet" href="movil.css">
-<link rel="stylesheet" href="pg.css">
+<link rel="stylesheet" href="../css/base.css?v=bd2d25bde0">
+<link rel="stylesheet" href="../css/designs.css?v=bd2d25bde0">
+<link rel="stylesheet" href="reserva.css?v=bd2d25bde0">
+<link rel="stylesheet" href="movil.css?v=bd2d25bde0">
+<link rel="stylesheet" href="pg.css?v=bd2d25bde0">
 <script type="module" src="reserva.js"></script>
 </body>
 </html>

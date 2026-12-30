@@ -5,6 +5,15 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 // Clave pública: está hecha para ir en la página. La seguridad la dan las reglas de la base de datos.
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
+// Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
+const V = 'bd2d25bde0'
+if (window.V !== V) try {
+  if (sessionStorage.version !== V) {
+    sessionStorage.version = V
+    const l = [...document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet]')].map(e => e.src || e.href).filter(u => u.startsWith(location.origin))
+    Promise.all([location.href.split('#')[0], ...l].map(u => fetch(u, { cache: 'reload' }))).then(() => location.reload(), () => { delete sessionStorage.version })
+  }
+} catch {}
 // Con mala señal una petición puede quedarse colgada para siempre: aquí se corta, y si solo lee datos se reintenta
 const LEE = /\/rpc\/(mi_panel|booking_page|available_slots|my_appointment|slug_available)/
 async function red(u, o = {}) {

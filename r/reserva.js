@@ -34,14 +34,14 @@ async function start(n = 1) {
     if (token) return await manage()
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
     home()
-  } catch (e) { if (sinSenal(e) && n < 4) { window.aviso('Tu internet está lento. Seguimos intentando…'); await wait(1500 * n); return start(n + 1) } blank('No se pudo abrir la página', say(e), true) }
+  } catch (e) { if (sinSenal(e) && n < 4) { window.aviso?.('Tu internet está lento. Seguimos intentando…'); await wait(1500 * n); return start(n + 1) } blank('No se pudo abrir la página', say(e), true) }
 }
 function blank(h, p, retry) {
-  window.lista(); page.innerHTML = `<div class="blank"><h1>${esc(h)}</h1><p>${esc(p)}</p>${retry ? '<button class="btn" id="again">Intentar de nuevo</button>' : ''}</div>`
+  window.lista?.(); page.innerHTML = `<div class="blank"><h1>${esc(h)}</h1><p>${esc(p)}</p>${retry ? '<button class="btn" id="again">Intentar de nuevo</button>' : ''}</div>`
   if (retry) $('#again').onclick = () => location.reload()
 }
 function show(html, back) {
-  const go = () => { window.lista(); page.innerHTML = html; scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
+  const go = () => { window.lista?.(); page.innerHTML = html; scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
   go()
 }
 const today = () => dayKey(Date.now(), B.timezone)
@@ -184,4 +184,4 @@ document.addEventListener('submit', async e => {
     }
   })
 })
-start()
+Promise.resolve(window.estilos?.()).then(() => start())

@@ -1,4 +1,5 @@
-/* Las variables de color están en index.html */
+/* Los colores se cambian en index.html; herramientas/version.mjs los copia aquí */
+/*C*/:root{--card:#fff;--ink:#0b0b0c;--mute:#66666a;--ic:#85858a;--az:#5f6dff;--az2:#5046e0;--a1:#2b90ff;--a2:#8b4dff;--deg:linear-gradient(100deg,var(--a1),var(--a2));--red:#c9250c;--filo:0 0 0 1px rgba(20,16,40,.09),0 3px 14px rgba(20,16,40,.04);--flota:0 2px 16px rgba(20,16,40,.11);--suave:cubic-bezier(.22,1,.36,1);--hoja:cubic-bezier(.32,.72,0,1)}/*C*/
 @font-face{font-family:Instrument;src:url(../vendor/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Jakarta;src:url(../vendor/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
 body{background:#fff;color:var(--ink);overflow:hidden;font-family:Instrument,system-ui,sans-serif}
