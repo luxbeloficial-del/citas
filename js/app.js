@@ -335,7 +335,15 @@ const MAXF = 8, conAlbum = () => import('./album.js'), nAlbum = () => GIROS.incl
 const fotoEntera = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
 async function eligeFoto(usa) { const m = await conAlbum(); m.abreAlbum(alta, S.biz?.category, (u, o) => busy($('.album', o.el), () => m.editor(alta, u, async (b, e) => { await usa(b); e.close(); o.close() }))) }
 async function retoca(u, usa) { const m = await conAlbum(); await m.editor(alta, u, async (b, e) => { await usa(b); e.close() }) }
-const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
+// El link se arma solo: nombre del negocio y una clave corta que no se repite. La clave va sin vocales ni letras que se confunden (0/o, 1/l)
+const LETRA = 'bcdfghjkmnpqrstvwxz23456789', CLAVE = /-([bcdfghjkmnpqrstvwxz2-9]{4})$/
+const clave = () => [...crypto.getRandomValues(new Uint32Array(4))].map(n => LETRA[n % LETRA.length]).join('')
+const base = (s, giro) => norm(s).replace(/&/g, ' y ').replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 32).replace(/-+$/, '') || FG[giro] || 'negocio'
+// Se acomoda al nombre mientras nadie lo ha usado; ya que se puede compartir no vuelve a cambiar
+const linkFijo = () => !!S.biz && listo()
+let claveNueva
+const linkDe = (n, giro) => `${base(n, giro)}-${S.biz?.slug.match(CLAVE)?.[1] || (claveNueva ||= clave())}`
+const verLink = s => { const c = s.match(CLAVE); return `<span>/r/?</span>${c ? `${esc(s.slice(0, c.index))}<b>${c[0]}</b>` : esc(s)}` }
 let hoursDraft = null, logoNuevo = null, puntoNuevo = null // la foto y el punto elegida antes de crear el negocio se guarda junto con él
 const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico(f ? 'pencil' : 'plus', f ? 17 : 20)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
 // Hay secciones que no sirven hasta terminar de configurar. Clientes, diseños, notificaciones y cuenta nunca se bloquean
@@ -352,7 +360,7 @@ const panels = {
     return screen('Información de negocio', `<form data-f="negocio" novalidate>
       <div class="logoform">${logoHtml()}</div>
       ${grupo('Nombre del negocio', field('b-name', 'Nombre del negocio', `<input id="b-name" name="name" maxlength="60" autocomplete="organization" value="${esc(b.name)}">`, 'Se muestra en tu página') + field('b-cat', 'Tipo de negocio', select('b-cat', 'category', CATS.map(c => [c, c]), b.category || 'Otro')) + field('b-desc', 'Descripción (opcional)', `<textarea id="b-desc" name="description" rows="3" maxlength="300">${esc(b.description)}</textarea>`))}
-      ${grupo('Tu link', `<div class="field"><div class="cp slug"><span>/r/?</span><input id="b-slug" name="slug" maxlength="40" placeholder="tu-negocio" aria-label="Tu link" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(b.slug)}"></div><p class="hint" id="slug-msg">${b.active ? 'Si lo cambias, el link anterior deja de funcionar' : 'Usa letras, números y guiones'}</p></div>`)}
+      ${grupo('Tu link', `<div class="tulink">${ico('link-2', 21)}<p id="b-link">${verLink(linkFijo() ? b.slug : linkDe(b.name || 'tu negocio', b.category))}</p></div><p class="hint">${linkFijo() ? 'Es solo tuyo y no cambia, aunque cambies el nombre del negocio' : 'Se crea solo con el nombre de tu negocio. La clave del final es para que nadie más tenga uno igual'}</p>`)}
       ${grupo('Detalles de contacto', tel('b-tel', 'WhatsApp (opcional)', b.phone, z, 'Aparece en tu página para que te escriban') + field('b-ig', 'Instagram (opcional)', `<input id="b-ig" name="instagram" maxlength="60" autocapitalize="none" value="${esc(b.instagram)}">`))}
       ${grupo('Dirección del negocio', field('b-dir', 'Dirección (opcional)', `<input id="b-dir" name="address" maxlength="160" autocomplete="street-address" value="${esc(b.address)}">`, 'Escribe calle, número y colonia') + `<div id="punto">${puntoHtml()}</div>`)}
       ${grupo('Moneda y hora', field('b-cur', 'Moneda', select('b-cur', 'currency', [...new Set(COUNTRIES.map(c => c[2]))].map(c => [c, c]), b.currency || guess(z)[2])) + field('b-tz', 'Zona horaria', select('b-tz', 'timezone', [...new Set([z, myTz(), ...(Intl.supportedValuesOf?.('timeZone') || []).filter(t => /^(America|Europe|Atlantic)\//.test(t))])].map(t => [t, t.split('/').pop().replace(/_/g, ' ')]), z)))}
@@ -655,21 +663,24 @@ const forms = {
     await ask(sb.auth.updateUser({ password: p })); closeSheets(); toast('Contraseña cambiada')
   },
   async negocio(f) {
-    const v = { name: val(f, 'name'), slug: slugify(f.elements.slug.value || f.elements.name.value), category: val(f, 'category'), description: val(f, 'description'), phone: readTel(f) || null, address: val(f, 'address'), instagram: (val(f, 'instagram') || '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@/, '') || null, currency: val(f, 'currency'), timezone: val(f, 'timezone') }
+    const v = { name: val(f, 'name'), category: val(f, 'category'), description: val(f, 'description'), phone: readTel(f) || null, address: val(f, 'address'), instagram: (val(f, 'instagram') || '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@/, '') || null, currency: val(f, 'currency'), timezone: val(f, 'timezone') }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre de tu negocio.')
-    if (v.slug.length < 3) return fail(f, 'slug', 'Tu link necesita al menos 3 letras o números.')
     if (v.phone && digits(v.phone).length < 8) return fail(f, 'phone', 'Revisa el número de teléfono.')
     if (v.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(v.instagram)) return fail(f, 'instagram', 'Escribe solo tu usuario de Instagram.')
     const g = DESIGNS.find(d => d.id === S.biz?.design)?.g, otro = g && GIROS.includes(v.category) && g !== v.category
     if (otro) v.design = designFor(v.category) // cambió de giro: su diseño y sus fotos de muestra ya no le quedan
     const movio = S.biz?.lat != null && (S.biz.address || '') !== (v.address || '') && !f.puesto
-    if (S.biz) await saveBiz(v)
-    else {
+    const pon = async () => {
+      if (!linkFijo()) v.slug = linkDe(v.name, v.category)
+      if (S.biz) return saveBiz(v)
       const { data, error } = await sb.from('businesses').insert({ ...v, ...puntoNuevo, logo: logoNuevo }).select().single()
       if (error && /owner_id/.test(error.message)) { await load(); await saveBiz({ ...v, ...puntoNuevo, ...(logoNuevo ? { logo: logoNuevo } : {}) }) } else if (error) throw error; else S.biz = data
       logoNuevo = puntoNuevo = null
       live()
     }
+    // Si esa clave ya la tiene otro negocio, se hace otra
+    for (let n = 1; ; n++) try { await pon(); break } catch (e) { if (n > 4 || !/businesses_slug_key/.test(e.message)) throw e; claveNueva = clave(); if (S.biz) S.biz.slug = '' }
+    claveNueva = null
     leave(otro ? `Tu página ahora usa un diseño de ${v.category}` : movio ? 'Guardado. Cambiaste la dirección: revisa también el punto en el mapa' : 'Datos guardados')
   },
   async servicio(f) {
@@ -724,23 +735,14 @@ const forms = {
 function leave(msg) { toast(msg); if (S.biz.active) { drawTab(false); back() } else { go('reservas'); drawTab(false); setTimeout(() => $('.guide')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }), 380) } }
 document.addEventListener('submit', e => { const f = e.target, k = f.dataset.f; if (!k) return; e.preventDefault(); busy($('[type=submit]', f), () => forms[k](f), document.activeElement?.blur()) })
 
-let slugT, slugMine = false
 document.addEventListener('input', e => {
   const t = e.target, ok = t.form && $('.hoja .ok[hidden]', t.form.parentNode); if (ok) ok.hidden = false
   if (t.form?.dataset.f === 'lealtad') lealMira(t.form)
   if (t.id === 'cq') { S.q = t.value; $('#clist').innerHTML = clientList() }
   else if (t.id === 'gq') $('#res').innerHTML = results(t.value)
-  else if (t.id === 'b-name' && !S.biz && !slugMine) { $('#b-slug').value = slugify(t.value); checkSlug() }
-  else if (t.id === 'b-slug') { slugMine = !!t.value; checkSlug() }
+  else if (t.id === 'b-name' && !linkFijo()) $('#b-link').innerHTML = verLink(linkDe(t.value || 'tu negocio', t.form.elements.category.value))
   else if (t.dataset.h) { const [d, i, j] = t.dataset.h.split('-'); hoursDraft[d][i][j] = t.value }
 })
-function checkSlug() {
-  clearTimeout(slugT); slugT = setTimeout(async () => {
-    const v = slugify($('#b-slug')?.value || ''), m = $('#slug-msg'); if (!m || v.length < 3) return
-    const { data } = await sb.rpc('slug_available', { p_slug: v }); if (!m.isConnected || slugify($('#b-slug').value) !== v) return
-    m.textContent = data === false ? 'Ese link ya lo usa otro negocio.' : data ? `Disponible: …/r/?${v}` : ''
-  }, 400)
-}
 // ---------- Lo que es de este celular ----------
 const CEL = 'luxbel-celular', cel = () => lee(CEL) || {}; let vela
 async function despierta() {
@@ -828,7 +830,7 @@ async function enter(session) {
 function sale(fuera) {
   if (chan) { sb.removeChannel(chan); chan = null }
   localStorage.removeItem(COPIA); conSenal(); viejo = false
-  closeSheets(); document.documentElement.classList.remove('dentro'); scrollTo(0, 0); despierta(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); slugMine = false; lastTab = 'reservas'; depth = 0
+  closeSheets(); document.documentElement.classList.remove('dentro'); scrollTo(0, 0); despierta(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); claveNueva = null; lastTab = 'reservas'; depth = 0
   logoNuevo = puntoNuevo = null; if (fuera) sinCapas(() => history.replaceState(null, '', location.pathname))
   auth(app)
 }
