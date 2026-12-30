@@ -12,7 +12,7 @@
 .mfot>div{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 20px;padding:0 20px}.mfot>div::-webkit-scrollbar{display:none}.mfot h2{padding:0 20px}.mfot img{flex:none;width:74vw;aspect-ratio:4/5;scroll-snap-align:start}
 .mhor,.mant{padding:48px 20px}.mant p+p{margin-top:10px}.mant{font-size:17px}.mlug>div{padding:32px 20px 48px}.mlug>img{aspect-ratio:4/3}.mlug .go{margin-top:20px}.mlug h2{margin-bottom:12px}
 .mpie{padding:36px 20px calc(112px + env(safe-area-inset-bottom));font-size:15px}.mpie b{font:var(--hw) 28px/1.1 var(--hf);display:block;margin-bottom:8px}.mpie p{opacity:.8}
-.mfija{position:fixed;z-index:8;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}.baja .mfija{transform:none;visibility:visible}.mfija a{display:flex;align-items:center;justify-content:center;min-height:56px;background:var(--ac);color:#fff;font-weight:600;font-size:17px;text-decoration:none;border-radius:var(--r);box-shadow:0 6px 22px #0005}
+.mfija{position:fixed;z-index:8;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));transform:scale(.94);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s;visibility:hidden}.baja .mfija{transform:none;opacity:1;visibility:visible}.mfija a{display:flex;align-items:center;justify-content:center;min-height:56px;background:var(--ac);color:#fff;font-weight:600;font-size:17px;text-decoration:none;border-radius:var(--r);box-shadow:0 6px 22px #0005}
 .mv button img,.mv button{transition:opacity .2s}.msv button:active{opacity:.75}
 
 /* Barbería: todo en negro, foto de pared a pared y nombre como letrero */

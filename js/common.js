@@ -6,7 +6,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'bd2d25bde0'
+const V = 'f5a8c019ae'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -78,7 +78,7 @@ const ERR = {
   bad_name: 'Escribe el nombre completo.', bad_phone: 'Revisa el número de teléfono.', too_many: 'Ya tienes 3 citas pendientes en este negocio. Cancela una para reservar otra.',
   too_late: 'Ya no se puede cambiar en línea. Escríbele al negocio.', hours_overlap: 'Hay turnos encimados en el mismo día.', setup_incomplete: 'Agrega al menos un servicio y un horario antes de activar.',
   appointments_no_overlap: 'Esa hora ya está ocupada por otra cita.', businesses_slug_key: 'Ese link ya lo usa otro negocio. Prueba con otro.', services_name_unique: 'Ya tienes un servicio con ese nombre.',
-  clients_business_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', time_off_business_id: 'Esas fechas ya están marcadas.',
+  clients_business_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', clients_owner_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', time_off_business_id: 'Esas fechas ya están marcadas.',
   invalid_credentials: 'El correo o la contraseña no son correctos.', weak_password: 'Usa una contraseña más segura, de al menos 8 caracteres.', same_password: 'Esa ya es tu contraseña actual.',
   email_address_invalid: 'Revisa el correo, parece que está mal escrito.', validation_failed: 'Revisa el correo, parece que está mal escrito.',
   over_request_rate_limit: 'Demasiados intentos. Espera un momento.', signup_disabled: 'El registro está cerrado por ahora.'
@@ -100,16 +100,32 @@ export function toast(msg) {
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) }
   t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200)
 }
+// En iPhone lo que tapa la pantalla es parte de la página y no `fixed`: si algo fijo toca la orilla de abajo, Safari pinta liso detrás de la dirección
+export const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+if (IOS) document.documentElement.classList.add('ios')
+export function encima(w) {
+  const y = scrollY, h = document.documentElement
+  if (!IOS) { h.classList.add('quieta'); return () => { if (!$('.sheet.on,.pop.on')) h.classList.remove('quieta') } }
+  w.style.top = y + 'px'
+  w.addEventListener('touchmove', e => { const s = e.target.closest('.sheet-in,.pop>div'); if (!s || s.scrollHeight <= s.clientHeight) e.preventDefault() }, { passive: false })
+  // El teclado mueve la página; al quitarlo regresa a su lugar
+  const vuelve = () => { if (Math.abs(scrollY - y) > 1) scrollTo(0, y) }
+  w.addEventListener('focusout', () => setTimeout(() => { if (w.isConnected && !document.activeElement?.matches('input,select,textarea')) vuelve() }, 120))
+  return vuelve
+}
 export const sheets = []
-export function sheet(html, label = '') {
+export function sheet(html, label = '', clase = '') {
   const w = document.createElement('div'), from = document.activeElement
-  w.className = 'sheet'
+  w.className = 'sheet ' + clase
   w.innerHTML = `<div class="shade"></div><section role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1"><div class="grab"><i></i></div><div class="sheet-in">${html}</div></section>`
   document.body.append(w)
-  const s = $('section', w), g = $('.grab', w)
+  const suelta = encima(w), s = $('section', w), g = $('.grab', w)
   const o = { el: w, close() {
     if (o.gone) return; o.gone = true
-    sheets.splice(sheets.indexOf(o), 1); w.classList.remove('on'); s.style.transform = ''
+    sheets.splice(sheets.indexOf(o), 1); s.style.transform = ''; suelta()
+    // El encabezado deja de estar pegado antes de bajar (ver .dentro en app.css), sin moverse de donde se ve
+    const h = $('.hoja header', w); if (h) h.style.top = $('.sheet-in', w).scrollTop + 'px'
+    w.classList.remove('on', 'arriba-ya')
     setTimeout(() => w.remove(), calm() ? 0 : 340); from?.isConnected && from.focus({ preventScroll: true })
   } }
   sheets.push(o)
@@ -118,7 +134,7 @@ export function sheet(html, label = '') {
   g.onpointerdown = e => { y0 = e.clientY; t0 = e.timeStamp; y = 0; g.setPointerCapture(e.pointerId); s.style.transition = 'none' }
   g.onpointermove = e => { if (y0 === null) return; y = Math.max(0, e.clientY - y0); s.style.transform = `translateY(${y}px)` }
   g.onpointerup = g.onpointercancel = e => { if (y0 === null) return; y0 = null; s.style.transition = ''; if (y > 110 || y / (e.timeStamp - t0 + 1) > .6) o.close(); else s.style.transform = '' }
-  w.offsetWidth; w.classList.add('on'); s.focus({ preventScroll: true })
+  w.offsetWidth; w.classList.add('on'); s.focus({ preventScroll: true }); setTimeout(() => o.gone || w.classList.add('arriba-ya'), calm() ? 0 : 520)
   return o
 }
 export const closeSheets = () => [...sheets].forEach(s => s.close())
@@ -131,12 +147,13 @@ addEventListener('keydown', e => {
   if (e.shiftKey && (document.activeElement === f[0] || !f.includes(document.activeElement))) { e.preventDefault(); f.at(-1).focus() }
   else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus() }
 })
-export function confirmSheet(title, text, yes, danger = true) {
+export function confirmSheet(title, text, yes, danger = true, no = 'Volver') {
+  const b = $('.busy'); b?.classList.remove('busy') // mientras preguntas no está cargando nada
   return new Promise(res => {
-    const o = sheet(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="stack"><button class="btn ${danger ? 'danger' : ''}" data-yes>${esc(yes)}</button><button class="btn plain" data-no>Volver</button></div>`, title)
+    const o = sheet(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="stack"><button class="btn ${danger ? 'danger' : ''}" data-yes>${esc(yes)}</button><button class="btn plain" data-no>${esc(no)}</button></div>`, title, 'cuadro')
     const c = o.close; o.close = () => { c(); res(false) }
     $('.shade', o.el).onclick = o.close
-    $('[data-yes]', o.el).onclick = () => { res(true); c() }
+    $('[data-yes]', o.el).onclick = () => { b?.classList.add('busy'); res(true); c() }
     $('[data-no]', o.el).onclick = o.close
   })
 }

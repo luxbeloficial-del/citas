@@ -10,7 +10,9 @@ h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #toast{position:fixed;z-index:90;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;pointer-events:none;background:#1c1c1c;color:#fff;padding:12px 18px;border-radius:10px;font:500 14px/1.35 Inter,system-ui,sans-serif;width:max-content;max-width:min(420px,calc(100vw - 32px));transition:.3s cubic-bezier(.2,.8,.2,1)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.sheet{position:fixed;inset:0;z-index:60}
+.sheet{position:fixed;inset:0;z-index:60}.quieta{overflow:hidden}
+/* iPhone: la hoja es parte de la página y baja 240px más, para que también se vea detrás de la barra de dirección */
+.ios .sheet{position:absolute;bottom:auto;height:100dvh}.ios .shade{inset:-200px 0 -240px}.ios .sheet>section{bottom:-240px;padding-bottom:240px;max-height:calc(92dvh + 240px)}.ios .sheet:not(.on)>section{transform:translateY(100%)}
 .shade{position:absolute;inset:0;background:#0007;opacity:0;transition:opacity .3s}
 .sheet>section{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:640px;max-height:92dvh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#1a1a1a);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .38s cubic-bezier(.22,.9,.25,1)}
 .sheet.on .shade{opacity:1}.sheet.on>section{transform:none}
