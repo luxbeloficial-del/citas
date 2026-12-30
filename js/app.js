@@ -6,7 +6,7 @@ const app = $('#app')
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, '')
 // En inglés los meses van con mayúscula también a media frase
 const baja = t => L === 'en' ? t : t.toLowerCase()
-const S = { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }
+const S = { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null, vista: 'prox', verN: 5 }
 const tz = () => S.biz?.timezone || myTz()
 const today = () => dayKey(Date.now(), tz())
 const link = () => `${BASE}r/?${S.biz.slug}`
@@ -170,6 +170,24 @@ const ELIGE = '<button type="button" class="elige" data-a="elige" aria-haspopup=
 const select = (id, name, opts, v) => `<select id="${id}" name="${name}">${opts.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>${ELIGE}`
 const telBien = p => String(p || '').replace(/^\+?52(\d\d)(\d{4})(\d{4})$/, '+52 $1 $2 $3')
 const apptRow = (a, date, suyo) => `<button class="appt ${a.status}" data-a="appt" data-id="${a.id}"><time>${date ? `<b>${fmtDay(dayKey(a.starts_at, tz()), { day: 'numeric', month: 'short' })}</b>` : ''}${date ? `<small>${time(a.starts_at, tz())}</small>` : `<b>${time(a.starts_at, tz())}</b><small>${dur(a.duration_min)}</small>`}</time><span><b>${esc(suyo ? a.service_name : a.client_name)}</b><small>${suyo ? `${price(a.price, cur())}, ${dur(a.duration_min)}` : esc(a.service_name)}</small></span>${a.status === 'confirmed' ? '' : badge(a.status)}</button>`
+// Cita con su fecha en un cuadrito, para listas de varios días. `suyo`: en la ficha del cliente manda el servicio y no su nombre
+const hojita = k => `<time class="hj" datetime="${k}"><small>${fmtDay(k, { month: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small></time>`
+function citaCard(a, suyo) {
+  const viva = LIVE.includes(a.status), paso = new Date(a.ends_at) < Date.now(), pil = (t, attr, c = '') => `<button class="pil ${c}" ${attr} data-id="${a.id}">${t}</button>`
+  return `<div class="ci ${a.status}"><button class="ci-a" data-a="appt" data-id="${a.id}">${hojita(dayKey(a.starts_at, tz()))}<span><b>${esc(suyo ? a.service_name : a.client_name)}</b><small>${suyo ? price(a.price, cur()) : esc(a.service_name)}</small><small>${time(a.starts_at, tz())}</small></span></button>
+    <div>${suyo ? '' : letras(a.client_name)}${!viva ? badge(a.status) : paso ? pil('Marcar', 'data-a="appt"') : a.status === 'pending' ? pil('Confirmar', 'data-a="status" data-s="confirmed"', 'si') : pil('Cambiar hora', 'data-a="mover"')}</div></div>`
+}
+// Próximas y anteriores. Las del día que se está viendo ya salen arriba
+function misCitas() {
+  const ya = Date.now(), l = S.appts.filter(a => dayKey(a.starts_at, tz()) !== S.day), viva = a => LIVE.includes(a.status)
+  const prox = l.filter(a => viva(a) && new Date(a.ends_at) >= ya).sort((a, b) => (b.status === 'pending') - (a.status === 'pending') || a.starts_at.localeCompare(b.starts_at))
+  const falta = a => viva(a) && dayKey(a.starts_at, tz()) >= addDays(today(), -14), ant = l.filter(a => new Date(a.ends_at) < ya && a.status !== 'cancelled').sort((a, b) => falta(b) - falta(a) || b.starts_at.localeCompare(a.starts_at))
+  if (!prox.length && !ant.length) return ''
+  const v = !prox.length ? 'ant' : !ant.length ? 'prox' : S.vista, ve = v === 'prox' ? prox : ant, pen = prox.filter(a => a.status === 'pending').length, sin = ant.filter(falta).length, n = S.verN
+  const tab = (k, t, c) => `<button role="tab" aria-selected="${v === k}" data-a="vista" data-v="${k}">${t}${c ? `<i>${c}</i>` : ''}</button>`
+  return `<section class="citas">${prox.length && ant.length ? `<div class="seg" role="tablist" aria-label="Citas">${tab('prox', 'Próximas', pen)}${tab('ant', 'Anteriores', sin)}</div>` : `<h3>${v === 'prox' ? 'Próximas' : 'Anteriores'}</h3>`}
+    ${v === 'ant' && sin ? '<p class="sub-h">Marca si vinieron, para que cuenten en tus ingresos</p>' : ''}<div class="cis">${ve.slice(0, n).map(a => citaCard(a)).join('')}</div>${ve.length > n ? '<button class="suelto" data-a="mascitas">Ver más</button>' : ''}</section>`
+}
 const partido = l => l.map(x => `<i>${x}</i>`).join('')
 const negro = (t, attr) => `<button class="btn neg" ${attr}>${ico('plus', 20)}${t}</button>`
 
@@ -242,9 +260,7 @@ function semana(ds) {
 }
 const tabs = {
   reservas() {
-    const t = today(), list = S.appts.filter(a => dayKey(a.starts_at, tz()) === S.day), on = list.filter(a => a.status !== 'cancelled'), pend = S.appts.filter(a => a.status === 'pending' && new Date(a.starts_at) > Date.now())
-    // Citas de días pasados que nadie marcó como terminadas
-    const sin = S.appts.filter(a => LIVE.includes(a.status) && dayKey(a.starts_at, tz()) < t && dayKey(a.starts_at, tz()) >= addDays(t, -14) && dayKey(a.starts_at, tz()) !== S.day).reverse()
+    const t = today(), list = S.appts.filter(a => dayKey(a.starts_at, tz()) === S.day), on = list.filter(a => a.status !== 'cancelled')
     const has = new Set(S.appts.filter(a => a.status !== 'cancelled').map(a => dayKey(a.starts_at, tz())))
     const ds = []; for (let i = -14; i <= 90; i++) ds.push(addDays(t, i)); if (!ds.includes(S.day)) S.day = t
     const total = on.filter(a => a.status !== 'no_show').reduce((s, a) => s + Number(a.price), 0)
@@ -253,10 +269,8 @@ const tabs = {
     ${ver ? `<div class="cal-h"><h1>${fmtDay(S.day, { month: 'long', year: 'numeric' })}</h1><div>${S.day !== t ? '<button class="hoy" data-a="today">Hoy</button>' : ''}<span class="sem-b">${[[-7, 'chevron-left', 'Semana anterior'], [7, 'chevron-right', 'Semana siguiente']].map(([n, i, l]) => { const k = addDays(S.day, n); return `<button class="round" data-a="day" data-k="${k}" aria-label="${l}" ${ds.includes(k) ? '' : 'disabled'}>${ico(i, 20)}</button>` }).join('')}</span></div></div>
     <div class="strip">${ds.map(k => `<button data-a="day" data-k="${k}" aria-pressed="${k === S.day}" class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}${has.has(k) ? ', con citas' : ''}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><i class="${has.has(k) ? 'has' : ''}"></i></button>`).join('')}</div>` : '<h1 class="vh">Inicio</h1>'}</header>
     <div class="wrap ini">${S.biz?.active ? `${resumen()}${linkCard()}` : guide()}
-    ${pend.length ? `<section class="pend"><h3>Por confirmar<small>${pend.length}</small></h3><div class="card">${pend.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
-    ${sin.length ? `<section class="pend"><h3>¿Cómo quedaron?<small>${sin.length}</small></h3><p class="sub-h">Marca si vinieron, para que cuenten en tus ingresos</p><div class="card">${sin.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
     ${list.length ? `<section id="dia"><h3>${S.day === t ? 'Hoy' : fmtDay(S.day)}${on.length ? `<small>${on.length} ${on.length === 1 ? 'cita' : 'citas'} · ${money(total, cur())}</small>` : ''}</h3>
-    <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}${ver ? semana(ds) : ''}</div>`
+    <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}${misCitas()}${ver ? semana(ds) : ''}</div>`
   },
   disenos() {
     const usa = S.biz?.design, mio = GIROS.includes(S.biz?.category) ? S.biz.category : ''
@@ -266,7 +280,7 @@ const tabs = {
   },
   clientes() {
     if (!S.clients.length) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Se guardan solos cuando reservan, y también puedes agregarlos tú', negro('Crear cliente', 'data-a="editclient"') + (S.biz ? '<button class="suelto" data-go="lealtad">Tarjeta de lealtad</button>' : ''))}`
-    return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div><div class="lealw">${lealFila()}</div><div class="lista${leal() ? ' cl5' : ''}" id="clist">${clientList()}</div>`
+    return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div>${S.clients.length > 6 ? lealFila() : ''}<div class="lista${leal() ? ' cl5' : ''}" id="clist">${clientList()}</div>${S.clients.length > 6 ? '' : lealFila()}`
   },
   menu() {
     const b = S.biz, sv = S.services.length, dias = new Set(S.hours.map(h => h.weekday)).size, off = S.off.filter(o => o.end_date >= today()).length, f = b?.photos?.length || 0, n = (x, u, p) => `${x} ${x === 1 ? u : p}`
@@ -304,7 +318,8 @@ function tarjeta(n, meta, p) {
   const col = Math.min(meta, [6, 5, 4].find(k => meta % k === 0) || 5), v = Math.min(n, meta)
   return `<div class="leal"><header><b>${esc(S.biz.name)}</b>${S.biz.logo ? `<img src="${esc(S.biz.logo)}" alt="">` : ''}</header><div class="sellos" style="--c:${col}" role="img" aria-label="${v} de ${nVis(meta)}">${[...Array(meta)].map((_, i) => `<i class="${i < v ? 'si' : ''}">${i === meta - 1 ? PIC.regalo : i < v ? ico('check', 18) : i + 1}</i>`).join('')}</div><footer><span>${v} de ${nVis(meta)}</span><b>${esc(p)}</b></footer></div>`
 }
-const lealFila = () => S.biz ? `<button class="card lealf" data-go="lealtad">${PIC.regalo}<span><b>Tarjeta de lealtad</b><small>${leal() ? `${nVis(S.biz.loyalty_visits)}: ${esc(premio())}` : 'Premia a los que siempre regresan'}</small></span>${ico('chevron-right', 18)}</button>` : ''
+// Va al final de la lista; con muchos clientes sube, para no tener que bajar hasta allá
+const lealFila = () => S.biz ? `<section class="lealw"><div class="lealb"><div><h2>Tarjeta de lealtad</h2><p>${leal() ? `${nVis(S.biz.loyalty_visits)}: ${esc(premio())}` : 'Premia a los que siempre regresan'}</p><button data-go="lealtad">${leal() ? 'Ver tarjeta' : 'Activar'}</button></div><div class="mt" aria-hidden="true">${PIC.regalo}<i></i><i></i><u>${'<s></s>'.repeat(5)}</u></div></div></section>` : ''
 function lealMira(f) {
   const e = f.elements, d = e.tipo.value === 'd'
   $('.l-d', f).hidden = !d; $('.l-c', f).hidden = d
@@ -328,7 +343,7 @@ function clientList() {
   const l = S.clients.filter(c => !S.q || match(c, S.q)).sort((a, b) => k === 'nombre' ? nom(a, b) : k === 'total' ? t[b.id].v - t[a.id].v || nom(a, b) : k === 'citas' ? t[b.id].n - t[a.id].n || nom(a, b) : String(b.created_at).localeCompare(String(a.created_at)))
   return l.length ? `<div class="cab" aria-hidden="true"><span></span><span>Nombre</span><span>Teléfono</span><span class="num">Citas</span><span class="num">Gastado</span>${leal() ? '<span>Lealtad</span>' : ''}</div>` + l.map(clientRow).join('') : nada('Sin resultados', `No hay clientes que coincidan con “${S.q}”.`)
 }
-const clientRow = c => { const { n, v } = suma(c.id); return `<button class="cl con" data-go="cliente/${c.id}">${letras(c.name)}<b>${esc(c.name)}</b><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(leal() ? [gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${nVis(S.biz.loyalty_visits)}`] : [])])}</small><i class="pc">${esc(telBien(c.phone))}</i><i class="pc num">${n}</i><i class="pc num">${money(v, cur())}</i>${leal() ? `<i class="pc">${gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${S.biz.loyalty_visits}`}</i>` : ''}</button>` }
+const clientRow = c => { const { n, v } = suma(c.id); return `<div class="fc"><button class="cl con" data-go="cliente/${c.id}">${letras(c.name)}<b>${esc(c.name)}</b><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`])}</small>${leal() ? `<small class="vis">${PIC.regalo}${gano(c) ? '<span class="gano">Premio listo</span>' : `<span>${c.stamps} de ${nVis(S.biz.loyalty_visits)}</span>`}</small>` : ''}<i class="pc">${esc(telBien(c.phone))}</i><i class="pc num">${n}</i><i class="pc num">${money(v, cur())}</i>${leal() ? `<i class="pc">${gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${S.biz.loyalty_visits}`}</i>` : ''}</button>${S.biz ? `<button class="pil si" data-a="newappt" data-client="${c.id}" aria-label="Agendar a ${esc(c.name)}">Agendar</button>` : ''}</div>` }
 
 // ---------- Pantallas ----------
 const CATS = ['Belleza', 'Barbería', 'Estética', 'Spa y masajes', 'Salud', 'Uñas', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
@@ -426,7 +441,7 @@ const panels = {
     return screen('', `<div class="quien">${letras(c.name)}<div><h1>${esc(c.name)}</h1><p>${c.created_at ? `Desde ${baja(fmtDay(dayKey(c.created_at, tz()), { day: 'numeric', month: 'short', year: 'numeric' }))}` : ''}</p><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(faltas ? [`${faltas} ${faltas === 1 ? 'falta' : 'faltas'}`] : [])])}</small></div></div>
       <section><h3>Información de contacto</h3>${c.phone || c.email ? `<div class="card">${c.phone ? `<a class="row" href="tel:+${digits(c.phone)}">${ico('phone')}<span><b>${esc(telBien(c.phone))}</b></span>${ico('chevron-right', 18)}</a><a class="row" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo${S.biz ? ` de ${S.biz.name}` : ''}.`))}">${ico('message-circle')}<span><b>Escribir por WhatsApp</b></span>${ico('chevron-right', 18)}</a>` : ''}${c.email ? `<a class="row" href="mailto:${esc(c.email)}">${ico('mail')}<span><b>${esc(c.email)}</b></span>${ico('chevron-right', 18)}</a>` : ''}</div>` : mas('Agregar información de contacto', `data-a="editclient" data-id="${c.id}"`)}</section>
       ${lealCliente(c)}<section><h3>Nota</h3>${c.notes ? `<button class="card nota-c" data-a="editclient" data-id="${c.id}" aria-label="Cambiar nota">${esc(c.notes)}</button>` : mas('Agregar nota', `data-a="editclient" data-id="${c.id}" data-nota="1"`)}</section>
-      <section class="hist"><h3>Citas</h3>${l.length ? `<div class="card">${l.map(a => apptRow(a, true, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`), 'ficha')
+      <section class="hist"><h3>Citas</h3>${l.length ? `<div class="cis">${l.map(a => citaCard(a, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`), 'ficha')
   },
   buscar: () => `<header class="top b"><div>${VOLVER}</div><h1 class="vh">Buscar</h1><div class="find">${ico('search', 21)}<input id="gq" type="search" placeholder="Buscar" aria-label="Buscar citas o clientes" autocomplete="off" enterkeyhint="search"></div></header><div class="scroll"><div class="wrap" id="res">${results('')}</div></div>`,
   notificaciones: () => screen('Notificaciones', S.notes.length ? `<div class="card">${S.notes.map(n => `<button class="row note ${n.read_at ? '' : 'new'}" data-a="note" data-id="${n.appointment_id || ''}">${ico({ new: 'calendar-plus', cancelled: 'x', moved: 'clock-3' }[n.kind])}<span><b>${esc(n.title)}</b><small>${esc(avisoBien(n.body))}</small></span><em>${ago(n.created_at)}</em></button>`).join('')}</div>` : nada('Aún no hay nada que ver', 'Aquí recibirás avisos cuando alguien reserve, cambie o cancele una cita.')),
@@ -630,6 +645,8 @@ async function saveBiz(v) { S.biz = await ask(sb.from('businesses').update(v).eq
 const acts = {
   back, today: () => setDay(today()), day: d => setDay(d.k),
   appt: d => apptSheet(d.id), note: d => d.id && apptSheet(d.id),
+  vista(d) { S.vista = d.v; S.verN = 5; drawTab(false) },
+  mascitas() { S.verN += 10; drawTab(false) },
   mover: d => sinHojas(() => moverSheet(d.id)),
   newappt(d) { S.services.length ? bookSheet(d.client) : go('agendar') },
   editservice: d => serviceSheet(d.id), editclient: d => clientSheet(d.id, d.nota),

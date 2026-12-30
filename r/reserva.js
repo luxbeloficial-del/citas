@@ -3,6 +3,7 @@ import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
 import { kit, cabe } from './kit.js'
 import { mini } from './foto.js'
+import { confeti } from '../js/mueve.js'
 
 const chico = matchMedia('(max-width:759px)')
 
@@ -12,6 +13,9 @@ const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.i
 const page = $('#page')
 const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d.estilo, d.g) })
 let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
+// Las citas hechas o abiertas en este celular, para verlas juntas (?negocio&citas)
+const lista = qs.has('citas'), GUARDA = 'luxbel-citas', todas = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || {} } catch { return {} } }, mias = () => todas()[slug] || []
+const guarda = t => { try { localStorage.setItem(GUARDA, JSON.stringify({ ...todas(), [slug]: [t, ...mias().filter(x => x !== t)].slice(0, 15) })) } catch {} }
 
 // Cada diseño propio trae su estructura (.js), su estilo (.css) y sus letras
 async function carga(d) {
@@ -26,6 +30,7 @@ async function start(n = 1) {
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     suyo(B.name)
     // La cita se puede ver y cancelar aunque el negocio haya pausado su página
+    if (!B.services && !token && lista) token = mias()[0] // página en pausa: los datos salen de una de sus citas
     if (!B.services && token) { const c = await ask(sb.rpc('my_appointment', { p_token: token })); if (c?.biz) B = { ...c.biz, services: [], hours: [], time_off: [], photos: [] } }
     if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
     if (B.lat != null) B.address ||= 'Ubicación en el mapa'
@@ -36,7 +41,8 @@ async function start(n = 1) {
     if (preview && !B.hours.length) B.hours = ejemplo(dz, giro).hours
     document.body.dataset.d = D.id; if (!D.propio) loadFonts()
     document.title = T(`Reservar en ${B.name}`)
-    if (token) return await manage()
+    if (lista) { token = null; return await misCitas() }
+    if (token) { await manage(); if (qs.has('mover') && done?.can_change && (B.active || preview)) mueve(); return }
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
     home()
   } catch (e) { if (sinSenal(e) && n < 4) { n > 1 && window.aviso?.(navigator.onLine ? 'Cargando…' : 'Sin señal. Seguimos intentando…'); await wait(1500 * n); return start(n + 1) } blank('No se pudo abrir la página', say(e), true) }
@@ -69,7 +75,11 @@ const head = (t, sub, u) => `<header class="bar"><button class="round" data-back
 const tzNote = () => time(Date.now(), B.timezone) !== time(Date.now(), myTz()) ? `<p class="note">Las horas están en el horario local del negocio (${esc(B.timezone.split('/').pop().replace(/_/g, ' '))}).</p>` : ''
 
 function home(back) {
-  moving = false
+  moving = false; pinta_(back)
+  // Quien ya reservó aquí encuentra sus citas al pie de la página
+  if (!demo && mias().length) $$('[data-idi]', page).at(-1)?.insertAdjacentHTML('beforebegin', `<button type="button" class="idi" data-mis>${ico('calendar-days', 18)}<span>Mis citas</span></button>`)
+}
+function pinta_(back) {
   if (M) { show(M.default(kit(B, D, M, demo, giro)), back); cabe(); document.fonts.ready.then(cabe); M.vive?.(page); return }
   const x = sitio(B, dz, demo, giro)
   show(chico.matches ? movil(x, dz, demo, giro) : PLANTILLAS[dz](x), back)
@@ -142,22 +152,42 @@ function reglaCambio() {
   return h === 1 ? 'Puedes cambiar o cancelar tu cita hasta una hora antes.' : h ? `Puedes cambiar o cancelar tu cita hasta ${h} horas antes.` : 'Puedes cambiar o cancelar tu cita antes de que empiece.'
 }
 const link = () => `${location.origin}${location.pathname}?${slug}&cita=${token}`
+const imagen = n => { const s = B.services.find(s => s.name === n) || { name: n }; return mini(s.ph || fotoServicio(s, dz, giro)) || '' }
 const state = { pending: 'Por confirmar', confirmed: 'Confirmada', cancelled: 'Cancelada', completed: 'Terminada', no_show: 'No asististe' }
 async function manage(fresh) {
   done = await ask(sb.rpc('my_appointment', { p_token: token }))
   if (!done) return blank('No encontramos esta cita', 'Revisa que el link esté completo.')
+  guarda(token)
   suyo(done.service_name, done.client_name)
   const k = dayKey(done.starts_at, B.timezone), live = ['pending', 'confirmed'].includes(done.status)
-  show(`<section class="col ok">${live ? `<svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8.5 8.5L45 24"/></svg>` : ''}
+  const f = imagen(done.service_name), dato = (i, t) => `<li>${ico(i, 20)}<span>${t}</span></li>`
+  show(`<section class="col ok">${live ? `<svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/><path d="M20 33l8.5 8.5L45 24"/></svg>` : ''}
     <h1>${fresh === 'moved' ? 'Listo, cambiamos tu cita' : done.status === 'cancelled' ? 'Tu cita está cancelada' : fresh ? (done.status === 'pending' ? 'Recibimos tu solicitud' : 'Tu cita está reservada') : 'Tu cita'}</h1>
-    ${done.status === 'pending' ? `<p>${esc(B.name)} tiene que confirmarla. Vuelve a esta página para ver si ya quedó.</p>` : ''}
-    <div class="ticket"><p class="st">${state[done.status]}</p><b>${esc(done.service_name)}</b><p>${esc(fmtDay(k))}</p><p>${time(done.starts_at, B.timezone)} a ${time(done.ends_at, B.timezone)}</p><hr><p>${esc(B.name)}${B.address ? `<br>${esc(B.address)}` : ''}${B.lat != null && !demo ? `<br><a href="${mapsUrl(B)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}</p><p>${price(done.price, B.currency)}</p></div>
+    ${done.status === 'pending' ? `<p>${esc(B.name)} tiene que confirmarla. Vuelve a esta página para ver si ya quedó.</p>` : fresh && live ? `<p>Te esperamos en ${esc(B.name)}.</p>` : ''}
+    <div class="ticket"><div class="tk">${f ? `<img src="${esc(f)}" alt="">` : ''}<div><p class="st">${state[done.status]}</p><b>${esc(done.service_name)}</b><p>${price(done.price, B.currency)}</p></div></div>
+    <ul>${dato('calendar-days', esc(fmtDay(k)))}${dato('clock-3', `${time(done.starts_at, B.timezone)} a ${time(done.ends_at, B.timezone)}`)}${dato('map-pin', `${esc(B.name)}${B.address ? `<br>${esc(B.address)}` : ''}${B.lat != null && !demo ? `<br><a href="${mapsUrl(B)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}`)}</ul></div>
     ${tzNote()}
     ${live ? `<button class="btn" data-ics>${ico('calendar-plus', 20)}Agregar a mi calendario</button>
     <button class="btn line" data-savelink>${ico('link-2', 20)}Guardar el link de mi cita</button>` : ''}
     ${B.phone ? `<a class="btn line" target="_blank" rel="noopener" href="${esc(wa(B.phone, `Hola, soy ${done.client_name}. Tengo una cita de ${done.service_name} el ${L === 'en' ? fmtDay(k) : fmtDay(k).toLowerCase()} a las ${time(done.starts_at, B.timezone)}.`))}">${ico('message-circle', 20)}Escribir al negocio</a>` : B.instagram ? `<a class="btn line" target="_blank" rel="noopener" href="https://instagram.com/${esc(B.instagram)}">${ico('instagram', 20)}Escribir por Instagram</a>` : ''}
     ${done.can_change ? `<div class="two">${B.active || preview ? '<button class="txt" data-move>Cambiar hora</button>' : ''}<button class="txt" data-cancel>Cancelar cita</button></div>` : live ? `<p class="note">${B.phone || B.instagram ? 'Ya no se puede cambiar en línea. Si no puedes ir, escríbele al negocio.' : 'Ya no se puede cambiar en línea.'}</p>` : ''}
-    ${B.active || preview ? `<button class="txt" data-home>${live ? 'Ver la página del negocio' : 'Reservar otra cita'}</button>` : ''}${globo('txt idi')}</section>`)
+    ${B.active || preview ? `<button class="txt" data-home>${live ? 'Ver la página del negocio' : 'Reservar otra cita'}</button>` : ''}${mias().length > 1 ? '<button class="txt" data-mis>Mis citas</button>' : ''}${globo('txt idi')}</section>`)
+  if (fresh && live && !calm()) confeti()
+}
+const mueve = () => { moving = true; svc = { name: done.service_name, duration_min: (new Date(done.ends_at) - new Date(done.starts_at)) / 6e4 }; pick() }
+// Mis citas: próximas y anteriores
+let citas, vista
+async function misCitas() {
+  const l = await Promise.all(mias().map(t => ask(sb.rpc('my_appointment', { p_token: t })).then(c => c && { ...c, t })))
+  citas = l.filter(Boolean); if (!citas.length) return blank('No hay citas guardadas en este celular', 'Abre el link de tu cita para verla.')
+  for (const c of citas) suyo(c.service_name)
+  document.title = T('Mis citas'); pintaCitas()
+}
+function pintaCitas() {
+  const va = c => ['pending', 'confirmed'].includes(c.status) && new Date(c.ends_at) > Date.now(), prox = citas.filter(va).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), ant = citas.filter(c => !va(c)).sort((a, b) => b.starts_at.localeCompare(a.starts_at))
+  const v = vista ||= prox.length ? 'prox' : 'ant', l = v === 'prox' ? prox : ant, tab = (k, t) => `<button role="tab" aria-selected="${v === k}" data-v="${k}">${t}</button>`
+  const una = c => { const k = dayKey(c.starts_at, B.timezone), f = imagen(c.service_name), m = v === 'prox' && c.can_change && B.active; return `<div class="ci"><button class="ci-a" data-abre="${c.t}"><time class="hj" datetime="${k}"><small>${fmtDay(k, { month: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small></time><span><b>${esc(c.service_name)}</b><small>${time(c.starts_at, B.timezone)}</small>${c.status === 'confirmed' && v === 'prox' ? '' : `<small>${state[c.status]}</small>`}</span></button><div>${f ? `<img src="${esc(f)}" alt="">` : ''}${v === 'prox' ? `<button class="pil" data-abre="${c.t}" ${m ? 'data-mover' : ''}>${m ? 'Cambiar hora' : 'Ver cita'}</button>` : ''}</div></div>` }
+  show(`<section class="col mis"><h1>Mis citas</h1><p class="note">${esc(B.name)}</p>${prox.length && ant.length ? `<div class="seg" role="tablist" aria-label="Mis citas">${tab('prox', 'Próximas')}${tab('ant', 'Anteriores')}</div>` : ''}<div class="cis">${l.map(una).join('')}</div>${B.active ? '<button class="btn" data-home>Reservar otra cita</button>' : ''}${globo('txt idi')}</section>`)
 }
 function ics() {
   const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), t = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n')
@@ -189,7 +219,10 @@ document.addEventListener('click', async e => {
     if (navigator.share) navigator.share({ title: T('Mi cita'), url: link() }).catch(() => {})
     else { try { await navigator.clipboard.writeText(link()); toast('Link copiado') } catch { prompt(T('Copia tu link:'), link()) } }
   }
-  else if ('move' in d) { moving = true; svc = { name: done.service_name, duration_min: (new Date(done.ends_at) - new Date(done.starts_at)) / 6e4 }; pick() }
+  else if ('mis' in d) location.href = `${location.pathname}?${slug}&citas`
+  else if ('abre' in d) location.href = `${location.pathname}?${slug}&cita=${d.abre}${'mover' in d ? '&mover' : ''}`
+  else if ('v' in d) { vista = d.v; pintaCitas() }
+  else if ('move' in d) mueve()
   else if ('cancel' in d) {
     if (await confirmSheet('¿Cancelar tu cita?', 'Tu lugar quedará libre para otra persona.', 'Sí, cancelar')) await busy(b, async () => { await ask(sb.rpc('change_my_appointment', { p_token: token })); await manage() })
   }

@@ -906,3 +906,18 @@ Enviar otra vez | Send again | Enviar de novo | Renvoyer
 No hay una cuenta con ese correo. | There’s no account with that email. | Não há conta com esse e-mail. | Aucun compte avec cet e-mail.
 Ya pediste varios links. Espera una hora e inténtalo de nuevo. | You’ve requested several links. Wait an hour and try again. | Você já pediu vários links. Espere uma hora e tente de novo. | Vous avez demandé plusieurs liens. Attendez une heure et réessayez.
 No pudimos enviar el correo. Inténtalo de nuevo en un minuto. | We couldn’t send the email. Try again in a minute. | Não conseguimos enviar o e-mail. Tente de novo em um minuto. | Nous n’avons pas pu envoyer l’e-mail. Réessayez dans une minute.
+
+# --- Citas con fecha y Mis citas
+Próximas | Upcoming | Próximos | À venir
+Anteriores | Past | Anteriores | Passés
+Marcar | Mark | Marcar | Indiquer
+Agendar a {} | Book {} | Agendar {} | Réserver pour {}
+Ver tarjeta | View card | Ver cartão | Voir la carte
+Mis citas | My appointments | Meus horários | Mes rendez-vous
+Ver cita | View | Ver horário | Voir
+Te esperamos en {}. | See you at {}. | Esperamos você em {}. | À bientôt chez {}.
+No hay citas guardadas en este celular | No appointments saved on this phone | Nenhum horário salvo neste celular | Aucun rendez-vous enregistré sur ce téléphone
+Abre el link de tu cita para verla. | Open your appointment link to see it. | Abra o link do seu horário para vê-lo. | Ouvrez le lien de votre rendez-vous pour le voir.
+Confirmar | Confirm | Confirmar | Confirmer
+Activar | Turn on | Ativar | Activer
+Ver más | See more | Ver mais | Voir plus
