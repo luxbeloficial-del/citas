@@ -130,10 +130,14 @@ function draw() { if (!$('.shell')) return; pintado = today(); drawTab(false); i
 const redondo = (icon, label, attr) => `<button class="round" ${attr} aria-label="${label}">${icon}</button>`
 const VOLVER = redondo(ico('chevron-left', 22), 'Volver', 'data-a="back"')
 const top = (title, right = '', left = VOLVER) => `<header class="top"><div>${left}</div>${title ? `<h1>${esc(title)}</h1>` : ''}<div>${right}</div></header>`
-const rec = n => `<img class="rec" src="img/r/c/${n}.webp" alt="" width="144" height="144" decoding="async">`
+// Fotos del panel según el giro. En Servicios y Negocio manda la foto que haya subido el negocio
+const FG = { 'Barbería': 'barberia', 'Belleza': 'belleza', 'Uñas': 'unas', 'Estética': 'estetica', 'Spa y masajes': 'spa', 'Salud': 'salud', 'Tatuajes': 'tatuajes', 'Entrenamiento': 'entrenamiento', 'Clases': 'clases', 'Mascotas': 'mascotas' }
+const deGiro = (n, c = '') => { const g = FG[S.biz?.category]; return g && ['servicio', 'cliente', 'negocio'].includes(n) ? `img/r/g/${c}${g}-${n}.webp` : `img/r/${c}${n}.webp` }
+const suya = n => { const p = n === 'servicio' ? S.services.find(s => s.photo)?.photo : n === 'negocio' ? S.biz?.photos?.[0] : ''; return p ? esc(fotoUrl(p)) : '' }
+const rec = n => `<img class="rec" src="${suya(n) || deGiro(n, 'c/')}" alt="" width="144" height="144" decoding="async">`
 const screen = (title, body, right) => `${top(title, right)}<div class="scroll"><div class="wrap">${body}</div></div>`
 // Sección vacía: foto, título, una línea y su botón negro
-const cero = (img, h, p, btn = '') => `<div class="cero"><img class="gran" src="img/r/${img}.webp" alt="" width="960" height="720" decoding="async"><h2>${esc(h)}</h2><p>${esc(p)}</p>${btn}</div>`
+const cero = (img, h, p, btn = '') => `<div class="cero"><img class="gran" src="${deGiro(img)}" alt="" width="960" height="720" decoding="async"><h2>${esc(h)}</h2><p>${esc(p)}</p>${btn}</div>`
 const nada = (h, p) => `<div class="nada"><b>${esc(h)}</b><p>${esc(p)}</p></div>`
 const avatar = (n, img) => `<span class="av">${img ? `<img src="${esc(img)}" alt="">` : esc(initials(n))}</span>`
 // Casilla: el nombre va adentro y sube al escribir
@@ -208,8 +212,8 @@ const tabs = {
   disenos() {
     const usa = S.biz?.design, mio = GIROS.includes(S.biz?.category) ? S.biz.category : ''
     const uno = d => `<button class="item" data-go="diseno/${d.id}" aria-label="${d.g}, diseño ${d.name}${usa === d.id ? ', en uso' : ''}"><img src="img/disenos/${d.id}.webp" alt="" loading="lazy" width="390" height="780"><span><b>${d.name}</b>${usa === d.id ? '<em>En uso</em>' : ''}</span></button>`
-    const sec = g => { const l = DESIGNS.filter(d => d.g === g).sort((a, b) => (b.id === usa) - (a.id === usa)); return `<section class="giro${g === mio ? ' mio' : ''}"><h2>${g}${g === mio ? '<small>Para tu negocio</small>' : ''}</h2><div>${l.map(uno).join('')}</div></section>` }
-    return `${top('Diseños', '', '')}<div class="giros">${[...GIROS].sort((a, b) => (b === mio) - (a === mio)).map(sec).join('')}</div>`
+    const sec = g => { const l = DESIGNS.filter(d => d.g === g).sort((a, b) => (b.id === usa) - (a.id === usa)); return `<section class="giro${g === mio ? ' mio' : ''}"><h2>${g}</h2><div>${l.map(uno).join('')}</div></section>` }
+    return `${top('Diseños', '', '')}<div class="giros">${(mio ? [mio] : GIROS).map(sec).join('')}</div>`
   },
   clientes() {
     if (!S.clients.length) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Se guardan solos cuando reservan, y también puedes agregarlos tú', negro('Crear cliente', 'data-a="editclient"') + (S.biz ? '<button class="suelto" data-go="lealtad">Tarjeta de lealtad</button>' : ''))}`
@@ -240,6 +244,8 @@ const LEAL = {
   'Mascotas': [6, 20, ['Un baño de cortesía', 'Un corte de uñas de cortesía', 'Un moño o pañuelo de regalo']],
   'Otro': [6, 15, ['Un servicio de cortesía', 'Un regalo sorpresa']]
 }
+// Con giro elegido solo hay diseños de ese giro; "Otro" puede usar cualquiera
+const deSuGiro = () => GIROS.includes(S.biz?.category) ? DESIGNS.filter(d => d.g === S.biz.category) : DESIGNS
 const leal = () => S.biz?.loyalty_on, premio = (b = S.biz) => b.loyalty_pct ? `${b.loyalty_pct}% de descuento` : b.loyalty_gift
 const gano = c => leal() && c.stamps >= S.biz.loyalty_visits, nVis = n => `${n} ${n === 1 ? 'visita' : 'visitas'}`
 function tarjeta(n, meta, p) {
@@ -334,7 +340,7 @@ const panels = {
   pagina: need('pagina', 'Mi página', 'pagina', () => S.biz.active ? screen('Mi página', `<section class="card qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button></section>
     <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Diseño', '', 'data-go="disenos"', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir')}${row('camera', 'Fotos', '', 'data-go="fotos"', S.biz.photos?.length || '')}${row('qr-code', 'Descargar código QR', '', 'data-a="dlqr"')}</section><button class="suelto rojo" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide())),
   diseno(id) {
-    const d = DESIGNS.find(x => x.id === id) || DESIGNS[0], used = S.biz?.design === d.id, nf = d.nf, faltan = S.biz ? (S.biz.photos?.length || 0) < nf : false
+    const l = deSuGiro(), d = l.find(x => x.id === id) || l[0], used = S.biz?.design === d.id, nf = d.nf, faltan = S.biz ? (S.biz.photos?.length || 0) < nf : false
     return `${top(d.name, `<a class="round" href="r/?demo&d=${d.id}" target="_blank" rel="noopener" aria-label="Ver en pantalla completa">${ico('external-link', 19)}</a>`)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy">${faltan ? `<p>${nf > 1 ? `Esta portada lleva ${nf} fotos` : 'Las fotos son de muestra'}. Pon las tuyas en Menú, Fotos.</p>` : ''}<button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
   },
   agendar: () => traba('Nueva cita', 'libres'),
@@ -563,6 +569,8 @@ const forms = {
     if (v.slug.length < 3) return fail(f, 'slug', 'Tu link necesita al menos 3 letras o números.')
     if (v.phone && digits(v.phone).length < 8) return fail(f, 'phone', 'Revisa el número de teléfono.')
     if (v.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(v.instagram)) return fail(f, 'instagram', 'Escribe solo tu usuario de Instagram.')
+    const g = DESIGNS.find(d => d.id === S.biz?.design)?.g, otro = g && GIROS.includes(v.category) && g !== v.category
+    if (otro) v.design = designFor(v.category) // cambió de giro: su diseño y sus fotos de muestra ya no le quedan
     if (S.biz) await saveBiz(v)
     else {
       const { data, error } = await sb.from('businesses').insert({ ...v, logo: logoNuevo }).select().single()
@@ -570,7 +578,7 @@ const forms = {
       logoNuevo = null
       live()
     }
-    leave('Datos guardados')
+    leave(otro ? `Tu página ahora usa un diseño de ${v.category}` : 'Datos guardados')
   },
   async servicio(f) {
     const p = Number((f.elements.price.value || '0').replace(',', '.')), v = { name: val(f, 'name'), description: val(f, 'description'), price: p, duration_min: +f.elements.duration_min.value, buffer_min: +f.elements.buffer_min.value, active: f.elements.active.value === '1' }

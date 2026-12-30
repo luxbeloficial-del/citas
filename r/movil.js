@@ -13,12 +13,17 @@ const TEMAS = [
   [/piedra/, 'piedras'], [/pareja|para dos/, 'dos'], [/profundo|descontractur|deportivo/, 'profundo'], [/masaje|relajante/, 'relajante'],
   [/dental|diente|ortodon|limpieza dental/, 'dental'], [/nutri|dieta/, 'nutricion'], [/certificad/, 'papel'], [/consulta|m[eé]dic|general/, 'medico'], [/facial|limpieza/, 'facial'], [/corte|cabello/, 'corte']
 ]
+// Cada giro solo toma fotos de lo suyo: si ninguna queda, el servicio va sin foto
+const DE = {
+  'Barbería': 'corte-barba navaja barba nino fade corte', 'Belleza': 'balayage raiz peinado secado manicure pedicure maquillaje corte', 'Uñas': 'manicure pedicure',
+  'Estética': 'maquillaje peeling piel rostro cuerpo platica facial', 'Spa y masajes': 'piedras dos profundo relajante cuerpo facial peeling pedicure', 'Salud': 'platica dental nutricion papel medico cuerpo'
+}
 export function fotoServicio(s, id, giro) {
   if (s.photo) return s.photo
   const n = s.name.toLowerCase(), otro = TEMA[giro]
   if (otro) { const k = otro.find(t => t[0].test(n))?.[1]; return k || '' }
   if (id === 'estetica' && /limpieza|facial/.test(n) && !/radiofrec/.test(n)) return '../img/s/limpieza.webp'
-  const k = TEMAS.find(t => t[0].test(n))?.[1]; if (!k) return ''
+  const de = DE[giro]?.split(' '), k = TEMAS.find(t => t[0].test(n) && (!de || de.includes(t[1])))?.[1]; if (!k) return ''
   return `../img/s/${k === 'corte' && id === 'belleza' ? 'secado' : k}.webp`
 }
 
