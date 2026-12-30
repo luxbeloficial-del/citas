@@ -1,4 +1,4 @@
-import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
+import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
 import { auth, stopAuth } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
@@ -64,9 +64,9 @@ const PIC = {
 }
 const TABS = [['reservas', 'Reservas', 'agenda'], ['disenos', 'Diseños', 'tienda'], ['clientes', 'Clientes', 'gente'], ['menu', 'Menú', 'rayas']]
 const route = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); return { name: a || 'reservas', id: b } }
-const go = h => { closeSheets(); quitaPop(); location.hash = '#/' + h }
+const go = h => { closeSheets(); quitaPop(); sinCapas(() => { location.hash = '#/' + h }) }
 let lastTab = 'reservas', depth = 0
-function back() { if (depth > 0) history.back(); else go(lastTab) }
+function back() { sinCapas(() => { if (depth > 0) history.back(); else go(lastTab) }) }
 addEventListener('pagehide', () => { if (S.user && !viejo) guarda() })
 addEventListener('hashchange', () => { if (S.user && $('.shell')) paint() })
 
@@ -149,11 +149,11 @@ const partido = l => l.map(x => `<i>${x}</i>`).join('')
 const negro = (t, attr) => `<button class="btn neg" ${attr}>${ico('plus', 20)}${t}</button>`
 
 // Menú chico que nace del botón
-function quitaPop() { const p = $('.pop'); if (!p) return; p.classList.remove('on'); p.suelta?.(); p.style.pointerEvents = 'none'; setTimeout(() => p.remove(), calm() ? 0 : 200) }
+function quitaPop() { const p = $('.pop.on'); if (!p) return; p.classList.remove('on'); p.suelta?.(); p.libre?.(); p.style.pointerEvents = 'none'; setTimeout(() => p.remove(), calm() ? 0 : 200) }
 function pop(btn, items) {
   if (!btn) return; const q = btn.getBoundingClientRect(), p = document.createElement('div'), der = q.left + q.width / 2 > innerWidth / 2 - 8
   p.className = 'pop'; p.innerHTML = `<div role="menu" style="top:${q.top}px;${der ? `right:${innerWidth - q.right}px` : `left:${q.left}px`};transform-origin:${der ? 'calc(100% - 22px)' : '22px'} 22px">${items.map((x, i) => `<button role="menuitem" data-n="${i}" class="${x.rojo ? 'rojo' : ''}"><i>${x.si ? ico('check', 18) : x.ic ? ico(x.ic, 19) : ''}</i>${x.n}</button>`).join('')}</div>`
-  document.body.append(p); p.suelta = encima(p)
+  document.body.append(p); p.suelta = encima(p); p.libre = capa(quitaPop)
   const m = p.firstChild, y = Math.max(12, Math.min(q.top, innerHeight - m.offsetHeight - 12)), si = items.findIndex(x => x.si)
   m.style.top = y + 'px'; m.style.transformOrigin = `${der ? 'calc(100% - 22px)' : '22px'} ${q.top - y + 22}px`
   if (si > 0) m.scrollTop = m.children[si].offsetTop - m.clientHeight / 2 + 24
@@ -724,7 +724,7 @@ function sale(fuera) {
   if (chan) { sb.removeChannel(chan); chan = null }
   localStorage.removeItem(COPIA); conSenal(); viejo = false
   closeSheets(); document.documentElement.classList.remove('dentro'); scrollTo(0, 0); despierta(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); slugMine = false; lastTab = 'reservas'; depth = 0
-  logoNuevo = null; if (fuera) history.replaceState(null, '', location.pathname)
+  logoNuevo = null; if (fuera) sinCapas(() => history.replaceState(null, '', location.pathname))
   auth(app)
 }
 await window.estilos?.()

@@ -6,7 +6,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'c29139a7a7'
+const V = '36240e4bb8'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -124,6 +124,31 @@ export function encima(w) {
   w.addEventListener('focusout', () => setTimeout(() => { if (w.isConnected && !document.activeElement?.matches('input,select,textarea')) vuelve() }, 120))
   return vuelve
 }
+// Lo que flota (hojas, avisos, menús) es un paso del historial: "atrás" cierra solo lo de hasta arriba y no cambia de pantalla.
+// Si se cierra de otra forma (deslizar, tachita, fondo), aquí se quita su paso
+const capas = [], pasos = () => history.state?.capa || 0
+let yendo = 0, capaT, luego = []
+function regresa() {
+  if (yendo || pasos() <= capas.length) return
+  yendo = setTimeout(llega, 500); history.go(capas.length - pasos())
+}
+function llega() {
+  clearTimeout(yendo); yendo = 0
+  while (capas.length > pasos()) history.pushState({ capa: pasos() + 1 }, '')
+  const l = luego; luego = []; l.forEach(f => f())
+}
+export function capa(cierra) {
+  capas.push(cierra); if (!yendo) while (pasos() < capas.length) history.pushState({ capa: pasos() + 1 }, '')
+  return () => { const i = capas.indexOf(cierra); if (i < 0) return; capas.splice(i, 1); clearTimeout(capaT); capaT = setTimeout(regresa, 60) }
+}
+// Para cambiar de pantalla: primero se quitan los pasos de lo que flotaba
+export function sinCapas(f) { clearTimeout(capaT); regresa(); if (yendo) luego.push(f); else f() }
+addEventListener('popstate', () => {
+  if (yendo) return llega()
+  while (capas.length > pasos()) { const c = capas.at(-1), n = capas.length; c(); if (capas.length === n) capas.pop() }
+  regresa()
+})
+regresa()
 export const sheets = []
 export function sheet(html, label = '', clase = '') {
   const w = document.createElement('div'), from = document.activeElement
@@ -133,13 +158,13 @@ export function sheet(html, label = '', clase = '') {
   const suelta = encima(w), s = $('section', w), g = $('.grab', w)
   const o = { el: w, close() {
     if (o.gone) return; o.gone = true
-    sheets.splice(sheets.indexOf(o), 1); s.style.transform = ''; suelta()
+    sheets.splice(sheets.indexOf(o), 1); libre(); s.style.transform = ''; suelta()
     // El encabezado deja de estar pegado antes de bajar (ver .dentro en app.css), sin moverse de donde se ve
     const h = $('.hoja header', w); if (h) h.style.top = $('.sheet-in', w).scrollTop + 'px'
     w.classList.remove('on', 'arriba-ya')
     setTimeout(() => w.remove(), calm() ? 0 : 340); from?.isConnected && from.focus({ preventScroll: true })
   } }
-  sheets.push(o)
+  sheets.push(o); const libre = capa(() => o.close())
   $('.shade', w).onclick = o.close
   let y0 = null, y = 0, t0
   g.onpointerdown = e => { y0 = e.clientY; t0 = e.timeStamp; y = 0; g.setPointerCapture(e.pointerId); s.style.transition = 'none' }
