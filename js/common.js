@@ -6,7 +6,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'bc62175754'
+const V = 'df4e79fd79'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -120,7 +120,8 @@ export const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.plat
 if (IOS) document.documentElement.classList.add('ios')
 export function encima(w) {
   const y = scrollY, h = document.documentElement
-  if (!IOS) { h.classList.add('quieta'); return () => { if (!$('.sheet.on,.pop.on')) h.classList.remove('quieta') } }
+  // Se pregunta por las demás: al soltar, esta todavía puede tener `on`, y si se cuenta a sí misma la página se queda trabada
+  if (!IOS) { h.classList.add('quieta'); return () => h.classList.toggle('quieta', $$('.sheet.on,.pop.on').some(x => x !== w)) }
   w.style.top = y + 'px'
   w.addEventListener('touchmove', e => { const s = e.target.closest('.sheet-in,.pop>div'); if (!s || s.scrollHeight <= s.clientHeight) e.preventDefault() }, { passive: false })
   // El teclado mueve la página; al quitarlo regresa a su lugar
