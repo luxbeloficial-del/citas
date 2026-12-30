@@ -613,12 +613,16 @@ document.addEventListener('change', e => {
 })
 
 // ---------- Arranque ----------
-let entering = null, viejo = false, otra, pausa = 4000
+let entering = null, viejo = false, otra, pausa = 4000, fallas = 0
 const aviso = window.aviso || (() => {})
-function conSenal() { clearTimeout(otra); pausa = 4000; aviso() }
+function conSenal() { clearTimeout(otra); pausa = 4000; fallas = 0; aviso() }
+const tarda = window.tarda || (() => () => {})
 // Sin señal nunca se cierra la sesión ni se queda en blanco: avisa y vuelve a intentar solo
 function sinRed() {
-  aviso(viejo ? 'Sin señal. Ves lo último que se guardó.' : 'Tu internet está muy lento. Seguimos intentando…', 'Reintentar', () => { pausa = 4000; aviso('Conectando…'); reconecta() })
+  // Con internet, una falla suelta no se avisa: se reintenta callado. Solo se habla de señal si el celular dice que no tiene
+  const off = !navigator.onLine
+  if (++fallas < 2 && !off) { clearTimeout(otra); otra = setTimeout(reconecta, 1500); return }
+  aviso(off ? (viejo ? 'Sin señal. Ves lo último que se guardó.' : 'Sin señal. Seguimos intentando…') : viejo ? 'No se pudo actualizar. Ves lo último que se guardó.' : 'No pudimos conectar. Seguimos intentando…', 'Reintentar', () => { pausa = 4000; aviso('Conectando…'); reconecta() })
   clearTimeout(otra); otra = setTimeout(reconecta, pausa); pausa = Math.min(pausa * 1.6, 30000)
 }
 async function reconecta() {
@@ -630,7 +634,7 @@ addEventListener('online', reconecta)
 async function enter(session) {
   const id = session.user.id
   if (entering === id || (S.user?.id === id && !viejo)) return
-  entering = id; const lento = setTimeout(() => aviso(viejo ? 'Tu internet está lento. Actualizando tu agenda…' : 'Tu internet está lento. Ya casi…'), 6000)
+  entering = id; const lento = tarda(9, () => aviso(viejo ? 'Actualizando tu agenda…' : 'Cargando…'))
   if (!viejo && !$('.esq') && !$('.boot')) {
     // Del acceso a la app: el color se aclara a blanco
     if ($('.auth') && !calm()) { const v = document.createElement('div'); v.className = 'blanco'; app.append(v); await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }).finished }
@@ -639,9 +643,9 @@ async function enter(session) {
   try {
     S.user = session.user; const antes = datos(); await load()
     if (!$('.shell')) { stopAuth(); shell() } else if (antes !== datos()) draw()
-    viejo = false; clearTimeout(lento); conSenal(); live()
+    viejo = false; lento(); conSenal(); live()
   } catch (e) {
-    clearTimeout(lento); if (!viejo) S.user = null
+    lento(); if (!viejo) S.user = null
     if (sinSenal(e) || viejo) setTimeout(sinRed)
     else { aviso(); app.innerHTML = `<div class="boot"><p>${esc(say(e))}</p><button class="btn" id="again">Intentar de nuevo</button></div>`; $('#again').onclick = () => location.reload() }
   } finally { entering = null }
@@ -657,7 +661,7 @@ await window.estilos?.()
 // Si ya había entrado, la agenda guardada se ve de inmediato, sin esperar al servidor
 const yo = lee(SESION)?.user, copia = yo && lee(COPIA)
 if (copia?.u === yo?.id && copia?.d) { S.user = yo; viejo = true; Object.assign(S, copia.d); S.day = today(); shell() }
-if (yo && !viejo) setTimeout(() => { if (!S.user && !entering && !$('.auth,.welcome:not([data-ini])')) aviso('Tu internet está lento. Seguimos intentando…') }, 6000)
+if (yo && !viejo) tarda(9, () => { if (!S.user && !entering && !$('.auth,.welcome:not([data-ini])')) aviso('Cargando…') })
 sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
   if (session) enter(session)
   else if (ev === 'SIGNED_OUT') sale(true)

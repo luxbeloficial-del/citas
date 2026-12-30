@@ -6,7 +6,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'f5a8c019ae'
+const V = '06b546e2b4'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -16,14 +16,25 @@ if (window.V !== V) try {
 } catch {}
 // Con mala señal una petición puede quedarse colgada para siempre: aquí se corta, y si solo lee datos se reintenta
 const LEE = /\/rpc\/(mi_panel|booking_page|available_slots|my_appointment|slug_available)/
+// Al despertar el celular la primera conexión suele venir muerta. Si a los 4 s no hay respuesta sale otra petición igual y gana la que conteste
+const pide = (u, o, ms) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms), corta = () => c.abort()
+  if (o.signal?.aborted) corta(); o.signal?.addEventListener('abort', corta)
+  const p = fetch(u, { ...o, signal: c.signal }).then(async r => new Response([204, 205, 304].includes(r.status) ? null : await r.arrayBuffer(), r)).finally(() => { clearTimeout(t); o.signal?.removeEventListener('abort', corta) })
+  return { p, corta }
+}
+function doble(u, o, ms) {
+  const a = pide(u, o, ms); let b, t
+  const otra = new Promise((ok, mal) => { t = setTimeout(() => { b = pide(u, o, ms); b.p.then(ok, mal) }, 4000) })
+  // Si la primera falla antes de los 4 s se avisa de una vez, para reintentar ya
+  const una = a.p.catch(e => { if (b) return otra; throw e })
+  return Promise.race([una, otra.catch(() => una)]).finally(() => { clearTimeout(t); a.corta(); b?.corta() })
+}
 async function red(u, o = {}) {
-  const url = String(u?.url || u), veces = !o.method || o.method === 'GET' || LEE.test(url) ? 3 : 1
+  const url = String(u?.url || u), lee = !o.method || o.method === 'GET' || LEE.test(url), veces = lee ? 4 : 1, ms = url.includes('/storage/') ? 9e4 : 15e3
   for (let i = 1; ; i++) {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), url.includes('/storage/') ? 9e4 : 15e3), corta = () => c.abort()
-    o.signal?.addEventListener('abort', corta)
-    try { const r = await fetch(u, { ...o, signal: c.signal }); return new Response([204, 205, 304].includes(r.status) ? null : await r.arrayBuffer(), r) }
-    catch { if (o.signal?.aborted || i >= veces) throw new TypeError('Failed to fetch'); await wait(600 * i) }
-    finally { clearTimeout(t); o.signal?.removeEventListener('abort', corta) }
+    try { return await (LEE.test(url) || url.includes('grant_type=refresh_token') ? doble(u, o, ms) : pide(u, o, ms).p) }
+    catch { if (o.signal?.aborted || i >= veces || !navigator.onLine) throw new TypeError('Failed to fetch'); await wait([250, 900, 2000][i - 1]) }
   }
 }
 // La página pública solo hace consultas sueltas: le basta esto y se ahorra bajar toda la librería
