@@ -6,7 +6,7 @@ const L = {
   'Belleza': [['belleza', 'Retrato'], ['bellezacartel', 'Blanco y negro', 5], ['bellezapatron', 'Estampado', 3], ['bellezalookbook', 'Catálogo de looks', 4]],
   'Uñas': [['unasesmaltes', 'Esmaltes', 2], ['unasstickers', 'Stickers', 4], ['unaspareja', 'Dos manos', 2]],
   'Estética': [['estetica', 'Catálogo'], ['esteticaguia', 'Guía', 2], ['esteticacitrico', 'Cítrico', 1]],
-  'Spa y masajes': [['spa', 'Ventanal'], ['spaorganico', 'Orgánico', 2], ['spahotel', 'Hotel', 4], ['spabanos', 'Baños', 2]],
+  'Spa y masajes': [['spa', 'Ventanal'], ['spaorganico', 'Orgánico', 2], ['spaazulejo', 'Azulejo', 2], ['spanocturno', 'Nocturno', 2], ['spahotel', 'Hotel', 4], ['spalino', 'Lino', 3], ['spapalapa', 'Palapa', 2], ['spamanos', 'Manos', 2], ['spabanos', 'Baños', 2], ['spaorquidea', 'Orquídea', 2], ['spasauna', 'Sauna', 2], ['spasombra', 'Sombra', 3]],
   'Salud': [['salud', 'Consultorio'], ['saluddental', 'Dental', 3], ['saludbuscador', 'Buscador', 1], ['saludcarta', 'Carta', 1]],
   'Tatuajes': [['tatuajeemblema', 'Emblema', 2], ['tatuajenoche', 'Noche', 3], ['tatuajeamor', 'Rojo y rosa', 2]],
   'Entrenamiento': [['gymtablero', 'Tablero', 2], ['gymcoach', 'Coach', 2], ['gymgolpe', 'Golpe', 2]],

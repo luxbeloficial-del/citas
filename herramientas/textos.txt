@@ -945,3 +945,13 @@ De tu giro o tuyas (opcional) | From our album or your own (optional) | Do seu r
 Configura cómo la verán tus clientes | Set up how your clients will see it | Configure como seus clientes a verão | Choisissez comment vos clients la verront
 Siguiente paso | Next step | Próximo passo | Étape suivante
 Saltar este paso | Skip this step | Pular este passo | Passer cette étape
+
+# --- Más diseños de spa
+Azulejo | Tilework | Azulejo | Faïence
+Nocturno | After dark | Noturno | Nocturne
+Lino | Linen | Linho | Lin
+Palapa | Beach hut | Palhoça | Paillote
+Manos | Hands | Mãos | Mains
+Orquídea | Orchid | Orquídea | Orchidée
+Sauna | Sauna | Sauna | Sauna
+Sombra | Shade | Sombra | Ombre
