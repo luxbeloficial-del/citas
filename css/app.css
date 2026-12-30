@@ -262,3 +262,5 @@ h3{letter-spacing:-.005em}.card{box-shadow:0 0 0 1px rgba(20,16,40,.075),0 1px 2
 @media(min-width:1000px) and (max-width:1240px){.ini{grid-template-columns:1.35fr 1fr;align-items:stretch}.ini>*{grid-column:auto}.ini>:is(.sem,.pend){grid-column:1/-1;grid-row:auto}.ini>.linkc{align-self:start}.ini>.sem{order:1}.ini>.pend{order:2}}
 @media(max-width:374px){.linkc .on-dot{font-size:14.5px;gap:6px}.linkc{padding-left:14px}.linkc .round{width:40px;height:40px}.sig{padding:14px 12px 14px 15px}.sig button{gap:10px}.sig strong{font-size:19px}.sig button span{padding-left:10px}.res dl{padding:12px 15px}.res dt{font-size:13px;white-space:nowrap}.res dd{font-size:17px}}
 @media(min-width:1000px){.album{grid-template-columns:repeat(4,1fr)}.album button:hover img{opacity:.86}.wrap>.stack{display:flex;margin:0}.wrap>.stack .btn{width:max-content;padding:0 24px}.lienzo,.lienzo canvas{height:auto}.lienzo canvas{max-height:44dvh}}
+
+.sub-h{margin:-8px 0 12px;padding:0 14px;font-size:14.5px;line-height:1.35;color:var(--mute)}.av-h{margin:0;color:#8a5a00;font-weight:500}

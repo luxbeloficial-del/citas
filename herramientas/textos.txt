@@ -871,3 +871,22 @@ Ver precios | See prices | Ver preços | Voir les prix
 Precios | Prices | Preços | Prix
 Nuestros | Our work | Nossos | Nos
 Nuestras | Our classes | Nossas | Nos
+# --- Auditoría
+Reserva cambiada de hora | Booking time changed | Horário da reserva alterado | Heure de réservation modifiée
+Reserva cambiada de hora: {} | Booking time changed: {} | Horário da reserva alterado: {} | Heure de réservation modifiée : {}
+Actualizando… | Updating… | Atualizando… | Mise à jour…
+Hola {}, tu cita de {} del {} a las {t} quedó cancelada. | Hi {}, your {} appointment on {} at {} has been cancelled. | Olá {}, seu horário de {} de {} às {} foi cancelado. | Bonjour {}, votre rendez-vous {} du {} à {} a été annulé.
+Si quieres otra hora, reserva aquí: {} | If you’d like another time, book here: {} | Se quiser outro horário, reserve aqui: {} | Pour un autre horaire, réservez ici : {}
+Hola {}, gracias por tu visita a {}. | Hi {}, thanks for visiting {}. | Olá {}, obrigado pela visita ao {}. | Bonjour {}, merci de votre visite chez {}.
+Hola {}, te esperábamos para tu cita de {}. | Hi {}, we were expecting you for your {} appointment. | Olá {}, esperávamos você para seu horário de {}. | Bonjour {}, nous vous attendions pour votre rendez-vous {}.
+Esa hora ya está ocupada. | That time is already taken. | Esse horário já está ocupado. | Cet horaire est déjà pris.
+Esa hora ya pasó. | That time has already passed. | Esse horário já passou. | Cet horaire est déjà passé.
+Ese día no abres. | You’re closed that day. | Você não abre nesse dia. | Vous êtes fermé ce jour-là.
+Queda fuera de tu horario. | It’s outside your hours. | Fica fora do seu horário. | C’est en dehors de vos horaires.
+Hora cambiada. Avísale a tu cliente | Time changed. Let your client know | Horário alterado. Avise seu cliente | Heure modifiée. Prévenez votre client
+¿Cómo quedaron? | How did they go? | Como ficaram? | Comment ça s’est passé ?
+Marca si vinieron, para que cuenten en tus ingresos | Mark whether they came, so they count as income | Marque se vieram, para contar na sua receita | Indiquez s’ils sont venus, pour compter dans vos revenus
+Escribir por Instagram | Message on Instagram | Escrever no Instagram | Écrire sur Instagram
+Ya no se puede cambiar en línea. | It can no longer be changed online. | Não dá mais para mudar online. | Modification en ligne impossible.
+Por ser tan pronto, esta cita ya no se podrá cambiar ni cancelar en línea. | Because it’s so soon, this appointment can’t be changed or cancelled online. | Por ser tão em breve, este horário não poderá ser mudado nem cancelado online. | Étant si proche, ce rendez-vous ne pourra être ni modifié ni annulé en ligne.
+Puedes cambiar o cancelar tu cita hasta una hora antes. | You can change or cancel up to one hour before. | Você pode mudar ou cancelar até uma hora antes. | Vous pouvez modifier ou annuler jusqu’à une heure avant.

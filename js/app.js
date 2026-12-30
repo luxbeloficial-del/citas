@@ -229,7 +229,7 @@ function resumen() {
 function semana(ds) {
   const t = today(), l1 = addDays(S.day, -((weekday(S.day) + 6) % 7)), dias = [...Array(7)].map((_, i) => addDays(l1, i)), PX = 60
   const ci = S.appts.filter(a => { const k = dayKey(a.starts_at, tz()); return k >= dias[0] && k <= dias[6] }).map(a => ({ a, k: dayKey(a.starts_at, tz()), i: min(a.starts_at), f: min(a.starts_at) + Math.max(20, +a.duration_min || 0) }))
-  const hm = h => +h.slice(0, 2) * 60 + +h.slice(3, 5), de = Math.floor(Math.min(540, ...S.hours.map(h => hm(h.opens)), ...ci.map(c => c.i)) / 60), a = Math.min(24, Math.ceil(Math.max(1080, ...S.hours.map(h => hm(h.closes)), ...ci.map(c => c.f)) / 60))
+  const de = Math.floor(Math.min(540, ...S.hours.map(h => hm(h.opens)), ...ci.map(c => c.i)) / 60), a = Math.min(24, Math.ceil(Math.max(1080, ...S.hours.map(h => hm(h.closes)), ...ci.map(c => c.f)) / 60))
   const y = m => (m - de * 60) / 60 * PX, ahora = min(Date.now())
   const col = k => {
     const l = ci.filter(c => c.k === k).sort((p, q) => p.i - q.i || q.f - p.f); let g = [], fin = -1
@@ -243,6 +243,8 @@ function semana(ds) {
 const tabs = {
   reservas() {
     const t = today(), list = S.appts.filter(a => dayKey(a.starts_at, tz()) === S.day), on = list.filter(a => a.status !== 'cancelled'), pend = S.appts.filter(a => a.status === 'pending' && new Date(a.starts_at) > Date.now())
+    // Citas de días pasados que nadie marcó como terminadas
+    const sin = S.appts.filter(a => LIVE.includes(a.status) && dayKey(a.starts_at, tz()) < t && dayKey(a.starts_at, tz()) >= addDays(t, -14) && dayKey(a.starts_at, tz()) !== S.day).reverse()
     const has = new Set(S.appts.filter(a => a.status !== 'cancelled').map(a => dayKey(a.starts_at, tz())))
     const ds = []; for (let i = -14; i <= 90; i++) ds.push(addDays(t, i)); if (!ds.includes(S.day)) S.day = t
     const total = on.filter(a => a.status !== 'no_show').reduce((s, a) => s + Number(a.price), 0)
@@ -252,6 +254,7 @@ const tabs = {
     <div class="strip">${ds.map(k => `<button data-a="day" data-k="${k}" aria-pressed="${k === S.day}" class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}${has.has(k) ? ', con citas' : ''}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><i class="${has.has(k) ? 'has' : ''}"></i></button>`).join('')}</div>` : '<h1 class="vh">Inicio</h1>'}</header>
     <div class="wrap ini">${S.biz?.active ? `${resumen()}${linkCard()}` : guide()}
     ${pend.length ? `<section class="pend"><h3>Por confirmar<small>${pend.length}</small></h3><div class="card">${pend.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
+    ${sin.length ? `<section class="pend"><h3>¿Cómo quedaron?<small>${sin.length}</small></h3><p class="sub-h">Marca si vinieron, para que cuenten en tus ingresos</p><div class="card">${sin.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
     ${list.length ? `<section id="dia"><h3>${S.day === t ? 'Hoy' : fmtDay(S.day)}${on.length ? `<small>${on.length} ${on.length === 1 ? 'cita' : 'citas'} · ${money(total, cur())}</small>` : ''}</h3>
     <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}${ver ? semana(ds) : ''}</div>`
   },
@@ -550,11 +553,14 @@ function apptSheet(id) {
   const a = S.appts.find(x => x.id === id); if (!a) return toast('Esa cita ya no está disponible.')
   const c = S.clients.find(x => x.id === a.client_id), day = fmtDay(dayKey(a.starts_at, tz())), t = time(a.starts_at, tz()), b = (s, n, k = '') => `<button class="btn ${k}" data-a="status" data-id="${a.id}" data-s="${s}">${n}</button>`
   const nom = a.client_name.split(' ')[0]
-  const msg = a.status === 'pending' ? `Hola ${nom}, recibimos tu solicitud de ${a.service_name} para el ${day} a las ${t}.` : [`Hola ${nom}, te recordamos tu cita de ${a.service_name} el ${day} a las ${t} en ${S.biz.name}.`, a.source === 'online' && `Para cambiarla o cancelarla: ${link()}&cita=${a.token}`, S.biz.lat != null && `Cómo llegar: ${mapsUrl(S.biz)}`].filter(Boolean).map(T).join(' ')
+  const va = LIVE.includes(a.status), llego = dayKey(a.starts_at, tz()) <= today(), mover = `<button class="btn line" data-a="mover" data-id="${a.id}">Cambiar hora</button>`
+  const msg = a.status === 'cancelled' ? [`Hola ${nom}, tu cita de ${a.service_name} del ${baja(day)} a las ${t} quedó cancelada.`, S.biz.active && `Si quieres otra hora, reserva aquí: ${link()}`].filter(Boolean).map(T).join(' ')
+    : a.status === 'completed' ? `Hola ${nom}, gracias por tu visita a ${S.biz.name}.` : a.status === 'no_show' ? [`Hola ${nom}, te esperábamos para tu cita de ${a.service_name}.`, S.biz.active && `Si quieres otra hora, reserva aquí: ${link()}`].filter(Boolean).map(T).join(' ')
+    : a.status === 'pending' ? `Hola ${nom}, recibimos tu solicitud de ${a.service_name} para el ${baja(day)} a las ${t}.` : [`Hola ${nom}, te recordamos tu cita de ${a.service_name} el ${baja(day)} a las ${t} en ${S.biz.name}.`, `Para cambiarla o cancelarla: ${link()}&cita=${a.token}`, S.biz.lat != null && `Cómo llegar: ${mapsUrl(S.biz)}`].filter(Boolean).map(T).join(' ')
   const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`
   sheet(`<div class="cita-t"><h2>${esc(a.client_name)}</h2>${badge(a.status)}</div><div class="card totales">${fila('Día', day)}${fila('Hora', `${t} a ${time(a.ends_at, tz())}`)}${fila('Servicio', esc(a.service_name))}${fila('Total', price(a.price, cur()))}</div>${a.notes ? `<p class="quote">${esc(a.notes)}</p>` : ''}
-    ${c && gano(c) && ['pending', 'confirmed', 'completed'].includes(a.status) ? `<p class="premio-l">${PIC.regalo}<span>Tiene premio: <b>${esc(premio())}</b></span></p>` : ''}<div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : 'WhatsApp'}</a></div>` : ''}
-    ${a.status === 'pending' ? b('confirmed', 'Confirmar cita') + b('cancelled', 'Rechazar', 'line rojo') : a.status === 'confirmed' ? b('completed', 'Marcar como terminada') + `<div class="duo">${b('no_show', 'No asistió', 'line')}${b('cancelled', 'Cancelar cita', 'line rojo')}</div>` : a.status === 'cancelled' ? b('confirmed', 'Volver a agendar', 'line') : b('confirmed', 'Volver a confirmada', 'line')}
+    ${c && gano(c) && ['pending', 'confirmed', 'completed'].includes(a.status) ? `<p class="premio-l">${PIC.regalo}<span>Tiene premio: <b>${esc(premio())}</b></span></p>` : ''}<div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : a.status === 'cancelled' ? 'Avisarle' : 'WhatsApp'}</a></div>` : ''}
+    ${va && new Date(a.ends_at) < Date.now() || a.status === 'confirmed' && llego ? b('completed', 'Marcar como terminada') + `<div class="duo">${b('no_show', 'No asistió', 'line')}${mover}</div>${b('cancelled', 'Cancelar cita', 'line rojo')}` : va ? `${a.status === 'pending' ? b('confirmed', 'Confirmar cita') : ''}<div class="duo">${mover}${a.status === 'pending' ? b('cancelled', 'Rechazar', 'line rojo') : b('cancelled', 'Cancelar cita', 'line rojo')}</div>` : a.status === 'cancelled' ? b('confirmed', 'Volver a agendar', 'line') : b('confirmed', 'Volver a confirmada', 'line')}
     ${c ? `<button class="suelto" data-go="cliente/${c.id}">Ver cliente</button>` : ''}</div>`, 'Detalle de la cita')
 }
 // La foto elegida para un servicio se ve al momento y se sube al guardar
@@ -578,11 +584,40 @@ function clientSheet(id, conNota) {
   const o = alta('cliente', id, id ? 'Información de contacto' : 'Crear cliente', `<div class="card cc">${field('c-n', 'Nombre', `<input id="c-n" name="name" maxlength="40" autocomplete="off" autocapitalize="words" value="${esc(n)}">`)}${field('c-a', 'Apellido', `<input id="c-a" name="ape" maxlength="39" autocomplete="off" autocapitalize="words" value="${esc(ape.join(' '))}">`)}${tel('c-t', 'Teléfono', c.phone, tz())}${field('c-e', 'Correo', `<input id="c-e" name="email" type="email" inputmode="email" autocomplete="off" maxlength="120" value="${esc(c.email)}">`)}</div>${nota('c-o', c.notes, 500)}`)
   if (conNota) acts.nota({}, $('[data-a=nota]', o.el))
 }
+// Cierra lo que flota y luego abre otra hoja
+const sinHojas = f => { closeSheets(); sinCapas(f) }
+// Lo que hay que saber de una hora antes de agendar: el dueño puede encajar citas fuera de su horario, pero se le avisa
+const hm = h => +h.slice(0, 2) * 60 + +h.slice(3, 5), hora24 = m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+const abiertas = k => S.off.some(o => k >= o.start_date && k <= o.end_date) ? [] : S.hours.filter(h => h.weekday === weekday(k))
+const chocan = (k, m, largo, salta) => S.appts.some(a => a.id !== salta && [...LIVE, 'completed'].includes(a.status) && dayKey(a.starts_at, tz()) === k && m < min(a.starts_at) + (new Date(a.blocked_until) - new Date(a.starts_at)) / 6e4 && m + largo > min(a.starts_at))
+const yaPaso = (k, m) => k < today() || k === today() && m < min(Date.now())
+function primeraLibre(k, dura, largo) {
+  for (const h of abiertas(k)) for (let m = hm(h.opens); m + dura <= hm(h.closes); m += S.biz.slot_step || 30) if (!yaPaso(k, m) && !chocan(k, m, largo)) return hora24(m)
+  return ''
+}
+function avisoHora(k, t, dura, largo, salta) {
+  if (!k || !t) return ''
+  const m = hm(t), l = abiertas(k)
+  return chocan(k, m, largo, salta) ? 'Esa hora ya está ocupada.' : yaPaso(k, m) ? 'Esa hora ya pasó.' : !l.length ? 'Ese día no abres.' : l.some(h => m >= hm(h.opens) && m + dura <= hm(h.closes)) ? '' : 'Queda fuera de tu horario.'
+}
+function revisaHora(f, pone) {
+  const e = f.elements, a = f.dataset.f === 'mover' && S.appts.find(x => x.id === f.dataset.id), s = S.services.find(x => x.id === e.service?.value)
+  const dura = a ? (new Date(a.ends_at) - new Date(a.starts_at)) / 6e4 : s?.duration_min || 30, largo = a ? (new Date(a.blocked_until) - new Date(a.starts_at)) / 6e4 : dura + (s?.buffer_min || 0)
+  if (pone && !f.tocada) e.time.value = primeraLibre(e.date.value, dura, largo) || e.time.value
+  const t = avisoHora(e.date.value, e.time.value, dura, largo, a?.id), h = $('.av-h', f); h.textContent = t; h.hidden = !t
+}
+const diaHora = (k, t) => `<div class="duo">${field('n-d', 'Día', `<input id="n-d" name="date" type="date" value="${k}">`)}${field('n-h', 'Hora', `<input id="n-h" name="time" type="time" step="300" value="${t}">`)}</div><p class="hint av-h" role="status" hidden></p>`
+function moverSheet(id) {
+  const a = S.appts.find(x => x.id === id); if (!a) return
+  const o = alta('mover', id, 'Cambiar hora', `<p class="intro">${esc(a.client_name)} · ${esc(a.service_name)}</p><div class="card cc">${diaHora(dayKey(a.starts_at, tz()), hora24(min(a.starts_at)))}</div>`)
+  $('form', o.el).tocada = true
+}
 function bookSheet(clientId) {
-  alta('cita', '', 'Nueva cita', `<div class="card cc">${field('n-c', 'Cliente', select('n-c', 'client', [['', 'Cliente nuevo'], ...[...S.clients].sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, esc(c.name)])], clientId || ''))}
+  const o =   alta('cita', '', 'Nueva cita', `<div class="card cc">${field('n-c', 'Cliente', select('n-c', 'client', [['', 'Cliente nuevo'], ...[...S.clients].sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, esc(c.name)])], clientId || ''))}
     <div id="n-new" ${clientId ? 'hidden' : ''}>${field('n-n', 'Nombre', '<input id="n-n" name="name" maxlength="80" autocomplete="off" autocapitalize="words">')}${tel('n-t', 'Teléfono (opcional)', '', tz())}</div></div>
     <h3>Servicio y hora</h3><div class="card cc">${field('n-s', 'Servicio', select('n-s', 'service', S.services.map(s => [s.id, `${esc(s.name)} · ${dur(s.duration_min)}`])))}
-    <div class="duo">${field('n-d', 'Día', `<input id="n-d" name="date" type="date" value="${S.day}">`)}${field('n-h', 'Hora', '<input id="n-h" name="time" type="time" step="300" value="10:00">')}</div></div>${nota('n-o', '', 500)}`, 'Agendar', true)
+    ${diaHora(S.day < today() ? today() : S.day, '10:00')}</div>${nota('n-o', '', 500)}`, 'Agendar', true)
+  revisaHora($('form', o.el), true)
 }
 function liveSheet() {
   sheet(`<div class="yay"><svg viewBox="0 0 80 80" aria-hidden="true"><linearGradient id="dg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><circle cx="40" cy="40" r="38"/><path d="M24 41.500 35.500 53 57 30"/></svg><h2>Tu link ya está activo</h2><p>Compártelo donde te encuentran tus clientes</p><p class="url">${esc(link().replace(/^https?:\/\//, ''))}</p></div><div class="stack"><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button><button class="suelto" data-a="view">Ver mi página</button></div>`, 'Link activo'); confeti()
@@ -595,6 +630,7 @@ async function saveBiz(v) { S.biz = await ask(sb.from('businesses').update(v).eq
 const acts = {
   back, today: () => setDay(today()), day: d => setDay(d.k),
   appt: d => apptSheet(d.id), note: d => d.id && apptSheet(d.id),
+  mover: d => sinHojas(() => moverSheet(d.id)),
   newappt(d) { S.services.length ? bookSheet(d.client) : go('agendar') },
   editservice: d => serviceSheet(d.id), editclient: d => clientSheet(d.id, d.nota),
   nota(d, b) { b.hidden = true; const f = b.nextElementSibling; f.hidden = false; $('textarea', f).focus() },
@@ -632,7 +668,8 @@ const acts = {
     const antes = S.appts.find(a => a.id === r.id)?.stamped; S.appts = S.appts.map(a => a.id === r.id ? r : a)
     if (antes !== r.stamped) await load()
     const c = r.stamped && S.clients.find(x => x.id === r.client_id)
-    closeSheets(); draw(); toast(c && leal() ? gano(c) ? `${c.name.split(' ')[0]} ya ganó: ${premio()}` : `Terminada. Lleva ${c.stamps} de ${nVis(S.biz.loyalty_visits)}` : `Cita: ${baja(T(STATUS[d.s]))}`)
+    closeSheets(); draw(); if (d.s === 'cancelled' && S.clients.find(x => x.id === r.client_id)?.phone) apptSheet(r.id)
+    toast(c && leal() ? gano(c) ? `${c.name.split(' ')[0]} ya ganó: ${premio()}` : `Terminada. Lleva ${c.stamps} de ${nVis(S.biz.loyalty_visits)}` : `Cita: ${baja(T(STATUS[d.s]))}`)
   },
   async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; const f = S.services.find(s => s.id === d.id)?.photo; await ask(sb.from('services').delete().eq('id', d.id)); if (f) sb.storage.from('fotos').remove(conChicas([f])); await load(); closeSheets(); drawPanel(true); drawTab(false) },
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },
@@ -738,6 +775,12 @@ const forms = {
     if (v.phone && digits(v.phone).length < 8) return fail(f, 'phone', 'Revisa el número de teléfono.')
     await ask(f.dataset.id ? sb.from('clients').update(v).eq('id', f.dataset.id) : sb.from('clients').insert({ ...v, business_id: S.biz?.id || null })); await load(); closeSheets(); draw(); toast('Cliente guardado')
   },
+  async mover(f) {
+    if (!val(f, 'date') || !val(f, 'time')) return toast('Elige día y hora.')
+    const id = f.dataset.id, day = val(f, 'date')
+    await ask(sb.rpc('move_appointment', { p_id: id, p_date: day, p_time: val(f, 'time') }))
+    await load(); closeSheets(); if (route().name === 'reservas') setDay(day); else draw(); toast('Hora cambiada. Avísale a tu cliente'); apptSheet(id)
+  },
   async cita(f) {
     const c = val(f, 'client'); if (!c && (val(f, 'name') || '').length < 2) return fail(f, 'name', 'Escribe el nombre del cliente.')
     if (!val(f, 'date') || !val(f, 'time')) return toast('Elige día y hora.')
@@ -784,6 +827,7 @@ document.addEventListener('change', e => {
   if (t.id === 's-f' && t.files[0]) ponFoto(t.form, t.files[0])
   else if (t.dataset.hd) { hoursDraft[t.dataset.hd] = t.checked ? [['09:00', '18:00']] : []; $('#hrs').innerHTML = hoursRows(); $(`[data-hd="${t.dataset.hd}"]`).focus({ preventScroll: true }) }
   else if (t.id === 'n-c') $('#n-new').hidden = !!t.value
+  else if (['n-s', 'n-d', 'n-h'].includes(t.id)) { if (t.id === 'n-h') t.form.tocada = true; revisaHora(t.form, true) }
   else if (t.id === 'o-a') { const b = $('#o-b'); b.min = t.value; if (b.value < t.value) b.value = t.value }
   else if (t.id === 'fts' && t.files.length) busy($('label[for=fts]'), async () => {
     const add = []; let bad = 0
