@@ -53,37 +53,37 @@ export function sitio(B, id, demo, giro) {
 
 // ---------- Cinco páginas, cada una con su propia estructura ----------
 export const PLANTILLAS = {
-  barberia: x => `<div class="site">${x.po ? x.cab + x.po : `<header class="cab">${x.nombre}${x.nav}${x.cita('Reservar')}</header>
-    <section class="hero" id="inicio">${x.foto(1, '', true)}<div><h1>${esc(x.B.name)}</h1>${x.B.description ? `<p>${esc(x.B.description)}</p>` : ''}${x.cita(x.t.cta)}<p class="abre">${x.abierto}</p></div></section>`}
+  barberia: x => `<div class="site"><header class="cab">${x.nombre}${x.nav}${x.cita('Reservar')}</header>
+    <section class="hero" id="inicio">${x.foto(1, '', true)}<div><h1>${esc(x.B.name)}</h1>${x.B.description ? `<p>${esc(x.B.description)}</p>` : ''}${x.cita(x.t.cta)}<p class="abre">${x.abierto}</p></div></section>
     <section class="lista" id="servicios"><h2>Servicios y precios</h2><ul>${x.B.services.map(s => `<li><button data-svc="${esc(s.id)}"><span class="l1"><b>${esc(s.name)}</b><i></i><strong>${x.p(s)}</strong></span><span class="l2">${s.description ? esc(s.description) + '. ' : ''}${dur(s.duration_min)}</span></button></li>`).join('') || x.vacio}</ul><p class="tip">Toca un servicio para ver los horarios libres.</p></section>
     ${x.galeria(x.t.gal)}
     <section class="datos" id="horario"><div><h2>Horario</h2>${x.horas}</div><div><h2>Visítanos</h2>${x.contacto}${x.antes}</div></section>${x.mapa}${x.pie}</div>`,
 
-  belleza: x => `<div class="site">${x.po ? x.cab + x.po : `<p class="aviso">${x.abierto}</p><header class="cab">${x.nav}${x.nombre}${x.cita('Reservar')}</header>
-    <section class="hero" id="inicio"><div><h1>${esc(x.B.name)}</h1>${x.B.description ? `<p>${esc(x.B.description)}</p>` : ''}${x.cita(x.t.cta)}</div>${x.foto(1, '', true)}</section>`}
+  belleza: x => `<div class="site"><p class="aviso">${x.abierto}</p><header class="cab">${x.nav}${x.nombre}${x.cita('Reservar')}</header>
+    <section class="hero" id="inicio"><div><h1>${esc(x.B.name)}</h1>${x.B.description ? `<p>${esc(x.B.description)}</p>` : ''}${x.cita(x.t.cta)}</div>${x.foto(1, '', true)}</section>
     <section class="carta" id="servicios"><h2>Nuestros servicios</h2><div>${x.B.services.map((s, i) => `<button data-svc="${esc(s.id)}">${i < 3 ? x.junto(i) : ''}<span><b>${esc(s.name)}</b>${s.description ? `<small>${esc(s.description)}</small>` : ''}<em>${dur(s.duration_min)}</em></span><strong>${x.p(s)}</strong><u>Reservar</u></button>`).join('') || x.vacio}</div></section>
     ${x.galeria(x.t.gal)}
     <section class="datos" id="horario"><div><h2>Horario</h2>${x.horas}</div><div><h2>${x.t.antes}</h2>${x.antes}<h2>Contacto</h2>${x.contacto}</div></section>${x.mapa}${x.pie}</div>`,
 
-  estetica: x => `<div class="site">${x.po ? x.cab + x.po : `<header class="cab">${x.nombre}${x.nav}${x.cita('Agendar')}</header>
-    <section class="hero" id="inicio">${x.foto(1, '', true)}<div><p>${esc(x.B.category)}</p><h1>${esc(x.B.name)}</h1>${x.cita(x.t.cta)}</div></section>`}
-    ${x.B.description && (!x.po || /revista|color|letrero|mosaico/.test(x.po.slice(0, 60))) ? `<section class="intro"><p>${esc(x.B.description)}</p></section>` : ''}
+  estetica: x => `<div class="site"><header class="cab">${x.nombre}${x.nav}${x.cita('Agendar')}</header>
+    <section class="hero" id="inicio">${x.foto(1, '', true)}<div><p>${esc(x.B.category)}</p><h1>${esc(x.B.name)}</h1>${x.cita(x.t.cta)}</div></section>
+    ${x.B.description ? `<section class="intro"><p>${esc(x.B.description)}</p></section>` : ''}
     <section class="trat" id="servicios"><div class="lado"><h2>${x.t.serv}</h2>${x.foto2(2)}</div><div>${x.B.services.map((s, i) => `<details name="t" ${i ? '' : 'open'}><summary><b>${esc(s.name)}</b><span>${x.p(s)}</span></summary><div>${s.description ? `<p>${esc(s.description)}.</p>` : ''}<p>Duración: ${dur(s.duration_min)}</p><button data-svc="${esc(s.id)}">Ver fechas disponibles</button></div></details>`).join('') || x.vacio}</div></section>
     <section class="franja">${x.foto2(3)}<div><h2>${x.t.antes}</h2>${x.antes}</div></section>
     ${x.B.photos?.length > 1 ? x.galeria(x.t.gal) : ''}
     <section class="datos" id="horario"><div><h2>Horario de atención</h2>${x.horas}</div><div><h2>Contacto</h2><p>${x.abierto}</p>${x.contacto}</div></section>${x.mapa}${x.pie}</div>`,
 
-  spa: x => `<div class="site">${x.po ? x.cab + x.po : `<header class="cab">${x.nombre}${x.nav}</header>
-    <section class="hero" id="inicio">${x.foto(1, '', true)}<div><h1>${esc(x.B.name)}</h1>${x.cita(x.t.cta)}</div></section>`}
-    ${x.B.description && (!x.po || /revista|color|letrero|mosaico/.test(x.po.slice(0, 60))) ? `<section class="intro"><p>${esc(x.B.description)}</p></section>` : ''}
+  spa: x => `<div class="site"><header class="cab">${x.nombre}${x.nav}</header>
+    <section class="hero" id="inicio">${x.foto(1, '', true)}<div><h1>${esc(x.B.name)}</h1>${x.cita(x.t.cta)}</div></section>
+    ${x.B.description ? `<section class="intro"><p>${esc(x.B.description)}</p></section>` : ''}
     <section class="ritos" id="servicios"><h2>${x.t.serv}</h2>${x.B.services.map((s, i) => i < 3 ? `<article>${x.junto(i)}<div><h3>${esc(s.name)}</h3>${s.description ? `<p>${esc(s.description)}.</p>` : ''}<p>${dur(s.duration_min)}, ${x.p(s)}</p><button data-svc="${esc(s.id)}">Reservar</button></div></article>` : '').join('')}
     ${x.B.services.length > 3 ? `<ul>${x.B.services.slice(3).map(s => `<li><button data-svc="${esc(s.id)}"><span><b>${esc(s.name)}</b><small>${s.description ? esc(s.description) + '. ' : ''}${dur(s.duration_min)}</small></span><strong>${x.p(s)}</strong></button></li>`).join('')}</ul>` : ''}${x.B.services.length ? '' : x.vacio}</section>
     <section class="datos" id="horario"><div><h2>${x.t.antes}</h2>${x.antes}${x.contacto}</div><div><h2>Horario</h2>${x.horas}</div></section>
     ${x.B.photos?.length > 1 ? x.galeria(x.t.gal) : ''}${x.mapa}${x.pie}</div>`,
 
-  salud: x => `<div class="site">${x.po ? x.cab + x.po : `<div class="barra"><span>${x.abierto}</span>${x.B.phone ? `<a href="tel:+${x.B.phone.replace(/\D/g, '')}">${ico('phone', 16)}${esc(x.B.phone)}</a>` : ''}</div><header class="cab">${x.nombre}${x.nav}${x.cita('Agendar cita')}</header>
+  salud: x => `<div class="site"><div class="barra"><span>${x.abierto}</span>${x.B.phone ? `<a href="tel:+${x.B.phone.replace(/\D/g, '')}">${ico('phone', 16)}${esc(x.B.phone)}</a>` : ''}</div><header class="cab">${x.nombre}${x.nav}${x.cita('Agendar cita')}</header>
     <section class="hero" id="inicio">${x.foto(1, '', true)}<div class="en"><h1>${esc(x.B.name)}</h1>${x.B.description ? `<p>${esc(x.B.description)}</p>` : ''}</div>
-    <form class="agenda" data-agenda><h2>Agenda tu cita</h2><label for="sv">¿Qué necesitas?</label><select id="sv">${x.B.services.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${x.p(s)})</option>`).join('')}</select><button type="submit" ${x.B.services.length ? '' : 'disabled'}>Ver horarios disponibles</button></form></section>`}
+    <form class="agenda" data-agenda><h2>Agenda tu cita</h2><label for="sv">¿Qué necesitas?</label><select id="sv">${x.B.services.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${x.p(s)})</option>`).join('')}</select><button type="submit" ${x.B.services.length ? '' : 'disabled'}>Ver horarios disponibles</button></form></section>
     <section class="tabla" id="servicios"><h2>Servicios</h2><div>${x.B.services.map(s => `<button data-svc="${esc(s.id)}"><span><b>${esc(s.name)}</b>${s.description ? `<small>${esc(s.description)}</small>` : ''}</span><span class="n"><b>${x.p(s)}</b><small>${dur(s.duration_min)}</small></span>${ico('chevron-right', 20)}</button>`).join('') || x.vacio}</div></section>
     <section class="prep">${x.foto2(2)}<div><h2>${x.t.antes}</h2>${x.antes}</div></section>
     ${x.B.photos?.length > 1 ? x.galeria(x.t.gal) : ''}

@@ -7,7 +7,7 @@ const FUERTE = { barberia: ['barberia-1', 'barberia-2', 'barberia-3', 'barberia-
 // Foto de muestra según el nombre del servicio. Cada negocio puede poner la suya desde su app.
 const TEMAS = [
   [/corte.*barba|barba.*corte|completo/, 'corte-barba'], [/navaja|rasurad|afeitad/, 'navaja'], [/barba|bigote/, 'barba'], [/niñ|infantil/, 'nino'], [/fade|degradad|desvanecid/, 'fade'],
-  [/balayage|mechas|luces|babylights/, 'balayage'], [/ra[ií]z|tinte|color|keratina|hidrataci[oó]n capilar|alaciado/, 'raiz'], [/peinado|trenza/, 'peinado'], [/secado|brushing|planchado/, 'secado'],
+  [/^corte de (cabello|pelo)|^corte (de |para )?(dama|caballero|mujer|hombre)/, 'corte'], [/balayage|mechas|luces|babylights/, 'balayage'], [/ra[ií]z|tinte|color|keratina|capilar|alaciado|acondicionamiento|lavado/, 'raiz'], [/peinado|trenza/, 'peinado'], [/secado|brushing|planchado/, 'secado'],
   [/manicur|uñas|gelish|acr[ií]lic/, 'manicure'], [/pedicur|pies/, 'pedicure'], [/maquillaj|pestañ|ceja/, 'maquillaje'],
   [/peeling/, 'peeling'], [/l[aá]ser|depilaci|cera/, 'piel'], [/radiofrec|rostro|b[oó]tox|lifting/, 'rostro'], [/drenaje|reductiv|corporal|fisio|rehabilita/, 'cuerpo'], [/valoraci|psic|terapia|asesor/, 'platica'],
   [/piedra/, 'piedras'], [/pareja|para dos/, 'dos'], [/profundo|descontractur|deportivo/, 'profundo'], [/masaje|relajante/, 'relajante'],
@@ -45,7 +45,7 @@ export function movil(x, id, demo, giro) {
   const serv = f => B.services.map(s => { const u = fotoServicio(s, id, giro); return `<button class="${u ? '' : 'nf'}" data-svc="${esc(s.id)}">${u ? img(u) : ''}${f(s)}</button>` }).join('') || x.antes && '<p class="none">Pronto publicaremos nuestros servicios.</p>'
   const d1 = s => s.description ? `<small>${esc(s.description)}</small>` : ''
 
-  let cuerpo = {
+  const cuerpo = {
     barberia: () => `<section class="mhero" id="inicio">${portada}<div>${h1(.5)}${desc}${cta(t.cta)}${abre}</div></section>
       <section class="msv" id="servicios"><h2>${t.serv}</h2>${serv(s => `<span><b>${esc(s.name)}</b>${d1(s)}<em>${x.p(s)}<i>${dur(s.duration_min)}</i></em></span>`)}</section>
       ${fotos(t.gal)}${lugar}${horario}${antes(t.antes)}`,
@@ -63,7 +63,6 @@ export function movil(x, id, demo, giro) {
       <section class="msv" id="servicios"><h2>${t.serv}</h2>${serv(s => `<span><b>${esc(s.name)}</b>${d1(s)}<em>${x.p(s)}<i>${dur(s.duration_min)}</i></em></span>`)}</section>
       ${antes(t.antes)}${fotos(t.gal)}${horario}${lugar}`
   }[id]()
-  if (x.po) cuerpo = x.po + (/ (revista|color|letrero|mosaico|precios)"/.test(x.po.slice(0, 60)) && B.description ? `<section class="pin"><p>${esc(B.description)}</p></section>` : '') + (id === 'salud' ? `<div class="pvias">${vias}</div>` : '') + cuerpo.slice(cuerpo.indexOf('<section class="msv"'))
   return `<div class="mv">${top}${cuerpo}${fin}</div>`
 }
 
@@ -72,7 +71,7 @@ let ojo
 const sube = () => document.querySelector('.mv')?.classList.toggle('sube', scrollY > 30)
 addEventListener('scroll', sube, { passive: true })
 export function vivir() {
-  ojo?.disconnect(); const h = document.querySelector('.mv .mhero,.mv .po'), m = document.querySelector('.mv'); if (!h) return
+  ojo?.disconnect(); const h = document.querySelector('.mv .mhero'), m = document.querySelector('.mv'); if (!h) return
   ojo = new IntersectionObserver(([e]) => { m.classList.toggle('baja', !e.isIntersecting) }, { rootMargin: '-90px 0px 0px' }); ojo.observe(h); sube()
 }
 document.addEventListener('click', e => {

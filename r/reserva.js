@@ -1,7 +1,7 @@
 import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
-import { portada, ajusta } from './portadas.js'
+import { kit, cabe } from './kit.js'
 
 const chico = matchMedia('(max-width:759px)')
 
@@ -9,20 +9,26 @@ const qs = new URLSearchParams(location.search)
 const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.get('n') || ''
 const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, preview = demo || !!forced
 const page = $('#page')
-const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d.base, d.g) })
-let B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
+const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d.estilo, d.g) })
+let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
 
+// Cada diseño propio trae su estructura (.js), su estilo (.css) y sus letras
+async function carga(d) {
+  const css = (href, w) => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = r; document.head.append(l); if (!w) r() })
+  const [m] = await Promise.all([import(`./d/${d.id}.js`), css(`d/${d.id}.css`, true)])
+  M = m; await Promise.race([css(`https://fonts.googleapis.com/css2?${m.letra}&display=swap`, true), wait(2500)])
+}
 async function start() {
   try {
-    if (demo) B = sample(DESIGNS.find(d => d.id === (forced || 'belleza')))
+    if (demo) { const d = DESIGNS.find(d => d.id === (forced || 'belleza')); B = sample(d); if (d.propio) { await carga(d); Object.assign(B, M.ej); if (M.ej.services) B.services = M.ej.services.map(([name, description, duration_min, price, ph], i) => ({ id: 's' + i, name, description, duration_min, price, ph })) } }
     else if (slug) B = await ask(sb.rpc('booking_page', { p_slug: slug }))
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
     D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
-    dz = D.base; giro = demo ? D.g : giroDe(B.category)
+    dz = D.estilo; if (D.propio && !M) await carga(D); giro = demo ? D.g : giroDe(B.category)
     if (preview && !B.services.length) B.services = ejemplo(dz, giro).services
     if (preview && !B.hours.length) B.hours = ejemplo(dz, giro).hours
-    document.body.dataset.d = dz; if (D.c) document.body.dataset.c = D.c; for (const k in D.v || {}) document.body.style.setProperty(k.includes('-') ? k : '--' + k, D.v[k]); loadFonts()
+    document.body.dataset.d = D.id; if (!D.propio) loadFonts()
     document.title = `Reservar en ${B.name}`
     if (token) return await manage()
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
@@ -44,13 +50,15 @@ const tzNote = () => time(Date.now(), B.timezone) !== time(Date.now(), myTz()) ?
 
 function home(back) {
   moving = false
+  if (M) { show(M.default(kit(B, D, M, demo, giro)), back); cabe(); document.fonts.ready.then(cabe); M.vive?.(page); return }
   const x = sitio(B, dz, demo, giro)
-  if (D.c) { x.po = portada(x, D); x.cab = `<header class="cab pcab">${x.nombre}${x.nav}</header>` }
   show(chico.matches ? movil(x, dz, demo, giro) : PLANTILLAS[dz](x), back)
-  if (D.c) ajusta()
   if (chico.matches) vivir()
 }
-chico.onchange = () => { if ($('.site,.mv')) home() }
+let ancho = innerWidth
+addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; cabe() } })
+document.fonts.addEventListener?.('loadingdone', cabe)
+chico.onchange = () => { if (!M && $('.site,.mv')) home() }
 function days() {
   const a = []; for (let i = 0; i <= B.max_days_ahead; i++) a.push(addDays(today(), i))
   return a

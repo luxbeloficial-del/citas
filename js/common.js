@@ -124,5 +124,5 @@ export async function copy(t) {
 
 // ---------- Catálogo de diseños ----------
 export { DESIGNS, GIROS, giroDe, designFor } from './disenos.js'
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@115,800&family=Bodoni+Moda:opsz,wght@6..96,500&family=Bowlby+One&family=Italiana&family=Syne:wght@700&family=Young+Serif&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Gilda+Display&family=Jost:wght@400;500;600&family=Marcellus&family=Mulish:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap'
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Gilda+Display&family=Jost:wght@400;500;600&family=Marcellus&family=Mulish:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap'
 export function loadFonts() { if ($('#gf')) return; const l = document.createElement('link'); l.id = 'gf'; l.rel = 'stylesheet'; l.href = FONTS; document.head.append(l) }

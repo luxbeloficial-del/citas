@@ -1,0 +1,8 @@
+export const letra = 'family=Pirata+One&family=Alegreya+Sans:wght@400;500;700'
+export const ph = ['tat3', 'kt6'], gal = ['tat7', 'tat1', 'tat2', 'tat14', 'tat5']
+export const ej = { name: 'La Santa Aguja', description: 'Tradicional, blackwork y cubiertas. Tatuadores de casa y un invitado cada mes.', address: 'Analco, Guadalajara', instagram: 'lasantaaguja' }
+export default x => { const g = x.g('', '(min-width:900px) 20vw,50vw'); return `<div class="pg"><p class="av">${x.ab}</p><section class="he" id="inicio"><i class="sol"></i><div class="em"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="184"/>${Array.from({ length: 24 }, (_, i) => `<path transform="rotate(${i * 15} 200 200)" d="M200 18l7 13-7 13-7-13z"/>`).join('')}</svg><div><svg class="oj" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 32C30 4 90 4 116 32 90 58 30 58 4 32z"/><circle cx="60" cy="31" r="15"/><path d="M60 0v7M34 3l4 7M86 3l-4 7"/></svg>${x.h(3)}<p>${x.cat}</p></div></div>${x.c()}</section>
+<section class="ho" id="servicios"><h2>Servicios</h2><div>${x.s.map(s => `<button ${s.a}><i>${s.i + 1}</i><b>${s.n}</b>${s.d ? `<small>${s.d}</small>` : ''}<strong>${s.p}</strong><em>${s.t}</em></button>`).join('') || x.vacio}</div></section>
+<section class="fr">${x.i(0, '', '(min-width:900px) 60vw,100vw')}<div>${x.d ? `<p>${x.d}</p>` : ''}</div></section>
+${g.length ? `<section class="ga" id="fotos">${g.map(i => `<figure>${i}</figure>`).join('')}</section>` : ''}
+<section class="fi">${x.i(1, '', '(min-width:900px) 50vw,100vw')}<div id="horario"><h2>Horario</h2>${x.hc}</div><div id="contacto"><h2>${x.t.antes}</h2>${x.pol}${x.con}</div></section><footer>${x.fin}</footer></div>` }

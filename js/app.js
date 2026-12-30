@@ -108,10 +108,10 @@ function draw() { if (!$('.shell')) return; drawTab(false); if (!$('#panel').hid
 const redondo = (icon, label, attr) => `<button class="round" ${attr} aria-label="${label}">${icon}</button>`
 const VOLVER = redondo(ico('chevron-left', 22), 'Volver', 'data-a="back"')
 const top = (title, right = '', left = VOLVER) => `<header class="top"><div>${left}</div>${title ? `<h1>${esc(title)}</h1>` : ''}<div>${right}</div></header>`
-const rec = (n, c = '') => `<img class="rec ${c}" src="img/r/${n}.webp" alt="" decoding="async">`
+const rec = n => `<img class="rec" src="img/r/c/${n}.webp" alt="" width="144" height="144" decoding="async">`
 const screen = (title, body, right) => `${top(title, right)}<div class="scroll"><div class="wrap">${body}</div></div>`
-// Sección vacía: dibujo, título, una línea y su botón negro
-const cero = (img, h, p, btn = '') => `<div class="cero">${rec(img)}<h2>${esc(h)}</h2><p>${esc(p)}</p>${btn}</div>`
+// Sección vacía: foto, título, una línea y su botón negro
+const cero = (img, h, p, btn = '') => `<div class="cero"><img class="gran" src="img/r/${img}.webp" alt="" width="960" height="720" decoding="async"><h2>${esc(h)}</h2><p>${esc(p)}</p>${btn}</div>`
 const nada = (h, p) => `<div class="nada"><b>${esc(h)}</b><p>${esc(p)}</p></div>`
 const avatar = (n, img) => `<span class="av">${img ? `<img src="${esc(img)}" alt="">` : esc(initials(n))}</span>`
 // Casilla: el nombre va adentro y sube al escribir
@@ -191,8 +191,8 @@ const tabs = {
     return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div><div class="lista" id="clist">${clientList()}</div>`
   },
   menu() {
-    const m = [['scissors', 'Servicios', 'servicios'], ['clock-3', 'Horario', 'horario'], ['plane', 'Días libres', 'libres'], ['sliders-horizontal', 'Reglas de reserva', 'reglas'], ['link-2', 'Mi página', 'pagina'], ['camera', 'Fotos', 'fotos'], ['chart-no-axes-column', 'Informes y estadísticas', 'reportes'], ['store', 'Información de negocio', 'negocio'], ['circle-help', 'Ayuda', 'ayuda']]
-    return `<h1 class="vh">Menú</h1><ul class="mz">${m.map(([i, n, h]) => `<li><button data-go="${h}">${ico(i, 22)}<b>${n}</b></button></li>`).join('')}</ul>`
+    const m = [['servicio', 'Servicios', 'servicios'], ['horario', 'Horario', 'horario'], ['libres', 'Días libres', 'libres'], ['reglas', 'Reglas de reserva', 'reglas'], ['pagina', 'Mi página', 'pagina'], ['fotos', 'Fotos', 'fotos'], ['reportes', 'Informes y estadísticas', 'reportes'], ['negocio', 'Información de negocio', 'negocio'], ['ayuda', 'Ayuda', 'ayuda']]
+    return `<h1 class="vh">Menú</h1><ul class="mz">${m.map(([i, n, h]) => `<li><button data-go="${h}">${rec(i)}<b>${n}</b></button></li>`).join('')}</ul>`
   }
 }
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -220,7 +220,7 @@ async function subirFoto(f) {
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
 let hoursDraft = null, logoNuevo = null // la foto elegida antes de crear el negocio se guarda junto con él
 const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico('pencil', 17)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
-const need = (f, im = 'negocio') => (...a) => S.biz ? f(...a) : `${top('')}<div class="scroll">${cero(im, 'Primero, tu negocio', 'Agrega el nombre de tu negocio y sigue con este paso', '<button class="btn neg" data-go="negocio">Agregar mi negocio</button>')}</div>`
+const need = f => (...a) => S.biz ? f(...a) : `${top('')}<div class="scroll">${cero('negocio', 'Primero, tu negocio', 'Agrega el nombre de tu negocio y sigue con este paso', '<button class="btn neg" data-go="negocio">Agregar mi negocio</button>')}</div>`
 const panels = {
   negocio() {
     const b = S.biz || {}, z = tz()
@@ -235,16 +235,16 @@ const panels = {
   },
   fotos: need(() => { const f = S.biz.photos || [], sube = f.length < 8 ? `<label class="btn neg" for="fts">${ico('plus', 20)}Agregar fotos</label><input class="vh" id="fts" type="file" accept="image/*" multiple>` : '<p class="hint out">Llegaste al máximo de 8 fotos.</p>'
     return f.length ? screen('Fotos', `<p class="intro">La primera es tu portada y las demás salen en la galería.</p><div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="chico" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b class="chico">Portada</b>'}<button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 18)}</button></figure>`).join('')}</div>${sube}`)
-      : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Sube fotos de tu negocio', 'Tu local, tu equipo y tus resultados. Mientras no subas, usamos fotos de muestra', sube)}</div>` }, 'fotos'),
+      : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Sube fotos de tu negocio', 'Tu local, tu equipo y tus resultados. Mientras no subas, usamos fotos de muestra', sube)}</div>` }),
   servicios: need(() => S.services.length ? screen('Servicios', `<div class="lista sv">${S.services.map(s => `<button class="cl" data-a="editservice" data-id="${s.id}">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `<span class="sf">${ico('scissors', 20)}</span>`}<b>${esc(s.name)}</b><small>${partido([price(s.price, cur()), dur(s.duration_min), ...(s.active ? [] : ['Oculto'])])}</small></button>`).join('')}</div>`, redondo(PIC.agrega, 'Agregar servicio', 'data-a="editservice"'))
-    : `${top('Servicios')}<div class="scroll">${cero('servicio', 'Agrega tu primer servicio', 'Ponle precio y duración, y empieza a recibir reservas', negro('Agregar servicio', 'data-a="editservice"'))}</div>`, 'servicio'),
+    : `${top('Servicios')}<div class="scroll">${cero('servicio', 'Agrega tu primer servicio', 'Ponle precio y duración, y empieza a recibir reservas', negro('Agregar servicio', 'data-a="editservice"'))}</div>`),
   horario: need(() => {
     hoursDraft = [0, 1, 2, 3, 4, 5, 6].map(d => S.hours.filter(h => h.weekday === d).map(h => [h.opens.slice(0, 5), h.closes.slice(0, 5)]))
     if (!S.hours.length) for (const d of [1, 2, 3, 4, 5]) hoursDraft[d] = [['09:00', '18:00']]
     return screen('Horario', `<form data-f="horario" novalidate><div class="card" id="hrs">${hoursRows()}</div><p class="hint out">Para la hora de comida agrega un segundo turno, por ejemplo de 9:00 a 14:00 y de 16:00 a 19:00.</p><button class="btn" type="submit">Guardar horario</button></form>`)
-  }, 'horario'),
+  }),
   libres: need(() => { const l = S.off.filter(o => o.end_date >= today()); return screen('Días libres', `<form data-f="libre" novalidate><p class="intro">Cierra tu agenda cuando no vas a atender. Las citas que ya tenías no se cancelan.</p><div class="card cc"><div class="duo">${field('o-a', 'Desde', `<input id="o-a" name="a" type="date" min="${today()}" value="${today()}">`)}${field('o-b', 'Hasta', `<input id="o-b" name="b" type="date" min="${today()}" value="${today()}">`)}</div>${field('o-r', 'Motivo (solo lo ves tú)', '<input id="o-r" name="reason" maxlength="80">')}</div><button class="btn" type="submit">Bloquear estos días</button></form>
-    ${l.length ? `<section><h3>Bloqueados</h3><div class="card">${l.map(o => `<div class="row"><span><b>${fmtDay(o.start_date, { day: 'numeric', month: 'long' })}${o.end_date !== o.start_date ? ` al ${fmtDay(o.end_date, { day: 'numeric', month: 'long' })}` : ''}</b><small>${esc(o.reason || 'Cerrado')}</small></span><button class="ic" data-a="deloff" data-id="${o.id}" aria-label="Quitar">${ico('trash-2', 20)}</button></div>`).join('')}</div></section>` : ''}`) }, 'libres'),
+    ${l.length ? `<section><h3>Bloqueados</h3><div class="card">${l.map(o => `<div class="row"><span><b>${fmtDay(o.start_date, { day: 'numeric', month: 'long' })}${o.end_date !== o.start_date ? ` al ${fmtDay(o.end_date, { day: 'numeric', month: 'long' })}` : ''}</b><small>${esc(o.reason || 'Cerrado')}</small></span><button class="ic" data-a="deloff" data-id="${o.id}" aria-label="Quitar">${ico('trash-2', 20)}</button></div>`).join('')}</div></section>` : ''}`) }),
   reglas: need(() => { const b = S.biz; return screen('Reglas de reserva', `<form data-f="reglas" novalidate>
       ${grupo('Al reservar', field('r-c', 'Cuando alguien reserva', select('r-c', 'auto', [[1, 'Se confirma sola'], [0, 'Yo confirmo cada cita']], b.auto_confirm ? 1 : 0))
       + field('r-n', 'Anticipación mínima', select('r-n', 'min_notice_hours', [[0, 'Sin mínimo'], [1, '1 hora'], [2, '2 horas'], [4, '4 horas'], [12, '12 horas'], [24, '1 día'], [48, '2 días']], b.min_notice_hours))
@@ -252,11 +252,11 @@ const panels = {
       + field('r-s', 'Mostrar horas cada', select('r-s', 'slot_step', [10, 15, 20, 30, 60].map(m => [m, dur(m)]), b.slot_step)))}
       ${grupo('Cambios y cancelaciones', field('r-x', 'Cancelar o cambiar en línea', select('r-x', 'cancel_hours', [[0, 'Hasta que empiece la cita'], [2, 'Hasta 2 horas antes'], [6, 'Hasta 6 horas antes'], [12, 'Hasta 12 horas antes'], [24, 'Hasta 1 día antes'], [48, 'Hasta 2 días antes']], b.cancel_hours)))}
       ${grupo('Mensaje para tus clientes', field('r-p', 'Mensaje (opcional)', `<textarea id="r-p" name="policy" rows="3" maxlength="400">${esc(b.policy)}</textarea>`, 'Por ejemplo: llega 5 minutos antes de tu cita'))}
-      <button class="btn" type="submit">Guardar reglas</button></form>`) }, 'reglas'),
+      <button class="btn" type="submit">Guardar reglas</button></form>`) }),
   pagina: need(() => S.biz.active ? screen('Mi página', `<section class="card qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button></section>
-    <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Diseño', '', 'data-go="disenos"', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir')}${row('camera', 'Fotos', '', 'data-go="fotos"', S.biz.photos?.length || '')}${row('qr-code', 'Descargar código QR', '', 'data-a="dlqr"')}</section><button class="suelto rojo" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide()), 'link'),
+    <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Diseño', '', 'data-go="disenos"', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir')}${row('camera', 'Fotos', '', 'data-go="fotos"', S.biz.photos?.length || '')}${row('qr-code', 'Descargar código QR', '', 'data-a="dlqr"')}</section><button class="suelto rojo" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide())),
   diseno(id) {
-    const d = DESIGNS.find(x => x.id === id) || DESIGNS[0], used = S.biz?.design === d.id, nf = d.fo?.length || 1, faltan = S.biz ? (S.biz.photos?.length || 0) < nf : false
+    const d = DESIGNS.find(x => x.id === id) || DESIGNS[0], used = S.biz?.design === d.id, nf = d.nf, faltan = S.biz ? (S.biz.photos?.length || 0) < nf : false
     return `${top(d.name, `<a class="round" href="r/?demo&d=${d.id}" target="_blank" rel="noopener" aria-label="Ver en pantalla completa">${ico('external-link', 19)}</a>`)}<div class="demo"><iframe title="Vista previa del diseño ${d.name}" src="r/?${S.biz ? `${S.biz.slug}&d=${d.id}` : `demo&d=${d.id}`}"></iframe></div><footer class="buy">${faltan ? `<p>${nf > 1 ? `Esta portada lleva ${nf} fotos` : 'Las fotos son de muestra'}. Pon las tuyas en Menú, Fotos.</p>` : ''}<button class="btn" data-a="usedesign" data-id="${d.id}" ${used ? 'disabled' : ''}>${used ? 'Ya lo estás usando' : 'Usar este diseño'}</button></footer>`
   },
   cliente: need(id => {
@@ -280,7 +280,7 @@ const panels = {
       <section class="card graf"><p>Citas en este mes</p><b>${vivas.length}</b>${grafica(por(vivas, () => 1), m, 'n')}</section>
       <section class="card totales"><div><span>Terminadas</span><b>${ok.length}</b></div><div><span>Canceladas</span><b>${l.length - vivas.length}</b></div><div><span>No asistieron</span><b>${l.filter(a => a.status === 'no_show').length}</b></div></section>
       ${topS.length ? `<section class="card graf"><p>Servicios más pedidos</p><ul class="bars">${topS.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b><i style="width:${c / mx * 100}%"></i></li>`).join('')}</ul></section>` : ''}<p class="hint out">Marca tus citas como terminadas para que cuenten en los ingresos.</p>`)
-  }, 'reportes'),
+  }),
   perfil: () => screen('Cuenta', `<button class="card yo-c" data-go="negocio"><span class="av">${S.biz?.logo ? `<img src="${esc(S.biz.logo)}" alt="">` : esc(initials(S.biz?.name || S.user.email))}</span><span><b>${esc(S.biz?.name || S.user.email)}</b>${S.biz ? `<small>${esc(S.user.email)}</small>` : ''}</span>${ico('chevron-right', 20)}</button>
     <section><h3>Datos de la cuenta</h3><div class="card">${row(PIC.clave, 'Contraseña', '', 'data-a="password"')}${row(PIC.candado, 'Datos y privacidad', '', 'data-go="privacidad"')}${row(PIC.tienda, 'Mi página', '', 'data-go="pagina"', S.biz?.active ? 'Activa' : 'Sin activar')}${row(PIC.campana, 'Notificaciones', '', 'data-go="notificaciones"', unread() || '')}${row(PIC.duda, 'Ayuda', '', 'data-go="ayuda"')}</div></section>
     <button class="suelto" data-a="logout">${ico('log-out', 19)}Cerrar sesión</button>`),
