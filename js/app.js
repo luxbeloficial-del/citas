@@ -330,6 +330,11 @@ async function subirFoto(f) {
   const sube = (n, b) => ask(sb.storage.from('fotos').upload(n, b, { contentType: t, cacheControl: '31536000' }))
   await Promise.all([sube(p, g), sube(chica(p), m)]); return p
 }
+// Álbum del giro y editor (js/album.js), se bajan al abrirlos
+const MAXF = 8, conAlbum = () => import('./album.js'), nAlbum = () => GIROS.includes(S.biz?.category) ? `Álbum de ${S.biz.category}` : 'Álbum de fotos'
+const fotoEntera = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
+async function eligeFoto(usa) { const m = await conAlbum(); m.abreAlbum(alta, S.biz?.category, (u, o) => busy($('.album', o.el), () => m.editor(alta, u, async (b, e) => { await usa(b); e.close(); o.close() }))) }
+async function retoca(u, usa) { const m = await conAlbum(); await m.editor(alta, u, async (b, e) => { await usa(b); e.close() }) }
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
 let hoursDraft = null, logoNuevo = null, puntoNuevo = null // la foto y el punto elegida antes de crear el negocio se guarda junto con él
 const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico(f ? 'pencil' : 'plus', f ? 17 : 20)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
@@ -353,9 +358,9 @@ const panels = {
       ${grupo('Moneda y hora', field('b-cur', 'Moneda', select('b-cur', 'currency', [...new Set(COUNTRIES.map(c => c[2]))].map(c => [c, c]), b.currency || guess(z)[2])) + field('b-tz', 'Zona horaria', select('b-tz', 'timezone', [...new Set([z, myTz(), ...(Intl.supportedValuesOf?.('timeZone') || []).filter(t => /^(America|Europe|Atlantic)\//.test(t))])].map(t => [t, t.split('/').pop().replace(/_/g, ' ')]), z)))}
       <button class="btn" type="submit">Guardar</button></form>`)
   },
-  fotos: need('fotos', 'Fotos', 'fotos', () => { const f = S.biz.photos || [], sube = f.length < 8 ? `<label class="btn neg" for="fts">${ico('plus', 20)}Agregar fotos</label><input class="vh" id="fts" type="file" accept="image/*" multiple>` : '<p class="hint out">Llegaste al máximo de 8 fotos.</p>'
-    return f.length ? screen('Fotos', `<p class="intro">La primera es tu portada y las demás salen en la galería.</p><div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="chico" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b class="chico">Portada</b>'}<button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 18)}</button></figure>`).join('')}</div>${sube}`)
-      : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Sube fotos de tu negocio', 'Tu local, tu equipo y tus resultados. Mientras no subas, usamos fotos de muestra', sube)}</div>` }),
+  fotos: need('fotos', 'Fotos', 'fotos', () => { const f = S.biz.photos || [], lleno = f.length >= MAXF, sube = `<div class="stack">${lleno ? `<p class="hint out">Llegaste al máximo de ${MAXF} fotos.</p>` : `<button class="btn neg" data-a="album">${PIC.imagen}${nAlbum()}</button><label class="btn line" for="fts">${ico('plus', 20)}Subir mis fotos</label><input class="vh" id="fts" type="file" accept="image/*" multiple>`}</div>`
+    return f.length ? screen('Fotos', `<p class="intro">La primera es tu portada y las demás salen en la galería. Toca el lápiz para editarlas.</p><div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="chico" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b class="chico">Portada</b>'}<button class="round izq-f" data-a="editfoto" data-p="${esc(p)}" aria-label="Editar foto ${i + 1}">${ico('pencil', 17)}</button><button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 18)}</button></figure>`).join('')}</div>${sube}`)
+      : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Pon fotos en tu página', 'Sube las tuyas o escoge del álbum y edítalas a tu gusto', sube)}</div>` }),
   servicios: need('servicios', 'Servicios', 'servicio', () => S.services.length ? screen('Servicios', `<div class="lista sv card">${S.services.map(s => `<button class="cl" data-a="editservice" data-id="${s.id}">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `<span class="sf">${PIC.imagen}</span>`}<b>${esc(s.name)}</b><small>${partido([price(s.price, cur()), dur(s.duration_min), ...(s.active ? [] : ['Oculto'])])}</small>${ico('chevron-right', 18)}</button>`).join('')}</div>`, redondo(PIC.agrega, 'Agregar servicio', 'data-a="editservice"'))
     : `${top('Servicios')}<div class="scroll">${cero('servicio', 'Agrega tu primer servicio', 'Ponle precio y duración, y empieza a recibir reservas', negro('Agregar servicio', 'data-a="editservice"'))}</div>`),
   horario: need('horario', 'Horario', 'horario', () => {
@@ -530,12 +535,18 @@ function apptSheet(id) {
     ${a.status === 'pending' ? b('confirmed', 'Confirmar cita') + b('cancelled', 'Rechazar', 'line rojo') : a.status === 'confirmed' ? b('completed', 'Marcar como terminada') + `<div class="duo">${b('no_show', 'No asistió', 'line')}${b('cancelled', 'Cancelar cita', 'line rojo')}</div>` : a.status === 'cancelled' ? b('confirmed', 'Volver a agendar', 'line') : b('confirmed', 'Volver a confirmada', 'line')}
     ${c ? `<button class="suelto" data-go="cliente/${c.id}">Ver cliente</button>` : ''}</div>`, 'Detalle de la cita')
 }
+// La foto elegida para un servicio se ve al momento y se sube al guardar
+function ponFoto(f, b) {
+  f.lista = b; const u = URL.createObjectURL(b), i = new Image(); i.alt = ''; i.onload = () => { $('.sfoto .sf', f).replaceChildren(i); URL.revokeObjectURL(u) }; i.src = u
+  $('[data-a=editserv]', f).hidden = false; $('.ok', f).hidden = false
+}
 function serviceSheet(id) {
   const s = S.services.find(x => x.id === id) || { duration_min: 60, buffer_min: 0, price: '', active: true }, mins = [15, 20, 30, 40, 45, 60, 75, 90, 105, 120, 150, 180, 240, 300, 360]
   const fila = (n, sel) => `<div class="fs"><b>${n}</b><em class="${/value="0" selected/.test(sel) && n === 'Estado del servicio' ? 'no' : ''}">${sel.match(/ selected>([^<]*)/)?.[1] || ''}</em>${sel.replace('<select', '<select class="vh" tabindex="-1" aria-hidden="true"').replace('@', n)}${ico('chevron-right', 18)}</div>`
   alta('servicio', id, id ? 'Editar servicio' : 'Agregar servicio', `<div class="card est">${fila('Estado del servicio', select('s-v', 'active', [[1, 'Activo'], [0, 'Oculto']], s.active ? 1 : 0))}</div>
     <div class="dos"><label class="card sfoto" for="s-f"><span class="sf">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `${PIC.imagen}<b>${ico('plus', 16)}Agregar foto</b>`}</span><input class="vh" id="s-f" name="foto" type="file" accept="image/*" aria-label="Foto del servicio"></label>
     <div class="card nyp"><input id="s-n" name="name" maxlength="60" placeholder="Nombre" aria-label="Nombre" autocapitalize="sentences" autocomplete="off" value="${esc(s.name)}"><div><input id="s-p" name="price" inputmode="decimal" autocomplete="off" placeholder="Precio" aria-label="Precio" value="${s.price === '' ? '' : +s.price}"><small>${cur()}</small></div></div></div>
+    <div class="fbs"><button type="button" data-a="albumserv">${PIC.imagen}${nAlbum()}</button><button type="button" data-a="editserv" ${s.photo ? '' : 'hidden'}>${ico('pencil', 17)}Editar foto</button></div>
     ${nota('s-t', s.description, 200, '', 'Agregar descripción', 'Descripción').replace('name="notes"', 'name="description"')}
     <h3>Tiempo</h3><div class="card">${fila('Duración', select('s-d', 'duration_min', [...new Set([...mins, s.duration_min])].sort((a, b) => a - b).map(m => [m, dur(m)]), s.duration_min))}${fila('Descanso después', select('s-b', 'buffer_min', [0, 5, 10, 15, 20, 30, 45, 60].map(m => [m, m ? dur(m) : 'Ninguno']), s.buffer_min))}</div>
     ${id ? `<button type="button" class="btn line rojo" data-a="delservice" data-id="${id}">Eliminar servicio</button>` : ''}`)
@@ -605,6 +616,10 @@ const acts = {
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },
   async deloff(d) { await ask(sb.from('time_off').delete().eq('id', d.id)); await load(); drawPanel(true) },
   async cover(d) { await saveBiz({ photos: [d.p, ...S.biz.photos.filter(p => p !== d.p)] }); drawPanel(true) },
+  album: () => eligeFoto(async b => { const p = await subirFoto(b); if (!p) throw new TypeError('Failed to fetch'); await saveBiz({ photos: [...(S.biz.photos || []), p].slice(0, MAXF) }); drawPanel(true); drawTab(false); toast('Foto guardada') }),
+  editfoto: d => retoca(fotoEntera(d.p), async b => { const p = await subirFoto(b); if (!p) throw new TypeError('Failed to fetch'); await saveBiz({ photos: S.biz.photos.map(x => x === d.p ? p : x) }); drawPanel(true); drawTab(false); toast('Foto guardada'); sb.storage.from('fotos').remove(conChicas([d.p])) }),
+  albumserv: async (d, b) => { const f = b.form; await eligeFoto(x => ponFoto(f, x)) },
+  editserv: async (d, b) => { const f = b.form, s = S.services.find(s => s.id === f.dataset.id); await retoca(f.lista || f.elements.foto.files[0] || fotoEntera(s.photo), x => ponFoto(f, x)) },
   async delfoto(d) { if (!await confirmSheet('¿Quitar esta foto?', 'Dejará de verse en tu página.', 'Quitar')) return; await saveBiz({ photos: S.biz.photos.filter(p => p !== d.p) }); drawPanel(true); await sb.storage.from('fotos').remove(conChicas([d.p])) },
   async nologo() { if (S.biz) await saveBiz({ logo: null }); logoNuevo = null; $('.logoform').innerHTML = logoHtml(); drawTab(false) },
   addturn(d) {
@@ -661,7 +676,7 @@ const forms = {
     const p = Number((f.elements.price.value || '0').replace(',', '.')), v = { name: val(f, 'name'), description: val(f, 'description'), price: p, duration_min: +f.elements.duration_min.value, buffer_min: +f.elements.buffer_min.value, active: f.elements.active.value === '1' }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre del servicio.')
     if (!(p >= 0 && p < 1e9)) return fail(f, 'price', 'El precio debe ser un número.')
-    const nueva = f.elements.foto.files[0], vieja = S.services.find(s => s.id === f.dataset.id)?.photo
+    const nueva = f.lista || f.elements.foto.files[0], vieja = S.services.find(s => s.id === f.dataset.id)?.photo
     if (nueva) { v.photo = await subirFoto(nueva); if (!v.photo) return fail(f, 'foto', 'No se pudo abrir esa foto. Prueba con JPG o PNG.') }
     await ask(f.dataset.id ? sb.from('services').update(v).eq('id', f.dataset.id) : sb.from('services').insert({ ...v, business_id: S.biz.id }))
     if (nueva && vieja) sb.storage.from('fotos').remove(conChicas([vieja]))
@@ -681,6 +696,7 @@ const forms = {
     const m = f.mapa; if (m.getZoom() < 16) return toast('Acércate más, hasta ver tu calle')
     const c = m.getCenter().wrap(); await guardaPunto({ lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) }); closeSheets(); toast('Ubicación marcada')
   },
+  edita: f => f.listo(), album() {},
   async lealtad(f) {
     const e = f.elements, d = e.tipo.value === 'd', gift = val(f, 'gift')
     if (!d && !gift) return fail(f, 'gift', 'Escribe qué le vas a regalar.')
@@ -749,7 +765,7 @@ document.addEventListener('change', e => {
     const p = await subirFoto(t.files[0]), vieja = mios().foto; if (!p) return toast('No se pudo abrir esa foto. Prueba con JPG o PNG.')
     await guardaMios({ foto: p }); if (route().name === 'datos') drawPanel(true); toast('Foto guardada'); if (vieja) sb.storage.from('fotos').remove(conChicas([vieja]))
   })
-  if (t.id === 's-f' && t.files[0]) { const u = URL.createObjectURL(t.files[0]), i = new Image(); i.alt = ''; i.onload = () => { $('.sfoto .sf').replaceChildren(i); URL.revokeObjectURL(u) }; i.src = u }
+  if (t.id === 's-f' && t.files[0]) ponFoto(t.form, t.files[0])
   else if (t.dataset.hd) { hoursDraft[t.dataset.hd] = t.checked ? [['09:00', '18:00']] : []; $('#hrs').innerHTML = hoursRows(); $(`[data-hd="${t.dataset.hd}"]`).focus({ preventScroll: true }) }
   else if (t.id === 'n-c') $('#n-new').hidden = !!t.value
   else if (t.id === 'o-a') { const b = $('#o-b'); b.min = t.value; if (b.value < t.value) b.value = t.value }

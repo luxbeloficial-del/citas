@@ -5,8 +5,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 const R = new URL('../', import.meta.url), lee = p => readFileSync(new URL(p, R))
 const de = (d, x) => readdirSync(new URL(d, R)).filter(f => x.test(f)).sort().map(f => d + f)
 // Lo que se guarda desde la primera visita y lo que se guarda conforme se va viendo
-const ya = ['index.html', 'manifest.webmanifest', 'icon.svg', 'css/base.css', 'css/app.css', ...de('js/', /\.js$/), 'vendor/supabase.js', 'vendor/qrcode.js', 'vendor/instrument.woff2', 'vendor/jakarta.woff2', ...de('img/r/c/', /\.webp$/)]
-const luego = ['css/designs.css', 'vendor/inter.woff2', 'vendor/leaflet.js', 'vendor/leaflet.css', ...de('r/', /\.(js|css|html)$/), ...de('r/d/', /\.(js|css)$/), ...de('img/r/', /\.webp$/), ...de('img/r/g/', /\.webp$/), ...de('img/r/g/c/', /\.webp$/), ...de('img/locales/', /\.webp$/), ...de('img/disenos/', /\.webp$/), ...de('img/portada/', /\.webp$/)]
+const ya = ['index.html', 'manifest.webmanifest', 'icon.svg', 'css/base.css', 'css/app.css', ...de('js/', /\.js$/).filter(p => p !== 'js/album.js'), 'vendor/supabase.js', 'vendor/qrcode.js', 'vendor/instrument.woff2', 'vendor/jakarta.woff2', ...de('img/r/c/', /\.webp$/)]
+const luego = ['js/album.js', 'css/designs.css', 'vendor/inter.woff2', 'vendor/leaflet.js', 'vendor/leaflet.css', ...de('r/', /\.(js|css|html)$/), ...de('r/d/', /\.(js|css)$/), ...de('img/r/', /\.webp$/), ...de('img/r/g/', /\.webp$/), ...de('img/r/g/c/', /\.webp$/), ...de('img/locales/', /\.webp$/), ...de('img/disenos/', /\.webp$/), ...de('img/portada/', /\.webp$/)]
 // La versión va en las dos portadas y en common.js: si no coinciden, la app se actualiza sola. Los colores de index.html se copian a app.css
 const con = v => ({
   'index.html': t => t.replace(/w\.V='\w+'/, `w.V='${v}'`).replace(/\?v=\w+"/g, `?v=${v}"`), 'r/index.html': t => t.replace(/w\.V='\w+'/, `w.V='${v}'`).replace(/\?v=\w+"/g, `?v=${v}"`),
