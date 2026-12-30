@@ -1,9 +1,11 @@
-import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
+import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials, T, suyo, pinta, L, idiomaActual, listaIdiomas } from './common.js'
 import { auth, stopAuth, MARCA } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
 const app = $('#app')
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, '')
+// En inglés los meses van con mayúscula también a media frase
+const baja = t => L === 'en' ? t : t.toLowerCase()
 const S = { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }
 const tz = () => S.biz?.timezone || myTz()
 const today = () => dayKey(Date.now(), tz())
@@ -21,13 +23,24 @@ function guarda() { if (S.user) try { localStorage.setItem(COPIA, JSON.stringify
 async function load() {
   const u = S.user?.id, d = await ask(sb.rpc('mi_panel')); if (S.user?.id !== u) return
   for (const k of DATOS) S[k] = d[k] || (k === 'biz' ? null : [])
-  S.day ||= today(); guarda()
+  S.day ||= today(); guarda(); ponSuyos()
 }
+// Lo que escribió el negocio y sus clientes no se traduce
+function ponSuyos() {
+  const b = S.biz
+  if (b) suyo(b.name, b.description, b.address, b.policy, b.instagram, b.name.split(' ')[0])
+  for (const s of S.services) suyo(s.name, s.description)
+  for (const c of S.clients) suyo(c.name, c.name.split(' ')[0], c.notes, c.email)
+  for (const a of S.appts) suyo(a.client_name, a.client_name.split(' ')[0], a.service_name, a.notes)
+  for (const o of S.off) suyo(o.reason)
+}
+// La base arma "Ana · Corte · 31/12 a las 4:00 p.m."; la fecha y la hora se acomodan al idioma
+const avisoBien = t => L === 'es' ? t : String(t).split(' · ').map((x, i) => { const m = x.match(/^(\d\d)\/(\d\d) a las (\d+):(\d\d) ([ap])\.m\.$/); if (!m) { if (i < 2) suyo(x); return x } return `${fmtDay(`2024-${m[2]}-${m[1]}`, { day: 'numeric', month: 'short' })}, ${hhmm(`${m[3] % 12 + (m[5] === 'p' ? 12 : 0)}:${m[4]}`)}` }).join(' · ')
 let chan, reT
 function live() {
   if (!S.biz || chan) return
   const again = p => {
-    if (p.table === 'notifications' && p.eventType === 'INSERT') toast(`${p.new.title}: ${p.new.body}`)
+    if (p.table === 'notifications' && p.eventType === 'INSERT') toast(`${p.new.title}: ${avisoBien(p.new.body)}`)
     clearTimeout(reT); reT = setTimeout(refresh, 250)
   }
   const f = `business_id=eq.${S.biz.id}`
@@ -115,7 +128,7 @@ function paint(first) {
 }
 function drawTab(anim) {
   const t = $('#tab'), y = scrollY, viva = !$('.shell').classList.contains('atras'), st = $('.strip', t)?.scrollLeft
-  t.innerHTML = tabs[lastTab](); pintaLado()
+  ponSuyos(); t.innerHTML = tabs[lastTab](); pintaLado()
   const mas = $('.nav-c'); if (mas.hidden && S.biz) { mas.hidden = false; if (!calm()) mas.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.5,.5,1)' }) } else mas.hidden = !S.biz
   $$('.nav [data-tab]').forEach((b, i) => { const on = b.dataset.tab === lastTab; if (on) { b.setAttribute('aria-current', 'page'); $('.bola').style.setProperty('--n', i) } else b.removeAttribute('aria-current') })
   if (anim) { t.classList.remove('enter'); t.offsetWidth; t.classList.add('enter') } else t.classList.remove('enter')
@@ -126,7 +139,7 @@ function drawPanel(force) {
   const p = $('#panel'), r = route()
   if (!panels[r.name] || (!force && $('form', p))) return
   const same = p.dataset.at === location.hash, y = scrollY
-  p.innerHTML = panels[r.name](r.id); p.dataset.at = location.hash
+  ponSuyos(); p.innerHTML = panels[r.name](r.id); p.dataset.at = location.hash
   if (p.classList.contains('on')) scrollTo(0, same ? y : 0)
   after[r.name]?.(p)
 }
@@ -293,7 +306,7 @@ function lealMira(f) {
   const e = f.elements, d = e.tipo.value === 'd'
   $('.l-d', f).hidden = !d; $('.l-c', f).hidden = d
   $('#l-ve').innerHTML = tarjeta(Math.max(1, +e.visitas.value - 2), +e.visitas.value, d ? `${e.pct.value}% de descuento` : e.gift.value.trim() || 'Tu cortesía')
-  $$('.ideas button', f).forEach(b => b.setAttribute('aria-pressed', b.textContent === e.gift.value.trim()))
+  $$('.ideas button', f).forEach(b => b.setAttribute('aria-pressed', T(b.textContent) === T(e.gift.value.trim())))
 }
 function lealCliente(c) {
   if (!leal()) return ''
@@ -407,20 +420,20 @@ const panels = {
     const c = S.clients.find(x => x.id === id); if (!c) return screen('Cliente', nada('Este cliente ya no existe', 'Puede que lo hayas borrado.'))
     const l = S.appts.filter(a => a.client_id === id).reverse(), { n, v } = suma(id), faltas = l.filter(a => a.status === 'no_show').length
     const mas = (t, attr) => `<button class="btn line izq" ${attr}>${PIC.agrega}<span>${t}</span></button>`
-    return screen('', `<div class="quien">${letras(c.name)}<div><h1>${esc(c.name)}</h1><p>${c.created_at ? `Desde ${fmtDay(dayKey(c.created_at, tz()), { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase()}` : ''}</p><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(faltas ? [`${faltas} ${faltas === 1 ? 'falta' : 'faltas'}`] : [])])}</small></div></div>
+    return screen('', `<div class="quien">${letras(c.name)}<div><h1>${esc(c.name)}</h1><p>${c.created_at ? `Desde ${baja(fmtDay(dayKey(c.created_at, tz()), { day: 'numeric', month: 'short', year: 'numeric' }))}` : ''}</p><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(faltas ? [`${faltas} ${faltas === 1 ? 'falta' : 'faltas'}`] : [])])}</small></div></div>
       <section><h3>Información de contacto</h3>${c.phone || c.email ? `<div class="card">${c.phone ? `<a class="row" href="tel:+${digits(c.phone)}">${ico('phone')}<span><b>${esc(telBien(c.phone))}</b></span>${ico('chevron-right', 18)}</a><a class="row" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo${S.biz ? ` de ${S.biz.name}` : ''}.`))}">${ico('message-circle')}<span><b>Escribir por WhatsApp</b></span>${ico('chevron-right', 18)}</a>` : ''}${c.email ? `<a class="row" href="mailto:${esc(c.email)}">${ico('mail')}<span><b>${esc(c.email)}</b></span>${ico('chevron-right', 18)}</a>` : ''}</div>` : mas('Agregar información de contacto', `data-a="editclient" data-id="${c.id}"`)}</section>
       ${lealCliente(c)}<section><h3>Nota</h3>${c.notes ? `<button class="card nota-c" data-a="editclient" data-id="${c.id}" aria-label="Cambiar nota">${esc(c.notes)}</button>` : mas('Agregar nota', `data-a="editclient" data-id="${c.id}" data-nota="1"`)}</section>
       <section class="hist"><h3>Citas</h3>${l.length ? `<div class="card">${l.map(a => apptRow(a, true, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`), 'ficha')
   },
   buscar: () => `<header class="top b"><div>${VOLVER}</div><h1 class="vh">Buscar</h1><div class="find">${ico('search', 21)}<input id="gq" type="search" placeholder="Buscar" aria-label="Buscar citas o clientes" autocomplete="off" enterkeyhint="search"></div></header><div class="scroll"><div class="wrap" id="res">${results('')}</div></div>`,
-  notificaciones: () => screen('Notificaciones', S.notes.length ? `<div class="card">${S.notes.map(n => `<button class="row note ${n.read_at ? '' : 'new'}" data-a="note" data-id="${n.appointment_id || ''}">${ico({ new: 'calendar-plus', cancelled: 'x', moved: 'clock-3' }[n.kind])}<span><b>${esc(n.title)}</b><small>${esc(n.body)}</small></span><em>${ago(n.created_at)}</em></button>`).join('')}</div>` : nada('Aún no hay nada que ver', 'Aquí recibirás avisos cuando alguien reserve, cambie o cancele una cita.')),
+  notificaciones: () => screen('Notificaciones', S.notes.length ? `<div class="card">${S.notes.map(n => `<button class="row note ${n.read_at ? '' : 'new'}" data-a="note" data-id="${n.appointment_id || ''}">${ico({ new: 'calendar-plus', cancelled: 'x', moved: 'clock-3' }[n.kind])}<span><b>${esc(n.title)}</b><small>${esc(avisoBien(n.body))}</small></span><em>${ago(n.created_at)}</em></button>`).join('')}</div>` : nada('Aún no hay nada que ver', 'Aquí recibirás avisos cuando alguien reserve, cambie o cancele una cita.')),
   reportes: need('reportes', 'Estadísticas', 'reportes', () => {
     const m = S.mes ||= today().slice(0, 7), dias = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), l = S.appts.filter(a => dayKey(a.starts_at, tz()).startsWith(m)), ok = l.filter(a => a.status === 'completed'), vivas = l.filter(a => a.status !== 'cancelled')
     const por = (x, f) => { const v = Array(dias).fill(0); x.forEach(a => v[+dayKey(a.starts_at, tz()).slice(8) - 1] += f(a)); return v }
     const by = {}; l.filter(a => !['cancelled', 'no_show'].includes(a.status)).forEach(a => by[a.service_name] = (by[a.service_name] || 0) + 1)
     const topS = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = topS[0]?.[1] || 1
     // Contra el mes pasado; si el mes va a la mitad, contra los mismos días
-    const ant = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 2, 1)).toISOString().slice(0, 7), corte = m === today().slice(0, 7) ? today().slice(8) : '99', va = S.appts.filter(a => { const k = dayKey(a.starts_at, tz()); return k.startsWith(ant) && k.slice(8) <= corte }), nAnt = fmtDay(ant + '-01', { month: 'long' }).toLowerCase()
+    const ant = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 2, 1)).toISOString().slice(0, 7), corte = m === today().slice(0, 7) ? today().slice(8) : '99', va = S.appts.filter(a => { const k = dayKey(a.starts_at, tz()); return k.startsWith(ant) && k.slice(8) <= corte }), nAnt = baja(fmtDay(ant + '-01', { month: 'long' }))
     const gana = ok.reduce((s, a) => s + +a.price, 0), vs = (x, y) => { if (!y) return ''; const p = Math.round((x - y) / y * 100); return `<em class="vs">${p ? `${Math.abs(p)}% ${p > 0 ? 'más' : 'menos'} que` : 'Igual que'} ${corte === '99' ? '' : 'a estas fechas '}en ${nAnt}</em>` }
     const hasta = l => corte === '99' ? l : l.filter(a => dayKey(a.starts_at, tz()).slice(8) <= corte)
     return screen('Estadísticas', `<button class="fecha" data-a="mes">${ico('calendar-days', 19)}${fmtDay(m + '-01', { month: 'long', year: 'numeric' })}${ico('chevron-down', 18)}</button>
@@ -431,7 +444,7 @@ const panels = {
   }),
   perfil: () => screen('Cuenta', `<div class="cta"><button class="card yo-c" data-go="datos" aria-label="Tus datos">${`<span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : esc(S.user.email[0].toUpperCase())}</span>`}<b>${esc(S.user.email)}</b>${ico('chevron-right', 20)}</button>
     <h3>Datos de la cuenta</h3><div class="card">${row(PIC.clave, 'Contraseña', '', 'data-a="password"')}${row(PIC.candado, 'Datos y privacidad', '', 'data-go="privacidad"')}</div>
-    <h3>Otras configuraciones</h3><p>Solo cambian en este dispositivo</p><div class="card">${navigator.wakeLock ? `<label class="row sw">${PIC.pantalla}<span><b>Pantalla siempre encendida</b></span><input type="checkbox" id="vela" ${cel().despierta ? 'checked' : ''}><i></i></label>` : ''}${row(PIC.idioma, 'Idioma', '', 'data-go="idioma"', 'Español')}${row(PIC.actualiza, 'Actualizar la app', '', 'data-a="actualiza"')}</div>
+    <h3>Otras configuraciones</h3><p>Solo cambian en este dispositivo</p><div class="card">${navigator.wakeLock ? `<label class="row sw">${PIC.pantalla}<span><b>Pantalla siempre encendida</b></span><input type="checkbox" id="vela" ${cel().despierta ? 'checked' : ''}><i></i></label>` : ''}${row(PIC.idioma, 'Idioma', '', 'data-go="idioma"', idiomaActual())}${row(PIC.actualiza, 'Actualizar la app', '', 'data-a="actualiza"')}</div>
     <button class="suelto" data-a="logout">${PIC.salir}Cerrar sesión</button></div>`, campana()),
   datos() {
     const m = mios(), f = miFoto(), dato = (k, n, mas) => `<label class="dato"><span>${n}</span><input data-mio="${k}" value="${esc(m[k])}" placeholder="Agregar ${n.toLowerCase()}" enterkeyhint="done" ${mas}></label>`
@@ -442,7 +455,7 @@ const panels = {
   },
   privacidad: () => screen('Datos y privacidad', `<div class="cta texto"><h3>Uso de tus datos</h3><p>Solo tú ves tus clientes y tus citas.</p><p>En tu página pública salen los datos y el contacto de tu negocio, tus servicios, tu horario y tus fotos.</p>
     <button data-a="delaccount">Eliminar cuenta${ico('chevron-right', 19)}</button></div>`),
-  idioma: () => screen('Idioma', `<div class="cta texto"><button data-a="back">Español${ico('check', 19)}</button><p>Por ahora la app solo está en español.</p></div>`),
+  idioma: () => screen('Idioma', `<div class="cta texto"><p>Solo cambia en este dispositivo</p>${listaIdiomas()}<p>Las fechas, las horas y los precios también se acomodan a tu país. Lo que tú escribes (nombres, servicios y descripciones) se queda como lo pusiste.</p><p>Tus clientes ven tu página en el idioma de su país, y también pueden cambiarlo.</p></div>`),
   ayuda: () => screen('Ayuda', `<section class="card faq">${[
     ['¿Cómo recibo reservas?', 'Termina los pasos de la guía, activa tu link y compártelo en WhatsApp, Instagram o con el código QR.'],
     ['¿Pueden reservar dos personas a la misma hora?', 'No. En cuanto alguien toma una hora, deja de aparecer para los demás.'],
@@ -463,7 +476,7 @@ function results(q) {
 function grafica(v, m, tipo) {
   const max = Math.max(...v), e = 10 ** Math.floor(Math.log10(max || 1)), tope = max ? [1, 2, 4, 5, 10].map(k => k * e).find(k => k >= max) : tipo === 'd' ? 100 : 4, T = Math.max(tope, tipo === 'd' ? 1 : 4), n = v.length
   const X = i => 44 + i / (n - 1) * 268, Y = x => 122 - x / T * 108, f = x => tipo === 'd' ? (x >= 1000 ? `$${+(x / 1000).toFixed(1)}k` : `$${+x.toFixed(1)}`) : +x.toFixed(1)
-  const mesHoy = today().slice(0, 7), fin = m === mesHoy ? Math.max(+today().slice(8) - 1, v.findLastIndex(x => x > 0)) : n - 1, corto = fmtDay(m + '-01', { month: 'short' }).replace('.', '').toLowerCase()
+  const mesHoy = today().slice(0, 7), fin = m === mesHoy ? Math.max(+today().slice(8) - 1, v.findLastIndex(x => x > 0)) : n - 1, corto = baja(fmtDay(m + '-01', { month: 'short' }).replace('.', ''))
   return `<div class="g" data-v="${v.join()}" data-m="${m}" data-t="${tipo}" data-top="${T}"><svg viewBox="0 0 320 146" role="img" aria-label="Por día: ${v.map((x, i) => x ? `${i + 1} de ${corto}, ${f(x)}` : '').filter(Boolean).join('; ') || 'sin movimiento'}">${[T, T / 2, 0].map(k => `<path class="li" d="M44 ${Y(k)}H314"/><text x="36" y="${Y(k) + 4}" text-anchor="end">${f(k)}</text>`).join('')}${[0, 9, 19, n - 1].map((i, k) => `<text x="${X(i)}" y="142" text-anchor="${k === 3 ? 'end' : k ? 'middle' : 'start'}">${i + 1} ${corto}</text>`).join('')}<path class="ln" pathLength="1" d="${v.slice(0, fin + 1).map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x).toFixed(1)}`).join('')}"/><circle class="pt" r="4" cx="${X(fin)}" cy="${Y(v[fin])}"/></svg><span class="tip" hidden></span></div>`
 }
 function hoursRows() {
@@ -492,7 +505,7 @@ async function mapaSheet() {
   const busca = async callado => {
     const q = $('#m-q', o.el).value.trim(); if (q.length < 4) return callado || toast('Escribe tu dirección')
     try {
-      const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=${encodeURIComponent(q)}`)).json(); if (o.gone) return
+      const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=${L}&q=${encodeURIComponent(q)}`)).json(); if (o.gone) return
       if (r[0]) m.setView([+r[0].lat, +r[0].lon], 17); else toast('No encontramos esa dirección. Busca tu colonia y mueve el mapa.')
     } catch { callado || toast('No se pudo buscar. Mueve el mapa hasta tu local.') }
   }
@@ -536,7 +549,8 @@ const nota = (id, v, max, t = 'Nota', mas = 'Agregar nota', lb = 'Solo la ves t�
 function apptSheet(id) {
   const a = S.appts.find(x => x.id === id); if (!a) return toast('Esa cita ya no está disponible.')
   const c = S.clients.find(x => x.id === a.client_id), day = fmtDay(dayKey(a.starts_at, tz())), t = time(a.starts_at, tz()), b = (s, n, k = '') => `<button class="btn ${k}" data-a="status" data-id="${a.id}" data-s="${s}">${n}</button>`
-  const msg = a.status === 'pending' ? `Hola ${a.client_name.split(' ')[0]}, recibimos tu solicitud de ${a.service_name} para el ${day} a las ${t}.` : `Hola ${a.client_name.split(' ')[0]}, te recordamos tu cita de ${a.service_name} el ${day} a las ${t} en ${S.biz.name}.${a.source === 'online' ? ` Para cambiarla o cancelarla: ${link()}&cita=${a.token}` : ''}${S.biz.lat != null ? ` Cómo llegar: ${mapsUrl(S.biz)}` : ''}`
+  const nom = a.client_name.split(' ')[0]
+  const msg = a.status === 'pending' ? `Hola ${nom}, recibimos tu solicitud de ${a.service_name} para el ${day} a las ${t}.` : [`Hola ${nom}, te recordamos tu cita de ${a.service_name} el ${day} a las ${t} en ${S.biz.name}.`, a.source === 'online' && `Para cambiarla o cancelarla: ${link()}&cita=${a.token}`, S.biz.lat != null && `Cómo llegar: ${mapsUrl(S.biz)}`].filter(Boolean).map(T).join(' ')
   const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`
   sheet(`<div class="cita-t"><h2>${esc(a.client_name)}</h2>${badge(a.status)}</div><div class="card totales">${fila('Día', day)}${fila('Hora', `${t} a ${time(a.ends_at, tz())}`)}${fila('Servicio', esc(a.service_name))}${fila('Total', price(a.price, cur()))}</div>${a.notes ? `<p class="quote">${esc(a.notes)}</p>` : ''}
     ${c && gano(c) && ['pending', 'confirmed', 'completed'].includes(a.status) ? `<p class="premio-l">${PIC.regalo}<span>Tiene premio: <b>${esc(premio())}</b></span></p>` : ''}<div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : 'WhatsApp'}</a></div>` : ''}
@@ -600,7 +614,7 @@ const acts = {
     if (await ponSellos(c, { stamps: c.stamps - S.biz.loyalty_visits, rewards: c.rewards + 1 })) toast('Premio entregado')
   },
   copy: () => copy(link()), view: () => open(link(), '_blank', 'noopener'),
-  share: () => navigator.share ? navigator.share({ title: S.biz.name, text: `Reserva tu cita en ${S.biz.name}`, url: link() }).catch(() => {}) : copy(link()),
+  share: () => navigator.share ? navigator.share({ title: S.biz.name, text: T(`Reserva tu cita en ${S.biz.name}`), url: link() }).catch(() => {}) : copy(link()),
   async activate() {
     const falta = steps().slice(0, 3).find(s => !s.ok); if (falta) { toast(`Falta un paso: ${falta.t.toLowerCase()}`); return go(falta.go) }
     if (S.biz.active) return go('pagina')
@@ -618,7 +632,7 @@ const acts = {
     const antes = S.appts.find(a => a.id === r.id)?.stamped; S.appts = S.appts.map(a => a.id === r.id ? r : a)
     if (antes !== r.stamped) await load()
     const c = r.stamped && S.clients.find(x => x.id === r.client_id)
-    closeSheets(); draw(); toast(c && leal() ? gano(c) ? `${c.name.split(' ')[0]} ya ganó: ${premio()}` : `Terminada. Lleva ${c.stamps} de ${nVis(S.biz.loyalty_visits)}` : `Cita: ${STATUS[d.s].toLowerCase()}`)
+    closeSheets(); draw(); toast(c && leal() ? gano(c) ? `${c.name.split(' ')[0]} ya ganó: ${premio()}` : `Terminada. Lleva ${c.stamps} de ${nVis(S.biz.loyalty_visits)}` : `Cita: ${baja(T(STATUS[d.s]))}`)
   },
   async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; const f = S.services.find(s => s.id === d.id)?.photo; await ask(sb.from('services').delete().eq('id', d.id)); if (f) sb.storage.from('fotos').remove(conChicas([f])); await load(); closeSheets(); drawPanel(true); drawTab(false) },
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },

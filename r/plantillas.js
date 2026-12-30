@@ -1,4 +1,4 @@
-import { esc, ico, price, dur, hhmm, wa, DAYS, weekday, dayKey, initials, mapsUrl, mapsMarco } from '../js/common.js'
+import { esc, ico, price, dur, hhmm, wa, DAYS, weekday, dayKey, initials, mapsUrl, mapsMarco, globo } from '../js/common.js'
 import { GIRO, MAS } from './giros.js'
 import { fotoDe } from './foto.js'
 
@@ -46,7 +46,7 @@ export function sitio(B, id, demo, giro) {
   // La galería solo muestra fotos del propio negocio (o las de ejemplo en la demostración)
   const g = own.length > 1 ? own.slice(1) : demo && !ajeno ? (id === 'belleza' ? [5, 6, 7, 8] : [2, 3, 4, 5].filter(n => n <= N[id])).map(n => `../img/${id}-${n}.webp`) : []
   const galeria = t => g.length > 1 ? `<section class="galeria n${Math.min(g.length, 7)}"><h2>${t}</h2><div>${g.map(u => fotoDe(u, '', '40vw')).join('')}</div></section>` : ''
-  const pie = `<footer class="pie"><div><strong>${esc(B.name)}</strong>${contacto}</div><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p></footer><div class="fija">${cita('Reservar cita')}</div>`
+  const pie = `<footer class="pie"><div><strong>${esc(B.name)}</strong>${contacto}</div><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p>${globo()}</footer><div class="fija">${cita('Reservar cita')}</div>`
   const foto2 = (n, cls) => ajeno && !own[n - 1] ? '' : foto(n, cls)
   return { t, foto2, B, src, foto, junto, abierto, turn, cita, nav, nombre, horas, contacto, mapa, antes, vacio, galeria, pie, p: s => price(s.price, B.currency), maps }
 }

@@ -1,8 +1,9 @@
+import { H24 } from '../../js/idioma.js'
 export const letra = 'family=Anton&family=Archivo+Narrow:wght@500;700'
 export const ph = ['kg22', 'kg7'], gal = ['kg3', 'gym8', 'kg21', 'gym1']
 export const ej = { name: 'Club Guante', category: 'Box y acondicionamiento', description: 'Box para quien nunca ha pegado y para quien ya compite. Primera clase con guantes prestados.', address: 'Colonia Obrera, Ciudad de México', instagram: 'clubguante', services: [['Primera clase', 'Guantes y vendas incluidos', 60, 80, 'kg22'], ['Clase de box', 'Hasta 12 personas', 60, 150, 'kg21'], ['Sesión con entrenador', 'Uno a uno', 60, 420, 'kg26'], ['Fuerza', 'Barra y peso libre', 60, 160, 'kg1'], ['Acondicionamiento', 'Circuito sin golpes', 45, 130, 'kg3']] }
 export default x => { const min = t => +t.slice(0, 2) * 60 + +t.slice(3, 5), H = x.B.hours, a = H.length ? Math.floor(Math.min(...H.map(h => min(h.opens))) / 60) : 6, z = H.length ? Math.ceil(Math.max(...H.map(h => min(h.closes))) / 60) : 22, w = Math.max(z - a, 1) * 60, g = x.g('', '(min-width:900px) 25vw,50vw')
-  const hora = h => `${h % 12 || 12}${h < 12 || h === 24 ? ' am' : ' pm'}`
+  const hora = h => H24 ? `${h % 24}:00` : `${h % 12 || 12}${h < 12 || h === 24 ? ' am' : ' pm'}`
   return `<div class="pg"><div class="av">${x.dir ? `<span>${x.dir}</span>` : ''}<span>${x.ab}</span></div><section class="he" id="inicio">${x.i(0, '', '100vw', 1)}${x.h(2)}</section><a class="fl" href="#servicios"><b>${x.t.cta}</b><svg viewBox="0 0 60 30" width="60" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path d="M0 15h54M41 3l13 12-13 12"/></svg></a>
 ${x.d ? `<p class="de">${x.d}</p>` : ''}
 <section class="po" id="servicios">${x.s.map(s => `<button ${s.a}>${x.sf(s)}<b>${s.n}</b><small>${s.d ? s.d + '. ' : ''}${s.t}</small><strong>${s.p}</strong></button>`).join('') || x.vacio}</section>

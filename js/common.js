@@ -1,4 +1,6 @@
 import ICONS from './icons.js'
+export { T, suyo, pinta, L } from './idioma.js'
+import { L, LOC, H24, IDIOMAS, T, ya, elegido, deAqui, pais, ponIdioma } from './idioma.js'
 
 export const APP = 'Luxbel'
 const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
@@ -6,7 +8,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = '1bbc146fa0'
+const V = 'cc6d8dd550'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -55,15 +57,16 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // ---------- Fechas: siempre en la zona horaria del negocio ----------
 export const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 export const dayKey = (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d))
-export const time = (d, tz) => new Intl.DateTimeFormat('es-MX', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(d))
+export const time = (d, tz) => ya(new Intl.DateTimeFormat(H24 ? 'en-GB' : LOC, { timeZone: tz, hour: 'numeric', minute: '2-digit', hourCycle: H24 ? 'h23' : 'h12' }).format(new Date(d)))
 const noon = k => new Date(k + 'T12:00:00Z')
 export const addDays = (k, n) => { const d = noon(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 export const weekday = k => noon(k).getUTCDay()
-export const fmtDay = (k, o = { weekday: 'long', day: 'numeric', month: 'long' }) => { const t = new Intl.DateTimeFormat('es-MX', { timeZone: 'UTC', ...o }).format(noon(k)); return t[0].toUpperCase() + t.slice(1) }
-export const hhmm = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 || h === 24 ? 'a.m.' : 'p.m.'}` }
+export const fmtDay = (k, o = { weekday: 'long', day: 'numeric', month: 'long' }) => { const t = new Intl.DateTimeFormat(LOC, { timeZone: 'UTC', ...o }).format(noon(k)); return ya(t[0].toUpperCase() + t.slice(1)) }
+const [AM, PM] = L === 'es' ? ['a.m.', 'p.m.'] : ['AM', 'PM']
+export const hhmm = t => { const [h, m] = t.split(':').map(Number); if (H24) return `${String(h % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 || h === 24 ? AM : PM}` }
 export const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`
-export const money = (n, c) => { n = Number(n); return new Intl.NumberFormat('es-MX', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n) }
-export const price = (n, c) => Number(n) ? money(n, c) : 'Gratis'
+export const money = (n, c) => { n = Number(n); return new Intl.NumberFormat(LOC, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n) }
+export const price = (n, c) => Number(n) ? money(n, c) : T('Gratis')
 // El punto que marcó el negocio manda; si no hay, se busca por la dirección escrita
 export const donde = b => b.lat != null ? `${b.lat},${b.lng}` : b.address || ''
 export const mapsUrl = b => donde(b) && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(donde(b))}`
@@ -71,8 +74,9 @@ export const mapsMarco = b => `https://maps.google.com/maps?q=${encodeURICompone
 export const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
 
 // ---------- País, moneda y teléfono ----------
-export const COUNTRIES = [['México', '52', 'MXN'], ['Estados Unidos', '1', 'USD'], ['Colombia', '57', 'COP'], ['Argentina', '54', 'ARS'], ['Chile', '56', 'CLP'], ['Perú', '51', 'PEN'], ['Ecuador', '593', 'USD'], ['Venezuela', '58', 'USD'], ['Guatemala', '502', 'GTQ'], ['Honduras', '504', 'HNL'], ['El Salvador', '503', 'USD'], ['Nicaragua', '505', 'NIO'], ['Costa Rica', '506', 'CRC'], ['Panamá', '507', 'USD'], ['Rep. Dominicana', '1', 'DOP'], ['Bolivia', '591', 'BOB'], ['Paraguay', '595', 'PYG'], ['Uruguay', '598', 'UYU'], ['Puerto Rico', '1', 'USD'], ['España', '34', 'EUR']]
-const TZ = { Bogota: 2, Buenos_Aires: 3, Cordoba: 3, Santiago: 4, Lima: 5, Guayaquil: 6, Caracas: 7, Guatemala: 8, Tegucigalpa: 9, El_Salvador: 10, Managua: 11, Costa_Rica: 12, Panama: 13, Santo_Domingo: 14, La_Paz: 15, Asuncion: 16, Montevideo: 17, Puerto_Rico: 18, Madrid: 19, Canary: 19 }
+export const COUNTRIES = [['México', '52', 'MXN'], ['Estados Unidos', '1', 'USD'], ['Colombia', '57', 'COP'], ['Argentina', '54', 'ARS'], ['Chile', '56', 'CLP'], ['Perú', '51', 'PEN'], ['Ecuador', '593', 'USD'], ['Venezuela', '58', 'USD'], ['Guatemala', '502', 'GTQ'], ['Honduras', '504', 'HNL'], ['El Salvador', '503', 'USD'], ['Nicaragua', '505', 'NIO'], ['Costa Rica', '506', 'CRC'], ['Panamá', '507', 'USD'], ['Rep. Dominicana', '1', 'DOP'], ['Bolivia', '591', 'BOB'], ['Paraguay', '595', 'PYG'], ['Uruguay', '598', 'UYU'], ['Puerto Rico', '1', 'USD'], ['España', '34', 'EUR'], ['Brasil', '55', 'BRL'], ['Portugal', '351', 'EUR'], ['Francia', '33', 'EUR'], ['Canadá', '1', 'CAD'], ['Reino Unido', '44', 'GBP']]
+const TZ = { Bogota: 2, Buenos_Aires: 3, Cordoba: 3, Santiago: 4, Lima: 5, Guayaquil: 6, Caracas: 7, Guatemala: 8, Tegucigalpa: 9, El_Salvador: 10, Managua: 11, Costa_Rica: 12, Panama: 13, Santo_Domingo: 14, La_Paz: 15, Asuncion: 16, Montevideo: 17, Puerto_Rico: 18, Madrid: 19, Canary: 19, Lisbon: 21, Madeira: 21, Azores: 21, Paris: 22, London: 24 }
+for (const [i, l] of [[20, 'Sao_Paulo Fortaleza Recife Bahia Belem Manaus Cuiaba Campo_Grande Porto_Velho Boa_Vista Rio_Branco Maceio Araguaina Noronha Santarem Eirunepe'], [23, 'Toronto Vancouver Edmonton Winnipeg Halifax Montreal St_Johns Regina']]) for (const c of l.split(' ')) TZ[c] = i
 const MX = ['Mexico_City', 'Monterrey', 'Tijuana', 'Cancun', 'Merida', 'Hermosillo', 'Chihuahua', 'Mazatlan', 'Matamoros', 'Ciudad_Juarez', 'Ojinaga', 'Bahia_Banderas']
 export const guess = tz => { const c = tz.split('/').pop(); return COUNTRIES[c in TZ ? TZ[c] : MX.includes(c) ? 0 : 1] }
 export const myTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City'
@@ -85,7 +89,7 @@ export function telField(id, value, tz, req) {
   return `<div class="tel"><select id="${id}-c" name="code" aria-label="Código de país">${codes.map(c => `<option value="${c}"${c === code ? ' selected' : ''}>+${c}</option>`).join('')}</select><input id="${id}" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" value="${esc(num)}" placeholder="Número"${req ? ' required' : ''}></div>`
 }
 export const readTel = f => { const n = f.phone.value.replace(/[^\d ]/g, '').trim(); return n ? `+${f.code.value} ${n}` : '' }
-export const wa = (phone, text) => `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text)}`
+export const wa = (phone, text) => `https://wa.me/${digits(phone)}?text=${encodeURIComponent(T(text))}`
 
 // ---------- Errores en palabras claras ----------
 const ERR = {
@@ -206,8 +210,20 @@ export async function busy(btn, fn) {
 }
 export async function copy(t) {
   try { await navigator.clipboard.writeText(t); toast('Link copiado') }
-  catch { prompt('Copia tu link:', t) }
+  catch { prompt(T('Copia tu link:'), t) }
 }
+
+// ---------- Idioma ----------
+// Automático sigue al país; lo que se elige a mano se queda en este dispositivo. Los nombres de los idiomas van en su propio idioma
+const botonIdi = (l, n, sub = '') => `<button type="button" data-l="${l}" aria-pressed="${elegido() === l}"><span>${n}${sub ? `<small>${sub}</small>` : ''}</span>${elegido() === l ? ico('check', 20) : ''}</button>`
+export const idiomaActual = () => IDIOMAS.find(i => i[0] === L)[1]
+export const listaIdiomas = () => { const p = pais(), n = IDIOMAS.find(i => i[0] === deAqui)[1]; return `<div class="idis">${botonIdi('', 'Automático', ya(p ? `${p} · ${n}` : n))}${IDIOMAS.map(i => botonIdi(...i)).join('')}</div>` }
+export const globo = (c = 'idi') => `<button type="button" class="${c}" data-idi aria-label="Cambiar idioma">${ico('globe', 18)}<span>${idiomaActual()}</span></button>`
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-idi]')) return void sheet(`<h2>Idioma</h2>${listaIdiomas()}`, 'Idioma')
+  const b = e.target.closest('[data-l]'); if (!b) return
+  const cambia = b.dataset.l !== elegido(); if (sheets.length) closeSheets(); if (cambia) sinCapas(() => ponIdioma(b.dataset.l))
+})
 
 // ---------- Catálogo de diseños ----------
 export { DESIGNS, GIROS, giroDe, designFor } from './disenos.js'

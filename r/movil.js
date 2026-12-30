@@ -1,5 +1,5 @@
 // Versión de celular: composición propia por giro. La de computadora vive en plantillas.js
-import { esc, ico, dur, wa } from '../js/common.js'
+import { esc, ico, dur, wa, globo } from '../js/common.js'
 import { TEMA } from './giros.js'
 import { fotoDe } from './foto.js'
 
@@ -46,7 +46,7 @@ export function movil(x, id, demo, giro) {
   const lugar = B.address || B.phone || B.instagram ? `<section class="mlug" id="ubicacion">${local ? img(local) : ''}<div><h2>${B.address ? 'Encuéntranos' : 'Contacto'}</h2>${x.contacto}${x.maps ? `<a class="go sec" href="${x.maps}" target="_blank" rel="noopener">Abrir en Google Maps</a>` : ''}</div></section>` : ''
   const antes = t => `<section class="mant"><h2>${t}</h2>${x.antes}</section>`
   const fotos = t => resto.length > 1 ? `<section class="mfot" id="fotos"><h2>${t}</h2><div>${resto.map(u => img(u)).join('')}</div></section>` : ''
-  const fin = `<footer class="mpie"><b>${esc(B.name)}</b><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p></footer><div class="mfija"><a href="#servicios">Reservar cita</a></div>`
+  const fin = `<footer class="mpie"><b>${esc(B.name)}</b><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p>${globo()}</footer><div class="mfija"><a href="#servicios">Reservar cita</a></div>`
   const serv = f => B.services.map(s => { const u = fotoServicio(s, id, giro); return `<button class="${u ? '' : 'nf'}" data-svc="${esc(s.id)}">${u ? img(u) : ''}${f(s)}</button>` }).join('') || x.antes && '<p class="none">Pronto publicaremos nuestros servicios.</p>'
   const d1 = s => s.description ? `<small>${esc(s.description)}</small>` : ''
 

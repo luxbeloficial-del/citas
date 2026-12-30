@@ -1,4 +1,4 @@
-import { sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz, mapsUrl } from '../js/common.js'
+import { sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz, mapsUrl, T, suyo, pinta, L, globo } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
 import { kit, cabe } from './kit.js'
@@ -24,14 +24,15 @@ async function start(n = 1) {
     if (demo) { const d = DESIGNS.find(d => d.id === (forced || 'belleza')); B = sample(d); if (d.propio) { await carga(d); Object.assign(B, M.ej); if (M.ej.services) B.services = M.ej.services.map(([name, description, duration_min, price, ph], i) => ({ id: 's' + i, name, description, duration_min, price, ph })) } }
     else if (slug) B = await window.__pide?.catch(() => 0) || await ask(sb.rpc('booking_page', { p_slug: slug })) // index.html ya la pidió
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
-    if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
+    suyo(B.name); if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
     if (B.lat != null) B.address ||= 'Ubicación en el mapa'
+    suyo(B.description, B.address === 'Ubicación en el mapa' ? '' : B.address, B.policy, B.instagram); for (const s of B.services) suyo(s.name, s.description)
     D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
     dz = D.estilo; if (D.propio && !M) await carga(D); giro = demo ? D.g : giroDe(B.category)
     if (preview && !B.services.length) B.services = ejemplo(dz, giro).services
     if (preview && !B.hours.length) B.hours = ejemplo(dz, giro).hours
     document.body.dataset.d = D.id; if (!D.propio) loadFonts()
-    document.title = `Reservar en ${B.name}`
+    document.title = T(`Reservar en ${B.name}`)
     if (token) return await manage()
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
     home()
@@ -42,7 +43,7 @@ function blank(h, p, retry) {
   if (retry) $('#again').onclick = () => location.reload()
 }
 function show(html, back) {
-  const go = () => { window.lista?.(); page.innerHTML = html; scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
+  const go = () => { window.lista?.(); page.innerHTML = html; pinta(); scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
   go()
 }
 const today = () => dayKey(Date.now(), B.timezone)
@@ -99,7 +100,7 @@ async function choose(k, auto) {
     if (me !== req || !$('#slots')) return
     if (!list.length && auto && ++tries < 10) { const n = days().find(d => d > k && openOn(d)); if (n) { k = n; continue } }
     window.__slots = list
-    const g = [['Mañana', x => x.h < 12], ['Tarde', x => x.h >= 12 && x.h < 19], ['Noche', x => x.h >= 19]]
+    const g = [[L === 'es' ? 'Mañana' : 'En la mañana', x => x.h < 12], ['Tarde', x => x.h >= 12 && x.h < 19], [L === 'es' ? 'Noche' : 'En la noche', x => x.h >= 19]]
     box.innerHTML = list.length ? g.map(([n, f]) => { const l = list.filter(f); return l.length ? `<h2>${n}</h2><div class="slots">${l.map(x => `<button data-slot="${list.indexOf(x)}">${x.label}</button>`).join('')}</div>` : '' }).join('') : '<p class="none">Ese día ya está lleno. Prueba con otro.</p>'
     return
   }
@@ -119,6 +120,7 @@ const state = { pending: 'Por confirmar', confirmed: 'Confirmada', cancelled: 'C
 async function manage(fresh) {
   done = await ask(sb.rpc('my_appointment', { p_token: token }))
   if (!done) return blank('No encontramos esta cita', 'Revisa que el link esté completo.')
+  suyo(done.service_name, done.client_name)
   const k = dayKey(done.starts_at, B.timezone), live = ['pending', 'confirmed'].includes(done.status)
   show(`<section class="col ok">${live ? `<svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8.5 8.5L45 24"/></svg>` : ''}
     <h1>${fresh === 'moved' ? 'Listo, cambiamos tu cita' : done.status === 'cancelled' ? 'Tu cita está cancelada' : fresh ? (done.status === 'pending' ? 'Recibimos tu solicitud' : 'Tu cita está reservada') : 'Tu cita'}</h1>
@@ -129,11 +131,11 @@ async function manage(fresh) {
     <button class="btn line" data-savelink>${ico('link-2', 20)}Guardar el link de mi cita</button>` : ''}
     ${B.phone ? `<a class="btn line" target="_blank" rel="noopener" href="${esc(wa(B.phone, `Hola, soy ${done.client_name}. Tengo una cita de ${done.service_name} el ${fmtDay(k)} a las ${time(done.starts_at, B.timezone)}.`))}">${ico('message-circle', 20)}Escribir al negocio</a>` : ''}
     ${done.can_change ? '<div class="two"><button class="txt" data-move>Cambiar hora</button><button class="txt" data-cancel>Cancelar cita</button></div>' : live ? `<p class="note">Ya no se puede cambiar en línea. Si no puedes ir, escríbele al negocio.</p>` : ''}
-    <button class="txt" data-home>${live ? 'Ver la página del negocio' : 'Reservar otra cita'}</button></section>`)
+    <button class="txt" data-home>${live ? 'Ver la página del negocio' : 'Reservar otra cita'}</button>${globo('txt idi')}</section>`)
 }
 function ics() {
   const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), t = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n')
-  const s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Citas//ES', 'BEGIN:VEVENT', `UID:${token}`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(done.starts_at)}`, `DTEND:${z(done.ends_at)}`, `SUMMARY:${t(done.service_name + ' en ' + B.name)}`, `LOCATION:${t(B.address)}`, ...(B.lat != null ? [`GEO:${B.lat};${B.lng}`] : []), `DESCRIPTION:${t(link())}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Citas//ES', 'BEGIN:VEVENT', `UID:${token}`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(done.starts_at)}`, `DTEND:${z(done.ends_at)}`, `SUMMARY:${t(done.service_name + (L === 'es' ? ' en ' : ' - ') + B.name)}`, `LOCATION:${t(B.address)}`, ...(B.lat != null ? [`GEO:${B.lat};${B.lng}`] : []), `DESCRIPTION:${t(link())}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = 'mi-cita.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
 const keep = () => { const f = $('#f'); if (f) form = { name: f.name.value, phone: readTel(f), email: f.email.value, notes: f.notes.value } }
@@ -158,8 +160,8 @@ document.addEventListener('click', async e => {
   else if ('home' in d) home(true)
   else if ('ics' in d) ics()
   else if ('savelink' in d) {
-    if (navigator.share) navigator.share({ title: 'Mi cita', url: link() }).catch(() => {})
-    else { try { await navigator.clipboard.writeText(link()); toast('Link copiado') } catch { prompt('Copia tu link:', link()) } }
+    if (navigator.share) navigator.share({ title: T('Mi cita'), url: link() }).catch(() => {})
+    else { try { await navigator.clipboard.writeText(link()); toast('Link copiado') } catch { prompt(T('Copia tu link:'), link()) } }
   }
   else if ('move' in d) { moving = true; svc = { name: done.service_name, duration_min: (new Date(done.ends_at) - new Date(done.starts_at)) / 6e4 }; pick() }
   else if ('cancel' in d) {

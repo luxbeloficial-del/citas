@@ -32,7 +32,7 @@ button,.btn,a.row,a.round,label.round,label.sfoto{transition:scale .42s cubic-be
 /* Acceso */
 .auth{--l:max(24px,calc(50vw - 200px));position:relative;height:100%;overflow:hidden auto;background:#fff;font-family:Jakarta,system-ui,sans-serif;font-size:14px}
 .mancha{position:absolute;left:0;width:100%;pointer-events:none;will-change:transform}.marca{position:absolute;z-index:1;left:var(--l);right:var(--l);top:max(5dvh,env(safe-area-inset-top));color:#fff}
-.marca svg{width:clamp(34px,6.6dvh,54px);height:auto}.marca b{display:block;margin-top:12px;font:800 34px/1 Jakarta,system-ui,sans-serif;letter-spacing:-.02em}.marca p{margin-top:11px;font-size:13.5px;color:#fff}
+.marca svg{width:clamp(34px,6.6dvh,54px);height:auto}.marca b{display:block;margin-top:12px;font:800 34px/1 Jakarta,system-ui,sans-serif;letter-spacing:-.02em}.marca p{max-width:min(78%,300px);margin-top:11px;font-size:13.5px;color:#fff}
 .vista{position:relative;min-height:100%;display:flex;flex-direction:column;padding:33.5dvh var(--l) calc(20px + env(safe-area-inset-bottom))}.vista h1{font-size:28px;font-weight:500;letter-spacing:-.03em;margin-bottom:12px}
 .vista label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}.campo{position:relative;margin-bottom:14px}.campo input{width:100%;height:50px;padding:0 16px;font-size:16px;border:0;border-radius:14px;background:#f6f6f7;outline:0}.campo input::placeholder{color:#8a8a90}#ap{padding-right:52px}
 .campo input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 100px #f6f6f7}

@@ -11,9 +11,25 @@
 <link rel="preconnect" href="https://ertycamsmzpguksirvet.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
+// Idioma según el país (o el que la persona eligió). Lo escribe herramientas/version.mjs desde idioma.inline.js y textos.txt
+/*IDI*/(function(w){var n=navigator,z='',c,p='',g,r,V={es:1,en:1,pt:1,fr:1},M={
+MX:'Mexico_City Monterrey Tijuana Cancun Merida Hermosillo Chihuahua Mazatlan Matamoros Ciudad_Juarez Ojinaga Bahia_Banderas Ensenada',CO:'Bogota',AR:'Buenos_Aires Cordoba Salta Jujuy Tucuman Catamarca La_Rioja San_Juan Mendoza San_Luis Rio_Gallegos Ushuaia',CL:'Santiago Punta_Arenas Coyhaique Easter',PE:'Lima',EC:'Guayaquil Galapagos',VE:'Caracas',GT:'Guatemala',HN:'Tegucigalpa',SV:'El_Salvador',NI:'Managua',CR:'Costa_Rica',PA:'Panama',DO:'Santo_Domingo',BO:'La_Paz',PY:'Asuncion',UY:'Montevideo',PR:'Puerto_Rico',CU:'Havana',ES:'Madrid Canary Ceuta',
+BR:'Sao_Paulo Fortaleza Recife Bahia Belem Manaus Cuiaba Campo_Grande Porto_Velho Boa_Vista Rio_Branco Maceio Araguaina Noronha Santarem Eirunepe',PT:'Lisbon Madeira Azores',FR:'Paris Reunion Martinique Guadeloupe Cayenne',
+US:'New_York Chicago Denver Los_Angeles Phoenix Anchorage Detroit Honolulu Boise Indianapolis Louisville Juneau',CA:'Toronto Vancouver Edmonton Winnipeg Halifax Montreal St_Johns Regina',GB:'London',IE:'Dublin',AU:'Sydney Melbourne Brisbane Perth Adelaide Darwin Hobart',NZ:'Auckland'}
+try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}c=z.split('/').pop();if(/Argentina/.test(z))p='AR';else if(/Indiana|Kentucky|North_Dakota/.test(z))p='US'
+if(!p)for(g in M)if((' '+M[g]+' ').indexOf(' '+c+' ')>=0)p=g
+// Donde se habla un solo idioma manda el país; en los demás, el idioma del celular
+var h=(n.languages&&n.languages.length?n.languages:[n.language||'']).map(function(x){return x.slice(0,2).toLowerCase()}).filter(function(x){return V[x]})[0]
+var a=p=='BR'||p=='PT'?'pt':p=='FR'?'fr':/^(MX|CO|AR|CL|PE|EC|VE|GT|HN|SV|NI|CR|PA|DO|BO|PY|UY|PR|CU|ES)$/.test(p)?'es':h||'en',s
+try{s=localStorage.getItem('luxbel-idioma')}catch(e){}var l=V[s]?s:a
+r={es:/^(MX|CO|AR|CL|PE|EC|VE|GT|HN|SV|NI|CR|PA|DO|BO|PY|UY|PR|CU|ES|US)$/.test(p)?p:'MX',en:/^(GB|CA|AU|IE|NZ)$/.test(p)?p:'US',pt:p=='PT'?p:'BR',fr:p=='CA'?p:'FR'}[l]
+w.IDI={l:l,auto:!V[s],auto1:a,pais:p,loc:l+'-'+r,h24:l=='pt'||l=='fr'||/^(ES|AR|CL|UY|PY|BR|PT|FR|GB)$/.test(p)}
+var t=({"en":{"Reservar cita":"Book appointment","Cargando…":"Loading…","Cargando de nuevo…":"Loading again…","Reintentar":"Retry","Intentar de nuevo":"Try again","Algo falló al abrir.":"Something went wrong while opening.","Está tardando más de lo normal.":"This is taking longer than usual."},"pt":{"Reservar cita":"Reservar horário","Cargando…":"Carregando…","Cargando de nuevo…":"Carregando de novo…","Reintentar":"Tentar de novo","Intentar de nuevo":"Tentar de novo","Algo falló al abrir.":"Algo falhou ao abrir.","Está tardando más de lo normal.":"Está demorando mais que o normal."},"fr":{"Reservar cita":"Prendre rendez-vous","Cargando…":"Chargement…","Cargando de nuevo…":"Nouveau chargement…","Reintentar":"Réessayer","Intentar de nuevo":"Réessayer","Algo falló al abrir.":"Un problème est survenu à l’ouverture.","Está tardando más de lo normal.":"C’est plus long que d’habitude."}})[l]||{};w.tr=function(x){return t[x]||x}
+w.trae1=function(q){var i=document.createTreeWalker(document.querySelector(q),4),x;while(x=i.nextNode())if(t[x.data])x.data=t[x.data]}
+if(l!='es'){document.documentElement.lang=w.IDI.loc;document.title=w.tr(document.title);document.write('<script defer src="../js/idiomas/'+l+'.js"><\/script>')}})(window);/*FIN*/
 // Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
-(function(){var w=window,d=document,yendo;w.V='1bbc146fa0'
-w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=t;if(b){var x=d.createElement('button');x.textContent=b;x.onclick=f||function(){location.reload()};a.appendChild(x)}}
+(function(){var w=window,d=document,yendo;w.V='cc6d8dd550'
+w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=w.tr(t);if(b){var x=d.createElement('button');x.textContent=w.tr(b);x.onclick=f||function(){location.reload()};a.appendChild(x)}}
 function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
 w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Cargando de nuevo…','Reintentar');baja()}
 w.lista=function(){w.__ok=1;try{sessionStorage.removeItem('re')}catch(e){}w.aviso()}
@@ -51,11 +67,11 @@ html{color-scheme:only light}body{margin:0}.esq{height:100vh;height:100dvh;overf
 <body data-d="belleza">
 <main id="page" aria-live="polite"><div class="esq" role="status" aria-label="Cargando"><i></i><i></i><i></i><i></i></div></main>
 <noscript>Activa JavaScript para reservar tu cita.</noscript>
-<link rel="stylesheet" href="../css/base.css?v=1bbc146fa0">
-<link rel="stylesheet" href="../css/designs.css?v=1bbc146fa0">
-<link rel="stylesheet" href="reserva.css?v=1bbc146fa0">
-<link rel="stylesheet" href="movil.css?v=1bbc146fa0">
-<link rel="stylesheet" href="pg.css?v=1bbc146fa0">
+<link rel="stylesheet" href="../css/base.css?v=cc6d8dd550">
+<link rel="stylesheet" href="../css/designs.css?v=cc6d8dd550">
+<link rel="stylesheet" href="reserva.css?v=cc6d8dd550">
+<link rel="stylesheet" href="movil.css?v=cc6d8dd550">
+<link rel="stylesheet" href="pg.css?v=cc6d8dd550">
 <script type="module" src="reserva.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Datos ya listos para que cada diseño (r/d/<id>.js) arme su propia página. Aquí no hay diseño, solo contenido.
-import { esc, dur, hhmm, price, wa, DAYS, weekday, dayKey, mapsUrl, mapsMarco } from '../js/common.js'
+import { esc, dur, hhmm, price, wa, DAYS, weekday, dayKey, mapsUrl, mapsMarco, globo, pinta } from '../js/common.js'
 import { GIRO } from './giros.js'
 import { fotoServicio } from './movil.js'
 import { stock, propia, fotoDe } from './foto.js'
@@ -34,7 +34,7 @@ export function kit(B, D, M, demo, giro) {
     f: stock,
     sf: (s, cls = '') => s.u ? fotoDe(s.u, cls, '60vw') : '',
     g: (cls = '', sizes = '60vw') => own.length ? (gal.length > 1 ? gal.map(u => propia(u, cls, sizes)) : []) : demo ? M.gal.map(n => stock(n, cls, sizes)) : [],
-    dias, hs: `<dl class="hs">${dias.map(d => fila(d.n, d.t, d.hoy)).join('')}</dl>`,
+    dias, grupos, hs: `<dl class="hs">${dias.map(d => fila(d.n, d.t, d.hoy)).join('')}</dl>`,
     hc: `<dl class="hs">${grupos.map(g => fila(g.b ? `${g.a.n} a ${g.b.n.toLowerCase()}` : g.a.n, g.t)).join('')}</dl>`,
     ab: turn ? `Abierto ahora, cierra a las ${hhmm(turn.closes)}` : 'Cerrado en este momento', abre: !!turn,
     cons, a, con: `<ul class="con">${cons.map(c => `<li>${a(c)}</li>`).join('')}</ul>`, cot: `<dl class="cot">${cons.map(c => `<div><dt>${c[0]}</dt><dd>${a(c)}</dd></div>`).join('')}</dl>`,
@@ -43,7 +43,7 @@ export function kit(B, D, M, demo, giro) {
     pol: `${B.policy ? `<p>${esc(B.policy)}</p>` : ''}<p>${B.cancel_hours ? `Puedes cambiar o cancelar tu cita hasta ${B.cancel_hours} horas antes.` : 'Puedes cambiar o cancelar tu cita antes de que empiece.'}</p>`,
     mk: `<a class="mk" href="#inicio">${B.logo ? `<img src="${esc(B.logo)}" alt="">` : ''}<span>${esc(B.name)}</span></a>`,
     c: (cls = 'b', q = (GIRO[giro] || GIRO.Otro).cta) => `<a class="${cls}" href="#servicios">${q}</a>`,
-    fin: demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`
+    fin: (demo ? '<span>Página de ejemplo. El negocio, los precios y los datos son ficticios.</span> ' : `<span>© ${new Date().getFullYear()} ${esc(B.name)}</span> `) + globo()
   }
   x.nav = (extra = '') => `<nav class="nv"><a href="#servicios">${x.t.serv.split(' ')[0]}</a>${x.g().length > 1 ? '<a href="#fotos">Fotos</a>' : ''}<a href="#horario">Horario</a>${cons.length ? '<a href="#contacto">Contacto</a>' : ''}${extra}</nav>`
   x.menu = `<dialog class="mm" aria-label="Menú"><div>${x.mk}<button class="ham x" data-cierra aria-label="Cerrar menú"><i></i><i></i></button></div>${x.nav()}${x.con}</dialog>`
@@ -53,6 +53,7 @@ export function kit(B, D, M, demo, giro) {
 
 // Achica el nombre del negocio ([data-fit]) y los de servicios desde el tamaño de su CSS hasta que ninguna palabra se corte y quepan en sus renglones
 export function cabe() {
+  pinta()
   for (const h of document.querySelectorAll('[data-fit],.pg [data-svc] b,.pg summary b')) {
     h.style.fontSize = ''; if (!h.clientWidth) continue
     const e = getComputedStyle(h), lh = parseFloat(e.lineHeight) / parseFloat(e.fontSize) || 1.15; let f = parseFloat(e.fontSize)

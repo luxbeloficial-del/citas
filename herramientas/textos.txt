@@ -1,0 +1,873 @@
+# es | en | pt | fr   —   {} cualquier texto, {#} número, {t} hora, {d} día, {m} duración. En la traducción se llenan en orden, o con {1} {2} si cambia
+# --- Portada y acceso
+Iniciar sesión | Log in | Entrar | Connexion
+Crea tu página de citas y recibe reservas en un solo lugar | Create your booking page and take appointments in one place | Crie sua página de agendamentos e receba reservas em um só lugar | Créez votre page de rendez-vous et recevez vos réservations au même endroit
+Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas. | Calendar, clients and online booking for beauty salons, nail studios, barbershops, spas and stylists. | Agenda, clientes e reservas online para salões de beleza, unhas, barbearias, spas e cabeleireiros. | Agenda, clients et réservation en ligne pour salons de beauté, ongleries, barbiers, spas et coiffeurs.
+Comenzar | Get started | Começar | Commencer
+Ver cómo funciona | See how it works | Ver como funciona | Voir comment ça marche
+Luxbel: agenda de citas y reservas | Luxbel: appointments and booking | Luxbel: agenda e reservas | Luxbel : rendez-vous et réservations
+Abriendo tu agenda | Opening your calendar | Abrindo sua agenda | Ouverture de votre agenda
+La agenda de la semana en computadora | The weekly calendar on a computer | A agenda da semana no computador | L’agenda de la semaine sur ordinateur
+La agenda en el celular | The calendar on a phone | A agenda no celular | L’agenda sur téléphone
+La ficha de un cliente con su tarjeta de lealtad | A client profile with their loyalty card | A ficha de um cliente com seu cartão fidelidade | La fiche d’un client avec sa carte de fidélité
+¿Mis clientes tienen que descargar algo? | Do my clients have to download anything? | Meus clientes precisam baixar algo? | Mes clients doivent-ils télécharger quelque chose ?
+No. Abren tu link, eligen su hora y dejan su nombre y teléfono. | No. They open your link, pick a time and leave their name and phone number. | Não. Eles abrem seu link, escolhem o horário e deixam nome e telefone. | Non. Ils ouvrent votre lien, choisissent leur horaire et laissent leur nom et leur téléphone.
+¿Pueden cambiar o cancelar su cita? | Can they change or cancel their appointment? | Eles podem mudar ou cancelar o horário? | Peuvent-ils modifier ou annuler leur rendez-vous ?
+Sí, desde el link de su cita y con la anticipación que tú decidas. | Yes, from their appointment link and with the notice you decide. | Sim, pelo link do agendamento e com a antecedência que você decidir. | Oui, depuis le lien de leur rendez-vous et avec le délai que vous fixez.
+¿Sirve en celular y en computadora? | Does it work on phones and computers? | Funciona no celular e no computador? | Ça marche sur téléphone et sur ordinateur ?
+Sí. Es la misma cuenta y todo se actualiza en los dos. | Yes. It’s the same account and everything updates on both. | Sim. É a mesma conta e tudo se atualiza nos dois. | Oui. C’est le même compte et tout se met à jour sur les deux.
+¿Qué pasa si me voy de vacaciones? | What if I go on vacation? | E se eu sair de férias? | Et si je pars en vacances ?
+Bloqueas esos días y nadie puede reservar. También puedes pausar tu página cuando quieras. | You block those days and nobody can book. You can also pause your page whenever you want. | Você bloqueia esses dias e ninguém consegue reservar. Também dá para pausar sua página quando quiser. | Vous bloquez ces jours et personne ne peut réserver. Vous pouvez aussi mettre votre page en pause quand vous voulez.
+Tu día completo, sin libreta ni mensajes perdidos | Your whole day, with no notebook or lost messages | Seu dia completo, sem caderno nem mensagens perdidas | Toute votre journée, sans carnet ni messages perdus
+Cada reserva cae en su hora. Ves quién sigue, qué servicio pidió y cuánto llevas en el día. | Every booking lands in its slot. See who’s next, what they asked for and how much you’ve made today. | Cada reserva cai no seu horário. Você vê quem é o próximo, o que pediu e quanto já fez no dia. | Chaque réservation se place à son heure. Vous voyez qui suit, ce qu’il a demandé et combien vous avez gagné.
+Reservan a cualquier hora | They book at any hour | Reservam a qualquer hora | On réserve à toute heure
+Tus clientes eligen servicio, día y hora desde tu link. No tienen que crear una cuenta. | Your clients choose a service, day and time from your link. No account needed. | Seus clientes escolhem serviço, dia e hora pelo seu link. Não precisam criar conta. | Vos clients choisissent le service, le jour et l’heure depuis votre lien. Sans créer de compte.
+Nadie se encima | No double bookings | Ninguém se sobrepõe | Aucun doublon
+En cuanto alguien toma una hora, deja de aparecer para los demás. | As soon as someone takes a time, it disappears for everyone else. | Assim que alguém pega um horário, ele some para os outros. | Dès que quelqu’un prend un horaire, il disparaît pour les autres.
+Tú pones las reglas | You set the rules | Você define as regras | Vous fixez les règles
+Horario, días libres, anticipación y si confirmas cada cita o se confirma sola. | Hours, days off, notice, and whether you confirm each booking or it confirms itself. | Horário, folgas, antecedência e se você confirma cada reserva ou se ela se confirma sozinha. | Horaires, jours de congé, délai, et confirmation manuelle ou automatique.
+Una página que sí parece tu negocio | A page that really looks like your business | Uma página com a cara do seu negócio | Une page qui ressemble vraiment à votre commerce
+{#} diseños hechos por giro. Pones tus fotos y tus servicios, y ya está lista para compartir. | {} designs made for each kind of business. Add your photos and services, and it’s ready to share. | {} modelos feitos por ramo. Coloque suas fotos e serviços e já pode compartilhar. | {} modèles conçus par métier. Ajoutez vos photos et vos services, et elle est prête à partager.
+Clientes que regresan | Clients who come back | Clientes que voltam | Des clients qui reviennent
+Se guardan solos cuando reservan, con su historial y lo que han gastado. | They’re saved automatically when they book, with their history and what they’ve spent. | São salvos sozinhos quando reservam, com histórico e quanto gastaram. | Ils s’enregistrent tout seuls quand ils réservent, avec leur historique et leurs dépenses.
+Eliges cuántas visitas y qué premio. Cada cita terminada suma una. | You choose how many visits and which reward. Each completed appointment adds one. | Você escolhe quantas visitas e qual prêmio. Cada atendimento concluído soma uma. | Vous choisissez le nombre de visites et la récompense. Chaque rendez-vous terminé en ajoute une.
+WhatsApp a un toque | WhatsApp in one tap | WhatsApp com um toque | WhatsApp en un geste
+Mándales su recordatorio o avísales que ya ganaron su premio. | Send them a reminder or tell them they’ve earned their reward. | Mande o lembrete ou avise que já ganharam o prêmio. | Envoyez un rappel ou annoncez-leur leur récompense.
+Números claros | Clear numbers | Números claros | Des chiffres clairs
+Ingresos del mes, citas y los servicios que más te piden. | Monthly income, appointments and your most requested services. | Receita do mês, atendimentos e os serviços mais pedidos. | Revenus du mois, rendez-vous et services les plus demandés.
+Lista en tres pasos | Ready in three steps | Pronta em três passos | Prête en trois étapes
+Cuéntanos de tu negocio | Tell us about your business | Conte sobre seu negócio | Parlez-nous de votre commerce
+Tus servicios, tus precios y tu horario. | Your services, prices and hours. | Seus serviços, preços e horários. | Vos services, vos prix et vos horaires.
+Elige tu diseño | Choose your design | Escolha seu modelo | Choisissez votre modèle
+Solo ves los que van con tu giro. | You only see the ones that fit your business. | Você só vê os que combinam com seu ramo. | Vous ne voyez que ceux de votre métier.
+Comparte tu link | Share your link | Compartilhe seu link | Partagez votre lien
+En WhatsApp, en Instagram o con tu código QR. | On WhatsApp, Instagram or with your QR code. | No WhatsApp, no Instagram ou com seu QR code. | Sur WhatsApp, Instagram ou avec votre code QR.
+Preguntas frecuentes | Frequently asked questions | Perguntas frequentes | Questions fréquentes
+Abre tu agenda hoy | Open your calendar today | Abra sua agenda hoje | Ouvrez votre agenda aujourd’hui
+Crea tu cuenta, llena tus datos y comparte tu link. | Create your account, fill in your details and share your link. | Crie sua conta, preencha seus dados e compartilhe seu link. | Créez votre compte, remplissez vos informations et partagez votre lien.
+Crear mi cuenta | Create my account | Criar minha conta | Créer mon compte
+Citas y reservas para negocios de belleza y bienestar | Appointments and booking for beauty and wellness businesses | Agendamentos e reservas para negócios de beleza e bem-estar | Rendez-vous et réservations pour la beauté et le bien-être
+¡Bienvenido! Inicia sesión para continuar. | Welcome! Log in to continue. | Boas-vindas! Entre para continuar. | Connectez-vous pour continuer.
+¿No tienes cuenta? | Don’t have an account? | Não tem conta? | Pas encore de compte ?
+Crear cuenta | Create account | Criar conta | Créer un compte
+Crea tu cuenta y abre tu página de citas. | Create your account and booking page. | Crie sua conta e abra sua página. | Créez votre compte et votre page.
+¿Ya tienes cuenta? | Already have an account? | Já tem conta? | Déjà un compte ?
+Mínimo 8 caracteres. Guárdala bien: por ahora no se puede recuperar por correo. | At least 8 characters. Keep it safe: for now it can’t be recovered by email. | Mínimo de 8 caracteres. Guarde bem: por enquanto não dá para recuperar por e-mail. | 8 caractères minimum. Gardez-le bien : pour l’instant il ne peut pas être récupéré par e-mail.
+Tu correo | Your email | Seu e-mail | Votre e-mail
+Ver contraseña | Show password | Ver senha | Voir le mot de passe
+Correo electrónico | Email | E-mail | E-mail
+Escribe un correo válido, como tu@correo.com. | Enter a valid email, like you@email.com. | Digite um e-mail válido, como voce@email.com. | Saisissez un e-mail valide, comme vous@email.com.
+Escribe tu contraseña. | Enter your password. | Digite sua senha. | Saisissez votre mot de passe.
+Ya hay una cuenta con ese correo. | There’s already an account with that email. | Já existe uma conta com esse e-mail. | Un compte existe déjà avec cet e-mail.
+# --- Idioma y arranque
+Idioma | Language | Idioma | Langue
+Cambiar idioma | Change language | Mudar idioma | Changer de langue
+Automático | Automatic | Automático | Automatique
+Según tu país | Based on your country | De acordo com seu país | Selon votre pays
+{} se elige según tu país: {} | {} is chosen from your country: {} | {} é escolhido pelo seu país: {} | {} est choisi selon votre pays : {}
+Las fechas, las horas y los precios también se acomodan a tu país. Lo que tú escribes (nombres, servicios y descripciones) se queda como lo pusiste. | Dates, times and prices also follow your country. What you write (names, services and descriptions) stays the way you wrote it. | Datas, horas e preços também seguem seu país. O que você escreve (nomes, serviços e descrições) fica como você colocou. | Les dates, heures et prix suivent aussi votre pays. Ce que vous écrivez (noms, services et descriptions) reste tel quel.
+Tus clientes ven tu página en el idioma de su país, y también pueden cambiarlo. | Your clients see your page in their country’s language, and they can change it too. | Seus clientes veem sua página no idioma do país deles e também podem mudar. | Vos clients voient votre page dans la langue de leur pays et peuvent aussi la changer.
+Cargando… | Loading… | Carregando… | Chargement…
+Cargando | Loading | Carregando | Chargement
+Cargando de nuevo… | Loading again… | Carregando de novo… | Nouveau chargement…
+Reintentar | Retry | Tentar de novo | Réessayer
+Intentar de nuevo | Try again | Tentar de novo | Réessayer
+Algo falló al abrir. | Something went wrong while opening. | Algo falhou ao abrir. | Un problème est survenu à l’ouverture.
+Está tardando más de lo normal. | This is taking longer than usual. | Está demorando mais que o normal. | C’est plus long que d’habitude.
+Sin señal. Ves lo último que se guardó. | No signal. You’re seeing the last saved data. | Sem sinal. Você está vendo os últimos dados salvos. | Pas de réseau. Vous voyez les dernières données enregistrées.
+Sin señal. Seguimos intentando… | No signal. Still trying… | Sem sinal. Continuamos tentando… | Pas de réseau. Nouvelle tentative…
+No se pudo actualizar. Ves lo último que se guardó. | Couldn’t update. You’re seeing the last saved data. | Não foi possível atualizar. Você está vendo os últimos dados salvos. | Mise à jour impossible. Vous voyez les dernières données enregistrées.
+No pudimos conectar. Seguimos intentando… | We couldn’t connect. Still trying… | Não conseguimos conectar. Continuamos tentando… | Connexion impossible. Nouvelle tentative…
+Actualizando tu agenda… | Updating your calendar… | Atualizando sua agenda… | Mise à jour de votre agenda…
+# --- Estados y días
+Por confirmar | To confirm | A confirmar | À confirmer
+Confirmada | Confirmed | Confirmada | Confirmé
+Terminada | Completed | Concluída | Terminé
+Cancelada | Cancelled | Cancelada | Annulé
+No asistió | No-show | Não compareceu | Absent
+No asististe | You didn’t attend | Você não compareceu | Vous n’êtes pas venu
+Domingo | Sunday | Domingo | Dimanche
+Lunes | Monday | Segunda | Lundi
+Martes | Tuesday | Terça | Mardi
+Miércoles | Wednesday | Quarta | Mercredi
+Jueves | Thursday | Quinta | Jeudi
+Viernes | Friday | Sexta | Vendredi
+Sábado | Saturday | Sábado | Samedi
+Dom | Sun | Dom | Dim
+Lun | Mon | Seg | Lun
+Mar | Tue | Ter | Mar
+Mié | Wed | Qua | Mer
+Jue | Thu | Qui | Jeu
+Vie | Fri | Sex | Ven
+Sáb | Sat | Sáb | Sam
+{d} a {d} | {} to {} | {} a {} | {} au {}
+{t} a {t} | {} to {} | {} às {} | {} à {}
+a | to | às | à
+o | or | ou | ou
+Gratis | Free | Grátis | Gratuit
+# --- Panel: secciones
+Reservas | Bookings | Reservas | Réservations
+Diseños | Designs | Modelos | Modèles
+Clientes | Clients | Clientes | Clients
+Menú | Menu | Menu | Menu
+Agenda | Calendar | Agenda | Agenda
+Estadísticas | Statistics | Estatísticas | Statistiques
+Tu negocio | Your business | Seu negócio | Votre commerce
+Servicios | Services | Serviços | Services
+Horario | Hours | Horário | Horaires
+Días libres | Days off | Folgas | Jours de congé
+Reglas de reserva | Booking rules | Regras de reserva | Règles
+Tarjeta de lealtad | Loyalty card | Cartão fidelidade | Carte de fidélité
+Información | Information | Informações | Informations
+Tu página | Your page | Sua página | Votre page
+Mi página | My page | Minha página | Ma page
+Fotos | Photos | Fotos | Photos
+Foto | Photo | Foto | Photo
+Tu cuenta | Your account | Sua conta | Votre compte
+Nueva cita | New appointment | Novo agendamento | Nouveau rendez-vous
+Ayuda | Help | Ajuda | Aide
+Secciones | Sections | Seções | Sections
+Volver | Back | Voltar | Retour
+Cerrar | Close | Fechar | Fermer
+Guardar | Save | Salvar | Enregistrer
+Guardado | Saved | Salvo | Enregistré
+Cancelar | Cancel | Cancelar | Annuler
+Eliminar | Delete | Excluir | Supprimer
+Quitar | Remove | Remover | Retirer
+Buscar | Search | Buscar | Rechercher
+Más | More | Mais | Plus
+Otro | Other | Outro | Autre
+Bloqueada | Locked | Bloqueada | Verrouillé
+Inicio | Home | Início | Accueil
+# --- Guía
+Información de tu negocio | Your business information | Informações do seu negócio | Informations de votre commerce
+Nombre, teléfono y dirección | Name, phone and address | Nome, telefone e endereço | Nom, téléphone et adresse
+Agrega tus servicios | Add your services | Adicione seus serviços | Ajoutez vos services
+{#} servicio en tu página | {} service on your page | {} serviço na sua página | {} service sur votre page
+{#} servicios en tu página | {} services on your page | {} serviços na sua página | {} services sur votre page
+Qué ofreces, cuánto dura y cuánto cuesta | What you offer, how long it takes and what it costs | O que você oferece, quanto dura e quanto custa | Ce que vous proposez, la durée et le prix
+Marca tu horario | Set your hours | Defina seu horário | Indiquez vos horaires
+Abres {#} día a la semana | You open {} day a week | Você abre {} dia por semana | Vous ouvrez {} jour par semaine
+Abres {#} días a la semana | You open {} days a week | Você abre {} dias por semana | Vous ouvrez {} jours par semaine
+Los días y las horas que atiendes | The days and hours you work | Os dias e horas em que atende | Vos jours et heures de travail
+Los días y horas que atiendes | The days and hours you work | Os dias e horas em que atende | Vos jours et heures de travail
+Diseña tu página | Design your page | Crie o visual da página | Personnalisez votre page
+Elige cómo la verán tus clientes | Choose how your clients will see it | Escolha como seus clientes vão ver | Choisissez ce que verront vos clients
+Define tus reglas | Set your rules | Defina suas regras | Fixez vos règles
+Las citas se confirman solas | Appointments confirm themselves | Os agendamentos se confirmam sozinhos | Les rendez-vous se confirment tout seuls
+Tú confirmas cada cita | You confirm each appointment | Você confirma cada agendamento | Vous confirmez chaque rendez-vous
+Anticipación, cambios y cancelaciones | Notice, changes and cancellations | Antecedência, mudanças e cancelamentos | Délais, modifications et annulations
+Anticipación y cancelaciones | Notice and cancellations | Antecedência e cancelamentos | Délais et annulations
+Activa tu link | Activate your link | Ative seu link | Activez votre lien
+Tu página se abre y empiezas a recibir reservas | Your page opens and you start taking bookings | Sua página abre e você começa a receber reservas | Votre page s’ouvre et vous recevez des réservations
+Listo | Done | Pronto | Terminé
+Pendiente | Pending | Pendente | En attente
+Paso {#}: {}. {} | Step {}: {}. {} | Passo {}: {}. {} | Étape {} : {}. {}
+Prepara tu página | Set up your page | Prepare sua página | Préparez votre page
+{#} de {#} pasos listos | {} of {} steps done | {} de {} passos prontos | {} étapes sur {} terminées
+{#} de {#} pasos listos. Sigue: {} | {} of {} steps done. Next: {} | {} de {} passos prontos. Próximo: {} | {} étapes sur {} terminées. Ensuite : {}
+Copiar link | Copy link | Copiar link | Copier le lien
+Compartir link | Share link | Compartilhar link | Partager le lien
+Link copiado | Link copied | Link copiado | Lien copié
+Copia tu link: | Copy your link: | Copie seu link: | Copiez votre lien :
+Recibiendo reservas | Taking bookings | Recebendo reservas | Réservations ouvertes
+Todavía no puedes usar esta sección | You can’t use this section yet | Você ainda não pode usar esta seção | Vous ne pouvez pas encore utiliser cette section
+Termina de configurar tu negocio y se abre sola | Finish setting up your business and it opens by itself | Termine de configurar seu negócio e ela abre sozinha | Terminez la configuration et elle s’ouvrira toute seule
+Agrega primero la información de tu negocio | Add your business information first | Adicione primeiro as informações do seu negócio | Ajoutez d’abord les informations de votre commerce
+Seguir configurando | Continue setup | Continuar configurando | Continuer la configuration
+Agregar mi negocio | Add my business | Adicionar meu negócio | Ajouter mon commerce
+# --- Agenda
+Notificaciones | Notifications | Notificações | Notifications
+Notificaciones, {#} sin leer | Notifications, {} unread | Notificações, {} não lidas | Notifications, {} non lues
+En este momento | Right now | Neste momento | En ce moment
+En {#} min | In {} min | Em {} min | Dans {} min
+Hoy | Today | Hoje | Aujourd’hui
+Mañana | Tomorrow | Amanhã | Demain
+Atendiendo | In progress | Em atendimento | En cours
+Tu próxima cita | Your next appointment | Seu próximo atendimento | Votre prochain rendez-vous
+Citas de hoy | Today’s appointments | Atendimentos de hoje | Rendez-vous du jour
+Terminadas | Completed | Concluídos | Terminés
+Valor del día | Day’s value | Valor do dia | Valeur du jour
+Semana | Week | Semana | Semaine
+Semana anterior | Previous week | Semana anterior | Semaine précédente
+Semana siguiente | Next week | Próxima semana | Semaine suivante
+{}, con citas | {}, with appointments | {}, com atendimentos | {}, avec rendez-vous
+{#} cita | {} appointment | {} atendimento | {} rendez-vous
+{#} citas | {} appointments | {} atendimentos | {} rendez-vous
+{#} cita · {} | {} appointment · {} | {} atendimento · {} | {} rendez-vous · {}
+{#} citas · {} | {} appointments · {} | {} atendimentos · {} | {} rendez-vous · {}
+{#} falta | {} no-show | {} falta | {} absence
+{#} faltas | {} no-shows | {} faltas | {} absences
+Hola {}, te escribo de {}. | Hi {}, I’m writing from {}. | Olá {}, escrevo do {}. | Bonjour {}, je vous écris de la part de {}.
+Hola {}, te escribo. | Hi {}, I’m writing to you. | Olá {}, estou te escrevendo. | Bonjour {}, je vous écris.
+Escribir a {} por WhatsApp | Message {} on WhatsApp | Escrever para {} no WhatsApp | Écrire à {} sur WhatsApp
+# --- Diseños
+En uso | In use | Em uso | Utilisé
+{}, diseño {} | {}, {} design | {}, modelo {} | {}, modèle {}
+{}, diseño {}, en uso | {}, {} design, in use | {}, modelo {}, em uso | {}, modèle {}, utilisé
+Ver en pantalla completa | View full screen | Ver em tela cheia | Voir en plein écran
+Vista previa del diseño {} | Preview of the {} design | Prévia do modelo {} | Aperçu du modèle {}
+Esta portada lleva {#} fotos. Pon las tuyas en Menú, Fotos. | This cover uses {} photos. Add yours in Menu, Photos. | Esta capa usa {} fotos. Coloque as suas em Menu, Fotos. | Cette couverture utilise {} photos. Ajoutez les vôtres dans Menu, Photos.
+Las fotos son de muestra. Pon las tuyas en Menú, Fotos. | These are sample photos. Add yours in Menu, Photos. | As fotos são de exemplo. Coloque as suas em Menu, Fotos. | Ce sont des photos d’exemple. Ajoutez les vôtres dans Menu, Photos.
+Ya lo estás usando | You’re already using it | Você já está usando | Vous l’utilisez déjà
+Usar este diseño | Use this design | Usar este modelo | Utiliser ce modèle
+Tu página ahora usa {} | Your page now uses {} | Sua página agora usa {} | Votre page utilise maintenant {}
+Tu página ahora usa un diseño de {} | Your page now uses a {} design | Sua página agora usa um modelo de {} | Votre page utilise maintenant un modèle {}
+Diseño | Design | Modelo | Modèle
+Sin elegir | Not chosen | Sem escolher | Non choisi
+Placa | Plaque | Placa | Plaque
+Bloques | Blocks | Blocos | Blocs
+Caballero | Gentleman | Cavalheiro | Gentleman
+Retrato | Portrait | Retrato | Portrait
+Estampado | Print | Estampado | Imprimé
+Catálogo de looks | Lookbook | Catálogo de looks | Catalogue de looks
+Esmaltes | Polishes | Esmaltes | Vernis
+Dos manos | Two hands | Duas mãos | Deux mains
+Catálogo | Catalog | Catálogo | Catalogue
+Guía | Guide | Guia | Guide
+Cítrico | Citrus | Cítrico | Agrumes
+Ventanal | Big window | Janelão | Baie vitrée
+Orgánico | Organic | Orgânico | Organique
+Baños | Baths | Banhos | Bains
+Consultorio | Clinic | Consultório | Cabinet
+Buscador | Finder | Buscador | Recherche
+Carta | Letter | Carta | Lettre
+Emblema | Emblem | Emblema | Emblème
+Noche | Night | Noite | Nuit
+Rojo y rosa | Red and pink | Vermelho e rosa | Rouge et rose
+Tablero | Board | Painel | Tableau
+Golpe | Punch | Golpe | Coup
+Estudio | Studio | Estúdio | Studio
+Tierra | Earth | Terra | Terre
+Escuela | School | Escola | École
+Retratos | Portraits | Retratos | Portraits
+Parque | Park | Parque | Parc
+Veterinaria | Vet | Veterinária | Vétérinaire
+Belleza | Beauty | Beleza | Beauté
+Barbería | Barbershop | Barbearia | Barbier
+Estética | Aesthetics | Estética | Esthétique
+Spa y masajes | Spa & massage | Spa e massagens | Spa et massages
+Salud | Health | Saúde | Santé
+Uñas | Nails | Unhas | Ongles
+Tatuajes | Tattoos | Tatuagens | Tatouages
+Entrenamiento | Training | Treino | Entraînement
+Clases | Classes | Aulas | Cours
+Mascotas | Pets | Pets | Animaux
+Gimnasio | Gym | Academia | Salle de sport
+Dentista | Dentist | Dentista | Dentiste
+# --- Clientes y lealtad
+Haz que siempre regresen | Keep them coming back | Faça com que sempre voltem | Faites-les revenir à chaque fois
+Se guardan solos cuando reservan, y también puedes agregarlos tú | They’re saved when they book, and you can add them yourself too | São salvos sozinhos quando reservam, e você também pode adicioná-los | Ils s’enregistrent quand ils réservent, et vous pouvez aussi les ajouter
+Crear cliente | Add client | Criar cliente | Créer un client
+Buscar clientes | Search clients | Buscar clientes | Rechercher des clients
+Ordenar | Sort | Ordenar | Trier
+Más recientes | Most recent | Mais recentes | Plus récents
+Nombre (A-Z) | Name (A-Z) | Nome (A-Z) | Nom (A-Z)
+Más gastado | Highest spend | Quem mais gastou | Plus dépensé
+Más citas | Most appointments | Mais atendimentos | Plus de rendez-vous
+Nombre | Name | Nome | Nom
+Teléfono | Phone | Telefone | Téléphone
+Citas | Appointments | Atendimentos | Rendez-vous
+Gastado | Spent | Gasto | Dépensé
+Lealtad | Loyalty | Fidelidade | Fidélité
+Sin resultados | No results | Sem resultados | Aucun résultat
+No hay clientes que coincidan con “{}”. | No clients match “{}”. | Nenhum cliente corresponde a “{}”. | Aucun client ne correspond à « {} ».
+Premio listo | Reward ready | Prêmio pronto | Récompense prête
+Cliente | Client | Cliente | Client
+Este cliente ya no existe | This client no longer exists | Este cliente não existe mais | Ce client n’existe plus
+Puede que lo hayas borrado. | You may have deleted it. | Talvez você o tenha excluído. | Vous l’avez peut-être supprimé.
+Desde {} | Since {} | Desde {} | Depuis le {}
+Escribir por WhatsApp | Message on WhatsApp | Escrever no WhatsApp | Écrire sur WhatsApp
+Agregar información de contacto | Add contact information | Adicionar informações de contato | Ajouter les coordonnées
+Cambiar nota | Edit note | Mudar nota | Modifier la note
+Agregar nota | Add note | Adicionar nota | Ajouter une note
+Agendar la primera cita | Book the first appointment | Agendar o primeiro atendimento | Prendre le premier rendez-vous
+Información de contacto | Contact information | Informações de contato | Coordonnées
+Nota | Note | Nota | Note
+Más opciones | More options | Mais opções | Plus d’options
+Editar cliente | Edit client | Editar cliente | Modifier le client
+Eliminar cliente | Delete client | Excluir cliente | Supprimer le client
+Cliente nuevo | New client | Novo cliente | Nouveau client
+Ver cliente | View client | Ver cliente | Voir le client
+Solo la ves tú | Only you see it | Só você vê | Vous seul la voyez
+¿Eliminar este cliente? | Delete this client? | Excluir este cliente? | Supprimer ce client ?
+Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda. | Their contact details and notes are deleted. Their appointments stay in your calendar. | Os dados de contato e notas são apagados. Os atendimentos continuam na agenda. | Ses coordonnées et notes sont supprimées. Ses rendez-vous restent dans votre agenda.
+Cliente guardado | Client saved | Cliente salvo | Client enregistré
+Escribe el nombre. | Enter the name. | Digite o nome. | Saisissez le nom.
+Un peinado de cortesía | A free hairstyle | Um penteado de cortesia | Une coiffure offerte
+Un tratamiento capilar de cortesía | A free hair treatment | Um tratamento capilar de cortesia | Un soin capillaire offert
+Una hidratación de cortesía | A free hydration treatment | Uma hidratação de cortesia | Une hydratation offerte
+Un corte de cortesía | A free haircut | Um corte de cortesia | Une coupe offerte
+Un arreglo de barba de cortesía | A free beard trim | Uma barba de cortesia | Une taille de barbe offerte
+Una bebida de cortesía | A free drink | Uma bebida de cortesia | Une boisson offerte
+Una limpieza facial de cortesía | A free facial | Uma limpeza de pele de cortesia | Un nettoyage du visage offert
+Una mascarilla de cortesía | A free face mask | Uma máscara facial de cortesia | Un masque offert
+Un diseño de ceja de cortesía | Free brow shaping | Um design de sobrancelha de cortesia | Une épilation des sourcils offerte
+15 minutos más de masaje | 15 extra minutes of massage | 15 minutos a mais de massagem | 15 minutes de massage en plus
+Una exfoliación de cortesía | A free scrub | Uma esfoliação de cortesia | Un gommage offert
+Aromaterapia de cortesía | Free aromatherapy | Aromaterapia de cortesia | Aromathérapie offerte
+Una revisión de cortesía | A free check-up | Uma revisão de cortesia | Un contrôle offert
+Una consulta de seguimiento de cortesía | A free follow-up visit | Um retorno de cortesia | Une consultation de suivi offerte
+Un diseño de uñas de cortesía | Free nail art | Uma nail art de cortesia | Un nail art offert
+Un esmaltado de cortesía | A free polish | Uma esmaltação de cortesia | Une pose de vernis offerte
+Un retiro de cortesía | A free removal | Uma remoção de cortesia | Une dépose offerte
+Un retoque de cortesía | A free touch-up | Um retoque de cortesia | Une retouche offerte
+Un tatuaje mini de cortesía | A free mini tattoo | Uma mini tatuagem de cortesia | Un mini tatouage offert
+Una crema de cuidado de regalo | A free aftercare cream | Um creme de cuidado de presente | Une crème de soin offerte
+Una sesión de cortesía | A free session | Uma sessão de cortesia | Une séance offerte
+Un pase para un amigo | A guest pass for a friend | Um passe para um amigo | Un pass pour un ami
+Una evaluación física de cortesía | A free fitness assessment | Uma avaliação física de cortesia | Un bilan physique offert
+Una clase de cortesía | A free class | Uma aula de cortesia | Un cours offert
+Un baño de cortesía | A free bath | Um banho de cortesia | Un bain offert
+Un corte de uñas de cortesía | A free nail trim | Um corte de unhas de cortesia | Une coupe de griffes offerte
+Un moño o pañuelo de regalo | A free bow or bandana | Um laço ou bandana de presente | Un nœud ou bandana offert
+Un servicio de cortesía | A free service | Um serviço de cortesia | Un service offert
+Un regalo sorpresa | A surprise gift | Um presente surpresa | Un cadeau surprise
+{#}% de descuento | {}% off | {}% de desconto | {} % de réduction
+{#} visita | {} visit | {} visita | {} visite
+{#} visitas | {} visits | {} visitas | {} visites
+{#} de {#} visitas | {} of {} visits | {} de {} visitas | {} visites sur {}
+{#} visitas: {} | {} visits: {} | {} visitas: {} | {} visites : {}
+{#} de {#} | {} of {} | {} de {} | {} sur {}
+Premia a los que siempre regresan | Reward those who keep coming back | Premie quem sempre volta | Récompensez vos fidèles
+Tu cortesía | Your gift | Sua cortesia | Votre cadeau
+Hola {}, ya completaste tu tarjeta de lealtad en {}. Tu premio: {}. Úsalo en tu próxima visita. | Hi {}, you’ve completed your loyalty card at {}. Your reward: {}. Use it on your next visit. | Olá {}, você completou seu cartão fidelidade em {}. Seu prêmio: {}. Use na próxima visita. | Bonjour {}, votre carte de fidélité chez {} est complète. Votre récompense : {}. Profitez-en à votre prochaine visite.
+Hola {}, llevas {#} de {#} visitas en {}. Te falta 1 para tu premio: {}. | Hi {}, you have {} of {} visits at {}. Just 1 more for your reward: {}. | Olá {}, você tem {} de {} visitas em {}. Falta 1 para seu prêmio: {}. | Bonjour {}, vous avez {} visites sur {} chez {}. Plus qu’une pour votre récompense : {}.
+Hola {}, llevas {#} de {#} visitas en {}. Te faltan {#} para tu premio: {}. | Hi {}, you have {} of {} visits at {}. {} more for your reward: {}. | Olá {}, você tem {} de {} visitas em {}. Faltam {} para seu prêmio: {}. | Bonjour {}, vous avez {} visites sur {} chez {}. Encore {} pour votre récompense : {}.
+Ya ganó su premio | They’ve earned their reward | Já ganhou o prêmio | Récompense gagnée
+Le falta 1 visita para su premio | 1 visit left to their reward | Falta 1 visita para o prêmio | Plus qu’une visite avant la récompense
+Le faltan {#} visitas para su premio | {} visits left to their reward | Faltam {} visitas para o prêmio | Encore {} visites avant la récompense
+{}. Lleva {#} premio entregado | {}. {} reward given | {}. {} prêmio entregue | {}. {} récompense remise
+{}. Lleva {#} premios entregados | {}. {} rewards given | {}. {} prêmios entregues | {}. {} récompenses remises
+Entregar premio | Give reward | Entregar prêmio | Remettre la récompense
+Avisarle | Let them know | Avisar | Prévenir
+Visita | Visit | Visita | Visite
+Quitar una visita | Remove a visit | Remover uma visita | Retirer une visite
+Visita agregada | Visit added | Visita adicionada | Visite ajoutée
+Visita quitada | Visit removed | Visita removida | Visite retirée
+¿Entregar el premio? | Give the reward? | Entregar o prêmio? | Remettre la récompense ?
+{} recibe: {}. Su tarjeta empieza otra vez. | {} gets: {}. Their card starts over. | {} recebe: {}. O cartão recomeça. | {} reçoit : {}. Sa carte repart à zéro.
+Entregar | Give | Entregar | Remettre
+Premio entregado | Reward given | Prêmio entregue | Récompense remise
+{} ya ganó: {} | {} has earned: {} | {} já ganhou: {} | {} a gagné : {}
+Terminada. Lleva {} de {} | Completed. {} of {} | Concluído. {} de {} | Terminé. {} sur {}
+Premio | Reward | Prêmio | Récompense
+Se gana con | Earned with | Ganha-se com | Gagnée avec
+Qué se gana | What they earn | O que se ganha | Ce qu’on gagne
+Un descuento | A discount | Um desconto | Une réduction
+Una cortesía | A freebie | Uma cortesia | Un cadeau
+Descuento | Discount | Desconto | Réduction
+Cortesía | Freebie | Cortesia | Cadeau
+Ideas para tu negocio | Ideas for your business | Ideias para seu negócio | Idées pour votre commerce
+Tarjeta activa | Card active | Cartão ativo | Carte active
+Cada cita que marcas como terminada suma una visita. Empieza a contar desde que la activas. | Each appointment you mark as completed adds a visit. It counts from when you activate it. | Cada atendimento marcado como concluído soma uma visita. Começa a contar quando você ativa. | Chaque rendez-vous marqué comme terminé ajoute une visite. Le compte démarre à l’activation.
+Guardar tarjeta | Save card | Salvar cartão | Enregistrer la carte
+Escribe qué le vas a regalar. | Enter what you’ll give them. | Escreva o que você vai dar. | Indiquez ce que vous offrez.
+Tarjeta activada | Card activated | Cartão ativado | Carte activée
+Tarjeta guardada, sin activar | Card saved, not active | Cartão salvo, sem ativar | Carte enregistrée, non activée
+# --- Menú
+Qué ofreces y cuánto cuesta | What you offer and what it costs | O que você oferece e quanto custa | Ce que vous proposez et à quel prix
+{#} servicio | {} service | {} serviço | {} service
+{#} servicios | {} services | {} serviços | {} services
+{#} foto | {} photo | {} foto | {} photo
+{#} fotos | {} photos | {} fotos | {} photos
+{#} periodo por venir | {} upcoming period | {} período a seguir | {} période à venir
+{#} periodos por venir | {} upcoming periods | {} períodos a seguir | {} périodes à venir
+Vacaciones y días de descanso | Vacations and rest days | Férias e dias de descanso | Vacances et jours de repos
+Información de negocio | Business information | Informações do negócio | Informations du commerce
+Contacto, dirección y link | Contact, address and link | Contato, endereço e link | Contact, adresse et lien
+Tu link y código QR | Your link and QR code | Seu link e QR code | Votre lien et code QR
+Tu local y tus resultados | Your place and your work | Seu espaço e seus resultados | Votre local et vos réalisations
+Informes y estadísticas | Reports and statistics | Relatórios e estatísticas | Rapports et statistiques
+Ingresos, citas y lo más pedido | Income, appointments and top services | Receita, atendimentos e o mais pedido | Revenus, rendez-vous et plus demandés
+Respuestas rápidas | Quick answers | Respostas rápidas | Réponses rapides
+# --- Información de negocio
+Cambiar foto de perfil | Change profile photo | Mudar foto de perfil | Changer la photo de profil
+Agregar foto de perfil | Add profile photo | Adicionar foto de perfil | Ajouter une photo de profil
+Quitar foto | Remove photo | Remover foto | Retirer la photo
+Foto de perfil del negocio | Business profile photo | Foto de perfil do negócio | Photo de profil du commerce
+Nombre del negocio | Business name | Nome do negócio | Nom du commerce
+Se muestra en tu página | Shown on your page | Aparece na sua página | Affiché sur votre page
+Tipo de negocio | Type of business | Tipo de negócio | Type de commerce
+Descripción (opcional) | Description (optional) | Descrição (opcional) | Description (facultatif)
+Tu link | Your link | Seu link | Votre lien
+Es solo tuyo y no cambia, aunque cambies el nombre del negocio | It’s only yours and never changes, even if you rename the business | É só seu e não muda, mesmo que você mude o nome do negócio | Il est à vous seul et ne change pas, même si vous renommez le commerce
+Se crea solo con el nombre de tu negocio. La clave del final es para que nadie más tenga uno igual | It’s created from your business name. The code at the end makes sure nobody else has the same one | É criado com o nome do seu negócio. O código no final garante que ninguém tenha um igual | Il est créé avec le nom de votre commerce. Le code final garantit que personne n’a le même
+Detalles de contacto | Contact details | Detalhes de contato | Coordonnées
+WhatsApp (opcional) | WhatsApp (optional) | WhatsApp (opcional) | WhatsApp (facultatif)
+Aparece en tu página para que te escriban | Shown on your page so people can message you | Aparece na sua página para que te escrevam | Affiché sur votre page pour qu’on vous écrive
+Instagram (opcional) | Instagram (optional) | Instagram (opcional) | Instagram (facultatif)
+Dirección del negocio | Business address | Endereço do negócio | Adresse du commerce
+Dirección (opcional) | Address (optional) | Endereço (opcional) | Adresse (facultatif)
+Escribe calle, número y colonia | Enter street, number and area | Digite rua, número e bairro | Saisissez rue, numéro et quartier
+Moneda y hora | Currency and time | Moeda e hora | Devise et heure
+Moneda | Currency | Moeda | Devise
+Zona horaria | Time zone | Fuso horário | Fuseau horaire
+Mover el punto | Move the pin | Mover o ponto | Déplacer le repère
+Lugar exacto marcado | Exact spot marked | Local exato marcado | Emplacement exact indiqué
+Ver en Google Maps | View on Google Maps | Ver no Google Maps | Voir sur Google Maps
+Quitar punto | Remove pin | Remover ponto | Retirer le repère
+Marcar lugar exacto | Mark exact spot | Marcar local exato | Indiquer l’emplacement exact
+Así tus clientes llegan justo a tu puerta | So your clients arrive right at your door | Assim seus clientes chegam direto à sua porta | Pour que vos clients arrivent devant votre porte
+Tu ubicación | Your location | Sua localização | Votre emplacement
+Calle, número, colonia y ciudad | Street, number, area and city | Rua, número, bairro e cidade | Rue, numéro, quartier et ville
+Buscar dirección | Search address | Buscar endereço | Rechercher l’adresse
+Usar mi ubicación | Use my location | Usar minha localização | Utiliser ma position
+Mueve el mapa hasta que la punta quede en la entrada de tu local | Move the map until the tip is at your entrance | Mova o mapa até a ponta ficar na entrada do seu espaço | Déplacez la carte jusqu’à ce que la pointe soit à votre entrée
+Usar este punto | Use this spot | Usar este ponto | Utiliser ce point
+Escribe tu dirección | Enter your address | Digite seu endereço | Saisissez votre adresse
+No encontramos esa dirección. Busca tu colonia y mueve el mapa. | We couldn’t find that address. Search your area and move the map. | Não encontramos esse endereço. Busque seu bairro e mova o mapa. | Adresse introuvable. Cherchez votre quartier et déplacez la carte.
+No se pudo buscar. Mueve el mapa hasta tu local. | Search failed. Move the map to your place. | Não foi possível buscar. Mova o mapa até seu espaço. | Recherche impossible. Déplacez la carte jusqu’à votre local.
+Tu celular no comparte la ubicación | Your phone isn’t sharing its location | Seu celular não compartilha a localização | Votre téléphone ne partage pas sa position
+Permite la ubicación en tu celular, o mueve el mapa a mano | Allow location on your phone, or move the map by hand | Permita a localização no celular ou mova o mapa manualmente | Autorisez la localisation ou déplacez la carte à la main
+Acércate más, hasta ver tu calle | Zoom in until you see your street | Aproxime mais, até ver sua rua | Zoomez jusqu’à voir votre rue
+Ubicación marcada | Location marked | Localização marcada | Emplacement indiqué
+¿Quitar el punto? | Remove the pin? | Remover o ponto? | Retirer le repère ?
+Tus clientes verán el mapa según la dirección que escribiste. | Your clients will see the map based on the address you entered. | Seus clientes verão o mapa conforme o endereço que você digitou. | Vos clients verront la carte selon l’adresse saisie.
+Primero ponle nombre a tu negocio | Give your business a name first | Primeiro dê um nome ao seu negócio | Donnez d’abord un nom à votre commerce
+Escribe el nombre de tu negocio. | Enter your business name. | Digite o nome do seu negócio. | Saisissez le nom de votre commerce.
+Revisa el número de teléfono. | Check the phone number. | Confira o número de telefone. | Vérifiez le numéro de téléphone.
+Escribe solo tu usuario de Instagram. | Enter only your Instagram username. | Digite só seu usuário do Instagram. | Saisissez seulement votre identifiant Instagram.
+Guardado. Cambiaste la dirección: revisa también el punto en el mapa | Saved. You changed the address: check the map pin too | Salvo. Você mudou o endereço: confira também o ponto no mapa | Enregistré. Adresse modifiée : vérifiez aussi le repère sur la carte
+Datos guardados | Details saved | Dados salvos | Informations enregistrées
+Código de país | Country code | Código do país | Indicatif du pays
+Número | Number | Número | Numéro
+# --- Fotos y álbum
+Llegaste al máximo de {#} fotos. | You’ve reached the {} photo limit. | Você chegou ao máximo de {} fotos. | Vous avez atteint le maximum de {} photos.
+Subir mis fotos | Upload my photos | Enviar minhas fotos | Importer mes photos
+Usar de portada | Use as cover | Usar como capa | Mettre en couverture
+Portada | Cover | Capa | Couverture
+Foto {#} | Photo {} | Foto {} | Photo {}
+Editar foto {#} | Edit photo {} | Editar foto {} | Modifier la photo {}
+Quitar foto {#} | Remove photo {} | Remover foto {} | Retirer la photo {}
+Foto {#} de {} | {2} photo {1} | Foto {} de {} | Photo {} de {}
+La primera es tu portada y las demás salen en la galería. Toca el lápiz para editarlas. | The first is your cover and the rest appear in the gallery. Tap the pencil to edit them. | A primeira é sua capa e as outras aparecem na galeria. Toque no lápis para editar. | La première est votre couverture, les autres vont dans la galerie. Touchez le crayon pour les modifier.
+Pon fotos en tu página | Add photos to your page | Coloque fotos na sua página | Ajoutez des photos à votre page
+Sube las tuyas o escoge del álbum y edítalas a tu gusto | Upload yours or pick from the album and edit them your way | Envie as suas ou escolha do álbum e edite do seu jeito | Importez les vôtres ou choisissez dans l’album et modifiez-les
+Álbum de {} | {} album | Álbum de {} | Album {}
+Álbum de fotos | Photo album | Álbum de fotos | Album photo
+Escoge una foto y edítala a tu gusto | Pick a photo and edit it your way | Escolha uma foto e edite do seu jeito | Choisissez une photo et modifiez-la à votre goût
+Foto guardada | Photo saved | Foto salva | Photo enregistrée
+Fotos guardadas | Photos saved | Fotos salvas | Photos enregistrées
+¿Quitar esta foto? | Remove this photo? | Remover esta foto? | Retirer cette photo ?
+Dejará de verse en tu página. | It will no longer show on your page. | Ela deixará de aparecer na sua página. | Elle n’apparaîtra plus sur votre page.
+No se pudo abrir esa foto. Prueba con JPG o PNG. | Couldn’t open that photo. Try JPG or PNG. | Não foi possível abrir essa foto. Tente JPG ou PNG. | Impossible d’ouvrir cette photo. Essayez JPG ou PNG.
+Algunas fotos no se pudieron abrir. Prueba con JPG o PNG. | Some photos couldn’t be opened. Try JPG or PNG. | Algumas fotos não puderam ser abertas. Tente JPG ou PNG. | Certaines photos n’ont pas pu être ouvertes. Essayez JPG ou PNG.
+No pudimos abrir esa imagen. Prueba con JPG o PNG. | We couldn’t open that image. Try JPG or PNG. | Não conseguimos abrir essa imagem. Tente JPG ou PNG. | Impossible d’ouvrir cette image. Essayez JPG ou PNG.
+No se pudo guardar la foto. Inténtalo de nuevo. | Couldn’t save the photo. Try again. | Não foi possível salvar a foto. Tente de novo. | Impossible d’enregistrer la photo. Réessayez.
+Original | Original | Original | Original
+Cálido | Warm | Quente | Chaud
+Frío | Cool | Frio | Froid
+Intenso | Vivid | Intenso | Intense
+Suave | Soft | Suave | Doux
+Elegante | Elegant | Elegante | Élégant
+Blanco y negro | Black & white | Preto e branco | Noir et blanc
+Antiguo | Vintage | Antigo | Rétro
+Cuadrada | Square | Quadrada | Carré
+Vertical | Portrait | Vertical | Vertical
+Horizontal | Landscape | Horizontal | Horizontal
+Moderna | Modern | Moderna | Moderne
+Clásica | Classic | Clássica | Classique
+Fuerte | Bold | Forte | Gras
+Blanco | White | Branco | Blanc
+Negro | Black | Preto | Noir
+Dorado | Gold | Dourado | Doré
+Rosa | Pink | Rosa | Rose
+Morado | Purple | Roxo | Violet
+Acercar | Zoom | Zoom | Zoom
+Girar | Rotate | Girar | Pivoter
+Voltear | Flip | Espelhar | Retourner
+Luz | Light | Luz | Lumière
+Contraste | Contrast | Contraste | Contraste
+Color | Color | Cor | Couleur
+Calidez | Warmth | Calor | Chaleur
+Tamaño | Size | Tamanho | Taille
+Escribe algo (opcional) | Write something (optional) | Escreva algo (opcional) | Écrivez quelque chose (facultatif)
+Arrastra el texto sobre la foto para acomodarlo | Drag the text over the photo to place it | Arraste o texto sobre a foto para posicionar | Faites glisser le texte sur la photo pour le placer
+Editar foto | Edit photo | Editar foto | Modifier la photo
+Tu foto | Your photo | Sua foto | Votre photo
+Encuadre | Crop | Enquadrar | Cadrage
+Filtros | Filters | Filtros | Filtres
+Ajustes | Adjust | Ajustes | Réglages
+Texto | Text | Texto | Texte
+Empezar de nuevo | Start over | Começar de novo | Recommencer
+Usar foto | Use photo | Usar foto | Utiliser
+# --- Servicios, horario, libres, reglas
+Oculto | Hidden | Oculto | Masqué
+Activo | Active | Ativo | Actif
+Agregar servicio | Add service | Adicionar serviço | Ajouter un service
+Agrega tu primer servicio | Add your first service | Adicione seu primeiro serviço | Ajoutez votre premier service
+Ponle precio y duración, y empieza a recibir reservas | Set a price and duration, and start taking bookings | Defina preço e duração e comece a receber reservas | Fixez un prix et une durée, et recevez des réservations
+Estado del servicio | Service status | Status do serviço | État du service
+Editar servicio | Edit service | Editar serviço | Modifier le service
+Agregar foto | Add photo | Adicionar foto | Ajouter une photo
+Agregar descripción | Add description | Adicionar descrição | Ajouter une description
+Descripción | Description | Descrição | Description
+Duración | Duration | Duração | Durée
+Duración: {} | Duration: {} | Duração: {} | Durée : {}
+Descanso después | Break after | Intervalo depois | Pause après
+Ninguno | None | Nenhum | Aucune
+Eliminar servicio | Delete service | Excluir serviço | Supprimer le service
+Foto del servicio | Service photo | Foto do serviço | Photo du service
+Precio | Price | Preço | Prix
+Tiempo | Time | Tempo | Durée
+¿Eliminar este servicio? | Delete this service? | Excluir este serviço? | Supprimer ce service ?
+Las citas que ya tienes no se borran. | Your existing appointments are not deleted. | Os agendamentos que você já tem não são apagados. | Vos rendez-vous existants ne sont pas supprimés.
+Escribe el nombre del servicio. | Enter the service name. | Digite o nome do serviço. | Saisissez le nom du service.
+El precio debe ser un número. | The price must be a number. | O preço deve ser um número. | Le prix doit être un nombre.
+Servicio guardado | Service saved | Serviço salvo | Service enregistré
+Servicio eliminado | Service deleted | Serviço excluído | Service supprimé
+Para la hora de comida agrega un segundo turno, por ejemplo de 9:00 a 14:00 y de 16:00 a 19:00. | For a lunch break, add a second shift, for example 9:00 to 14:00 and 16:00 to 19:00. | Para o almoço, adicione um segundo turno, por exemplo das 9:00 às 14:00 e das 16:00 às 19:00. | Pour la pause déjeuner, ajoutez un second créneau, par exemple de 9:00 à 14:00 et de 16:00 à 19:00.
+Guardar horario | Save hours | Salvar horário | Enregistrer les horaires
+Quitar turno | Remove shift | Remover turno | Retirer le créneau
+Agregar otro turno el {} | Add another shift on {} | Adicionar outro turno em {} | Ajouter un créneau le {}
+{d}, abre | {}, opens | {}, abre | {}, ouverture
+{d}, cierra | {}, closes | {}, fecha | {}, fermeture
+Copiar a los demás días abiertos | Copy to the other open days | Copiar para os outros dias abertos | Copier sur les autres jours ouverts
+Horario copiado | Hours copied | Horário copiado | Horaires copiés
+Ya no cabe otro turno ese día. | No more shifts fit that day. | Não cabe outro turno nesse dia. | Impossible d’ajouter un créneau ce jour-là.
+Abre al menos un día. | Open at least one day. | Abra pelo menos um dia. | Ouvrez au moins un jour.
+{d}: la hora de cierre debe ser después de la de apertura. | {}: closing time must be after opening time. | {}: o fechamento deve ser depois da abertura. | {} : la fermeture doit être après l’ouverture.
+Horario guardado | Hours saved | Horário salvo | Horaires enregistrés
+Desde | From | De | Du
+Hasta | Until | Até | Au
+Motivo (solo lo ves tú) | Reason (only you see it) | Motivo (só você vê) | Motif (visible par vous seul)
+{} al {} | {} to {} | {} a {} | {} au {}
+Cerrado | Closed | Fechado | Fermé
+Bloqueados | Blocked | Bloqueados | Bloqués
+Cierra tu agenda cuando no vas a atender. Las citas que ya tenías no se cancelan. | Close your calendar when you won’t be working. Existing appointments are not cancelled. | Feche sua agenda quando não for atender. Os agendamentos existentes não são cancelados. | Fermez votre agenda quand vous ne travaillez pas. Les rendez-vous existants ne sont pas annulés.
+Bloquear estos días | Block these days | Bloquear estes dias | Bloquer ces jours
+La fecha final debe ser igual o después de la inicial. | The end date must be the same as or after the start date. | A data final deve ser igual ou depois da inicial. | La date de fin doit être égale ou postérieure à celle de début.
+Días bloqueados | Days blocked | Dias bloqueados | Jours bloqués
+Al reservar | When booking | Ao reservar | À la réservation
+Cuando alguien reserva | When someone books | Quando alguém reserva | Quand quelqu’un réserve
+Se confirma sola | It confirms itself | Confirma sozinha | Confirmation automatique
+Yo confirmo cada cita | I confirm each appointment | Eu confirmo cada agendamento | Je confirme chaque rendez-vous
+Anticipación mínima | Minimum notice | Antecedência mínima | Délai minimum
+Sin mínimo | No minimum | Sem mínimo | Aucun minimum
+1 hora | 1 hour | 1 hora | 1 heure
+{#} horas | {} hours | {} horas | {} heures
+1 día | 1 day | 1 dia | 1 jour
+{#} días | {} days | {} dias | {} jours
+Se puede reservar hasta | Bookings open up to | Dá para reservar até | Réservation possible jusqu’à
+1 semana antes | 1 week ahead | 1 semana antes | 1 semaine avant
+15 días antes | 15 days ahead | 15 dias antes | 15 jours avant
+1 mes antes | 1 month ahead | 1 mês antes | 1 mois avant
+Mes y medio antes | 6 weeks ahead | Um mês e meio antes | 6 semaines avant
+{#} meses antes | {} months ahead | {} meses antes | {} mois avant
+Mostrar horas cada | Show times every | Mostrar horários a cada | Afficher un horaire toutes les
+Cambios y cancelaciones | Changes and cancellations | Mudanças e cancelamentos | Modifications et annulations
+Cancelar o cambiar en línea | Cancel or change online | Cancelar ou mudar online | Annuler ou modifier en ligne
+Hasta que empiece la cita | Until the appointment starts | Até o atendimento começar | Jusqu’au début du rendez-vous
+Hasta {#} horas antes | Up to {} hours before | Até {} horas antes | Jusqu’à {} heures avant
+Hasta 1 día antes | Up to 1 day before | Até 1 dia antes | Jusqu’à 1 jour avant
+Hasta 2 días antes | Up to 2 days before | Até 2 dias antes | Jusqu’à 2 jours avant
+Mensaje para tus clientes | Message for your clients | Mensagem para seus clientes | Message pour vos clients
+Mensaje (opcional) | Message (optional) | Mensagem (opcional) | Message (facultatif)
+Por ejemplo: llega 5 minutos antes de tu cita | For example: arrive 5 minutes before your appointment | Por exemplo: chegue 5 minutos antes do horário | Par exemple : arrivez 5 minutes avant votre rendez-vous
+Guardar reglas | Save rules | Salvar regras | Enregistrer les règles
+Reglas guardadas | Rules saved | Regras salvas | Règles enregistrées
+# --- Mi página
+Ver mi página | View my page | Ver minha página | Voir ma page
+Descargar código QR | Download QR code | Baixar QR code | Télécharger le code QR
+Compartir mi página | Share my page | Compartilhar minha página | Partager ma page
+Pausar mi página | Pause my page | Pausar minha página | Mettre ma page en pause
+Tu link ya está activo | Your link is live | Seu link já está ativo | Votre lien est actif
+Compártelo donde te encuentran tus clientes | Share it wherever your clients find you | Compartilhe onde seus clientes te encontram | Partagez-le là où vos clients vous trouvent
+Link activo | Link active | Link ativo | Lien actif
+Reserva tu cita en {} | Book your appointment at {} | Reserve seu horário em {} | Réservez votre rendez-vous chez {}
+Falta un paso: {} | One step missing: {} | Falta um passo: {} | Il manque une étape : {}
+¿Pausar tu página? | Pause your page? | Pausar sua página? | Mettre votre page en pause ?
+Nadie podrá reservar hasta que la actives otra vez. Tus citas se quedan. | Nobody will be able to book until you activate it again. Your appointments stay. | Ninguém poderá reservar até você ativar de novo. Seus agendamentos continuam. | Personne ne pourra réserver jusqu’à la réactivation. Vos rendez-vous restent.
+Pausar | Pause | Pausar | Mettre en pause
+Tu página está en pausa | Your page is paused | Sua página está pausada | Votre page est en pause
+# --- Notificaciones y búsqueda
+Buscar citas o clientes | Search appointments or clients | Buscar agendamentos ou clientes | Rechercher rendez-vous ou clients
+Aún no hay nada que ver | Nothing to see yet | Ainda não há nada para ver | Rien à voir pour l’instant
+Aquí recibirás avisos cuando alguien reserve, cambie o cancele una cita. | You’ll get alerts here when someone books, changes or cancels an appointment. | Aqui você recebe avisos quando alguém reservar, mudar ou cancelar. | Vous recevrez ici les alertes de réservation, modification ou annulation.
+Nueva reserva | New booking | Nova reserva | Nouvelle réservation
+Reserva por confirmar | Booking to confirm | Reserva a confirmar | Réservation à confirmer
+Reserva cancelada | Booking cancelled | Reserva cancelada | Réservation annulée
+Reserva cambiada | Booking changed | Reserva alterada | Réservation modifiée
+Nueva reserva: {} | New booking: {} | Nova reserva: {} | Nouvelle réservation : {}
+Reserva por confirmar: {} | Booking to confirm: {} | Reserva a confirmar: {} | Réservation à confirmer : {}
+Reserva cancelada: {} | Booking cancelled: {} | Reserva cancelada: {} | Réservation annulée : {}
+Reserva cambiada: {} | Booking changed: {} | Reserva alterada: {} | Réservation modifiée : {}
+Ahora | Now | Agora | Maintenant
+Busca a un cliente o una cita | Search for a client or an appointment | Busque um cliente ou um agendamento | Cherchez un client ou un rendez-vous
+Escribe su nombre, su teléfono o el servicio. | Enter a name, phone number or service. | Digite o nome, o telefone ou o serviço. | Saisissez un nom, un téléphone ou un service.
+Nada coincide con “{}”. | Nothing matches “{}”. | Nada corresponde a “{}”. | Rien ne correspond à « {} ».
+# --- Estadísticas
+{#}% más que en {} | {}% more than {} | {}% a mais que em {} | {} % de plus qu’en {}
+{#}% menos que en {} | {}% less than {} | {}% a menos que em {} | {} % de moins qu’en {}
+{#}% más que a estas fechas en {} | {}% more than this time in {} | {}% a mais que nesta altura de {} | {} % de plus qu’à la même date en {}
+{#}% menos que a estas fechas en {} | {}% less than this time in {} | {}% a menos que nesta altura de {} | {} % de moins qu’à la même date en {}
+Igual que en {} | Same as {} | Igual a {} | Comme en {}
+Igual que a estas fechas en {} | Same as this time in {} | Igual a esta altura de {} | Comme à la même date en {}
+Por día: {} | By day: {} | Por dia: {} | Par jour : {}
+Por día: sin movimiento | By day: no activity | Por dia: sem movimento | Par jour : aucune activité
+Promedio por cita | Average per appointment | Média por atendimento | Moyenne par rendez-vous
+Servicios más pedidos | Most requested services | Serviços mais pedidos | Services les plus demandés
+Ingresos de citas terminadas | Income from completed appointments | Receita de atendimentos concluídos | Revenus des rendez-vous terminés
+Citas en este mes | Appointments this month | Atendimentos neste mês | Rendez-vous ce mois-ci
+Canceladas | Cancelled | Cancelados | Annulés
+No asistieron | No-shows | Não compareceram | Absences
+Marca tus citas como terminadas para que cuenten en los ingresos. | Mark your appointments as completed so they count as income. | Marque os atendimentos como concluídos para contarem na receita. | Marquez vos rendez-vous comme terminés pour qu’ils comptent dans les revenus.
+# --- Cuenta
+Cuenta | Account | Conta | Compte
+Contraseña | Password | Senha | Mot de passe
+Datos y privacidad | Data and privacy | Dados e privacidade | Données et confidentialité
+Pantalla siempre encendida | Keep screen on | Tela sempre ligada | Écran toujours allumé
+Actualizar la app | Update the app | Atualizar o app | Mettre à jour l’app
+Tus datos | Your details | Seus dados | Vos informations
+Datos de la cuenta | Account details | Dados da conta | Informations du compte
+Otras configuraciones | Other settings | Outras configurações | Autres réglages
+Solo cambian en este dispositivo | They only change on this device | Mudam só neste dispositivo | Uniquement sur cet appareil
+Solo cambia en este dispositivo | It only changes on this device | Muda só neste dispositivo | Uniquement sur cet appareil
+Cerrar sesión | Log out | Sair | Se déconnecter
+Agregar {} | Add {} | Adicionar {} | Ajouter {}
+Apellido | Last name | Sobrenome | Nom de famille
+Correo | Email | E-mail | E-mail
+Cumpleaños | Birthday | Aniversário | Anniversaire
+DD/MM/AAAA | DD/MM/YYYY | DD/MM/AAAA | JJ/MM/AAAA
+Uso de tus datos | How your data is used | Uso dos seus dados | Utilisation de vos données
+Solo tú ves tus clientes y tus citas. | Only you can see your clients and appointments. | Só você vê seus clientes e agendamentos. | Vous seul voyez vos clients et vos rendez-vous.
+En tu página pública salen los datos y el contacto de tu negocio, tus servicios, tu horario y tus fotos. | Your public page shows your business details and contact, services, hours and photos. | Na sua página pública aparecem os dados e o contato do negócio, serviços, horário e fotos. | Votre page publique affiche les informations et le contact du commerce, vos services, horaires et photos.
+Eliminar cuenta | Delete account | Excluir conta | Supprimer le compte
+¿Cómo recibo reservas? | How do I take bookings? | Como recebo reservas? | Comment recevoir des réservations ?
+Termina los pasos de la guía, activa tu link y compártelo en WhatsApp, Instagram o con el código QR. | Finish the setup steps, activate your link and share it on WhatsApp, Instagram or with the QR code. | Termine os passos do guia, ative seu link e compartilhe no WhatsApp, Instagram ou com o QR code. | Terminez les étapes, activez votre lien et partagez-le sur WhatsApp, Instagram ou avec le code QR.
+¿Pueden reservar dos personas a la misma hora? | Can two people book the same time? | Duas pessoas podem reservar o mesmo horário? | Deux personnes peuvent-elles réserver à la même heure ?
+No. En cuanto alguien toma una hora, deja de aparecer para los demás. | No. As soon as someone takes a time, it disappears for everyone else. | Não. Assim que alguém pega um horário, ele some para os outros. | Non. Dès que quelqu’un prend un horaire, il disparaît pour les autres.
+¿Tengo que guardar a mis clientes a mano? | Do I have to add my clients by hand? | Preciso salvar meus clientes manualmente? | Dois-je enregistrer mes clients à la main ?
+No. Se guardan solos al reservar, y si vuelven con el mismo teléfono no se repiten. | No. They’re saved when they book, and returning with the same phone number doesn’t duplicate them. | Não. São salvos ao reservar e, se voltarem com o mesmo telefone, não se repetem. | Non. Ils s’enregistrent en réservant, et le même numéro ne crée pas de doublon.
+¿Cómo funciona la tarjeta de lealtad? | How does the loyalty card work? | Como funciona o cartão fidelidade? | Comment fonctionne la carte de fidélité ?
+En Clientes, entra a Tarjeta de lealtad y elige cuántas visitas y qué premio. Cada cita terminada suma una visita, y cuando alguien la completa te avisamos. | In Clients, open Loyalty card and choose how many visits and which reward. Each completed appointment adds a visit, and we let you know when someone completes it. | Em Clientes, abra Cartão fidelidade e escolha quantas visitas e qual prêmio. Cada atendimento concluído soma uma visita, e avisamos quando alguém completar. | Dans Clients, ouvrez Carte de fidélité et choisissez le nombre de visites et la récompense. Chaque rendez-vous terminé ajoute une visite, et nous vous prévenons quand elle est complète.
+¿Cómo cierro un día? | How do I close a day? | Como fecho um dia? | Comment fermer une journée ?
+En Menú, entra a Días libres y elige las fechas. | In Menu, open Days off and choose the dates. | Em Menu, abra Folgas e escolha as datas. | Dans Menu, ouvrez Jours de congé et choisissez les dates.
+¿Mis clientes necesitan una cuenta? | Do my clients need an account? | Meus clientes precisam de uma conta? | Mes clients ont-ils besoin d’un compte ?
+No. Solo dejan su nombre y teléfono. Con el link de su cita pueden cambiarla o cancelarla. | No. They just leave their name and phone. With their appointment link they can change or cancel it. | Não. Só deixam nome e telefone. Com o link do agendamento podem mudar ou cancelar. | Non. Ils laissent seulement leur nom et leur téléphone. Avec le lien, ils peuvent modifier ou annuler.
+¿Cómo dejo de recibir reservas por un tiempo? | How do I stop taking bookings for a while? | Como paro de receber reservas por um tempo? | Comment arrêter les réservations un moment ?
+En Mi página, toca Pausar mi página. Tus datos y citas se quedan guardados. | In My page, tap Pause my page. Your data and appointments stay saved. | Em Minha página, toque em Pausar minha página. Seus dados e agendamentos ficam salvos. | Dans Ma page, touchez Mettre ma page en pause. Vos données et rendez-vous sont conservés.
+Contraseña nueva | New password | Nova senha | Nouveau mot de passe
+Mínimo 8 caracteres. | At least 8 characters. | Mínimo de 8 caracteres. | 8 caractères minimum.
+Escríbela otra vez | Enter it again | Digite de novo | Saisissez-le à nouveau
+Cambiar contraseña | Change password | Mudar senha | Changer le mot de passe
+Guardar contraseña | Save password | Salvar senha | Enregistrer le mot de passe
+La contraseña necesita al menos 8 caracteres. | The password needs at least 8 characters. | A senha precisa de pelo menos 8 caracteres. | Le mot de passe doit contenir au moins 8 caractères.
+Las contraseñas no son iguales. | The passwords don’t match. | As senhas não são iguais. | Les mots de passe ne correspondent pas.
+Contraseña cambiada | Password changed | Senha alterada | Mot de passe modifié
+Necesitas internet para actualizar | You need internet to update | Você precisa de internet para atualizar | Il faut une connexion pour mettre à jour
+Ya tienes la última versión | You already have the latest version | Você já tem a última versão | Vous avez déjà la dernière version
+¿Cerrar sesión? | Log out? | Sair? | Se déconnecter ?
+Tendrás que escribir tu correo y tu contraseña para volver a entrar. Tus citas y tus clientes se quedan guardados. | You’ll need your email and password to get back in. Your appointments and clients stay saved. | Você vai precisar do e-mail e da senha para entrar de novo. Seus agendamentos e clientes ficam salvos. | Il faudra votre e-mail et votre mot de passe pour revenir. Vos rendez-vous et clients sont conservés.
+¿Eliminar tu cuenta? | Delete your account? | Excluir sua conta? | Supprimer votre compte ?
+Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer. | Your business, clients and all appointments are deleted forever. This can’t be undone. | Seu negócio, clientes e todos os agendamentos são apagados para sempre. Não dá para desfazer. | Votre commerce, vos clients et tous vos rendez-vous sont supprimés définitivement. C’est irréversible.
+Eliminar todo | Delete everything | Excluir tudo | Tout supprimer
+Revisa el número: le faltan o le sobran dígitos | Check the number: it has too few or too many digits | Confira o número: faltam ou sobram dígitos | Vérifiez le numéro : il manque ou il y a trop de chiffres
+Revisa la fecha | Check the date | Confira a data | Vérifiez la date
+# --- Citas
+Esa cita ya no está disponible. | That appointment is no longer available. | Esse agendamento não está mais disponível. | Ce rendez-vous n’est plus disponible.
+Hola {}, recibimos tu solicitud de {} para el {} a las {t}. | Hi {}, we received your request for {} on {} at {}. | Olá {}, recebemos seu pedido de {} para {} às {}. | Bonjour {}, nous avons reçu votre demande de {} pour le {} à {}.
+Hola {}, te recordamos tu cita de {} el {} a las {t} en {}. | Hi {}, a reminder of your {} appointment on {} at {} at {}. | Olá {}, lembramos seu horário de {} em {} às {} em {}. | Bonjour {}, nous vous rappelons votre rendez-vous {} le {} à {} chez {}.
+Para cambiarla o cancelarla: {} | To change or cancel it: {} | Para mudar ou cancelar: {} | Pour le modifier ou l’annuler : {}
+Cómo llegar: {} | Directions: {} | Como chegar: {} | Itinéraire : {}
+Día | Day | Dia | Jour
+Hora | Time | Hora | Heure
+Servicio | Service | Serviço | Service
+Total | Total | Total | Total
+Tiene premio: | Has a reward: | Tem prêmio: | A une récompense :
+Recordar | Remind | Lembrar | Rappeler
+Llamar | Call | Ligar | Appeler
+Confirmar cita | Confirm appointment | Confirmar agendamento | Confirmer le rendez-vous
+Rechazar | Decline | Recusar | Refuser
+Marcar como terminada | Mark as completed | Marcar como concluído | Marquer comme terminé
+Cancelar cita | Cancel appointment | Cancelar agendamento | Annuler le rendez-vous
+Volver a agendar | Rebook | Reagendar | Reprogrammer
+Volver a confirmada | Back to confirmed | Voltar para confirmado | Remettre en confirmé
+Detalle de la cita | Appointment details | Detalhes do agendamento | Détail du rendez-vous
+Teléfono (opcional) | Phone (optional) | Telefone (opcional) | Téléphone (facultatif)
+Servicio y hora | Service and time | Serviço e hora | Service et heure
+Agendar | Book | Agendar | Réserver
+¿Cancelar esta cita? | Cancel this appointment? | Cancelar este agendamento? | Annuler ce rendez-vous ?
+La hora quedará libre. Avísale a tu cliente por WhatsApp o llamada. | The time will be free again. Let your client know by WhatsApp or phone. | O horário ficará livre. Avise seu cliente por WhatsApp ou ligação. | L’horaire sera libéré. Prévenez votre client par WhatsApp ou par téléphone.
+Sí, cancelar | Yes, cancel | Sim, cancelar | Oui, annuler
+Cita: {} | Appointment: {} | Agendamento: {} | Rendez-vous : {}
+Escribe el nombre del cliente. | Enter the client’s name. | Digite o nome do cliente. | Saisissez le nom du client.
+Elige día y hora. | Choose a day and time. | Escolha dia e hora. | Choisissez un jour et une heure.
+Cita agendada | Appointment booked | Agendamento feito | Rendez-vous pris
+# --- Errores
+Esa hora ya está ocupada. Elige otra. | That time is already taken. Choose another. | Esse horário já está ocupado. Escolha outro. | Cet horaire est déjà pris. Choisissez-en un autre.
+Esta página no está recibiendo reservas ahora. | This page isn’t taking bookings right now. | Esta página não está recebendo reservas agora. | Cette page ne prend pas de réservations pour le moment.
+Ese servicio ya no está disponible. | That service is no longer available. | Esse serviço não está mais disponível. | Ce service n’est plus disponible.
+Escribe el nombre completo. | Enter the full name. | Digite o nome completo. | Saisissez le nom complet.
+Ya tienes 3 citas pendientes en este negocio. Cancela una para reservar otra. | You already have 3 upcoming appointments here. Cancel one to book another. | Você já tem 3 agendamentos pendentes aqui. Cancele um para reservar outro. | Vous avez déjà 3 rendez-vous à venir ici. Annulez-en un pour en réserver un autre.
+Ya no se puede cambiar en línea. Escríbele al negocio. | It can no longer be changed online. Message the business. | Não dá mais para mudar online. Escreva para o negócio. | Modification en ligne impossible. Écrivez au commerce.
+Hay turnos encimados en el mismo día. | There are overlapping shifts on the same day. | Há turnos sobrepostos no mesmo dia. | Des créneaux se chevauchent le même jour.
+Agrega al menos un servicio y un horario antes de activar. | Add at least one service and your hours before activating. | Adicione pelo menos um serviço e um horário antes de ativar. | Ajoutez au moins un service et des horaires avant d’activer.
+Esa hora ya está ocupada por otra cita. | That time is taken by another appointment. | Esse horário já está ocupado por outro agendamento. | Cet horaire est pris par un autre rendez-vous.
+Ese link ya lo usa otro negocio. Prueba con otro. | Another business already uses that link. Try another. | Outro negócio já usa esse link. Tente outro. | Un autre commerce utilise déjà ce lien. Essayez-en un autre.
+Ya tienes un servicio con ese nombre. | You already have a service with that name. | Você já tem um serviço com esse nome. | Vous avez déjà un service avec ce nom.
+Ya tienes un cliente con ese teléfono. | You already have a client with that phone number. | Você já tem um cliente com esse telefone. | Vous avez déjà un client avec ce numéro.
+Esas fechas ya están marcadas. | Those dates are already blocked. | Essas datas já estão marcadas. | Ces dates sont déjà bloquées.
+El correo o la contraseña no son correctos. | The email or password is incorrect. | O e-mail ou a senha não estão corretos. | L’e-mail ou le mot de passe est incorrect.
+Usa una contraseña más segura, de al menos 8 caracteres. | Use a stronger password of at least 8 characters. | Use uma senha mais segura, com pelo menos 8 caracteres. | Utilisez un mot de passe plus sûr, d’au moins 8 caractères.
+Esa ya es tu contraseña actual. | That’s already your current password. | Essa já é sua senha atual. | C’est déjà votre mot de passe actuel.
+Revisa el correo, parece que está mal escrito. | Check the email, it looks misspelled. | Confira o e-mail, parece estar errado. | Vérifiez l’e-mail, il semble mal écrit.
+Demasiados intentos. Espera un momento. | Too many attempts. Wait a moment. | Muitas tentativas. Espere um momento. | Trop de tentatives. Patientez un instant.
+El registro está cerrado por ahora. | Sign-up is closed for now. | O cadastro está fechado por enquanto. | Les inscriptions sont fermées pour l’instant.
+No hay conexión. Revisa tu internet e inténtalo de nuevo. | No connection. Check your internet and try again. | Sem conexão. Verifique sua internet e tente de novo. | Pas de connexion. Vérifiez votre internet et réessayez.
+Algo salió mal. Inténtalo de nuevo. | Something went wrong. Try again. | Algo deu errado. Tente de novo. | Un problème est survenu. Réessayez.
+# --- Página del cliente
+Reservar cita | Book appointment | Reservar horário | Prendre rendez-vous
+Reservar | Book | Reservar | Réserver
+Pedir cita | Request appointment | Pedir horário | Demander un rendez-vous
+Agendar mi cita | Book my appointment | Agendar meu horário | Prendre mon rendez-vous
+Agendar valoración | Book a consultation | Agendar avaliação | Réserver un bilan
+Agendar cita | Book appointment | Agendar horário | Prendre rendez-vous
+Agenda tu cita | Book your appointment | Agende seu horário | Prenez rendez-vous
+Reservar un masaje | Book a massage | Reservar uma massagem | Réserver un massage
+Apartar mi cita | Book my appointment | Garantir meu horário | Réserver mon rendez-vous
+Reservar sesión | Book a session | Reservar sessão | Réserver une séance
+Reservar mi lugar | Save my spot | Reservar meu lugar | Réserver ma place
+Apartar mi lugar | Save my spot | Garantir meu lugar | Réserver ma place
+Cortes | Haircuts | Cortes | Coupes
+Antes de venir | Before you come | Antes de vir | Avant de venir
+El salón | The salon | O salão | Le salon
+Antes de tu cita | Before your appointment | Antes do seu horário | Avant votre rendez-vous
+Nuestros trabajos | Our work | Nossos trabalhos | Nos réalisations
+Tratamientos | Treatments | Tratamentos | Soins
+Tratamiento | Treatment | Tratamento | Soin
+La clínica | The clinic | A clínica | La clinique
+Antes de tu tratamiento | Before your treatment | Antes do seu tratamento | Avant votre soin
+Masajes y rituales | Massages and rituals | Massagens e rituais | Massages et rituels
+Masajes | Massages | Massagens | Massages
+El lugar | The place | O espaço | Le lieu
+Tu visita | Your visit | Sua visita | Votre visite
+Consultas | Consultations | Consultas | Consultations
+Instalaciones | Our facilities | Instalações | Nos locaux
+Prepara tu consulta | Prepare for your visit | Prepare sua consulta | Préparez votre consultation
+Trabajos | Work | Trabalhos | Réalisations
+Antes de tatuarte | Before your tattoo | Antes de se tatuar | Avant votre tatouage
+Sesiones | Sessions | Sessões | Séances
+El gimnasio | The gym | A academia | La salle
+Antes de entrenar | Before you train | Antes de treinar | Avant l’entraînement
+Nuestras clases | Our classes | Nossas aulas | Nos cours
+Antes de tu clase | Before your class | Antes da sua aula | Avant votre cours
+Nuestros clientes | Our clients | Nossos clientes | Nos clients
+Antes de traerlo | Before you bring them | Antes de trazer | Avant de l’amener
+Nuestros servicios | Our services | Nossos serviços | Nos services
+Dirección | Address | Endereço | Adresse
+Ubicación | Location | Localização | Emplacement
+Ubicación en el mapa | Location on the map | Localização no mapa | Emplacement sur la carte
+Contacto | Contact | Contato | Contact
+Cerrar menú | Close menu | Fechar menu | Fermer le menu
+Abrir menú | Open menu | Abrir menu | Ouvrir le menu
+Hola, tengo una pregunta sobre las citas. | Hi, I have a question about appointments. | Olá, tenho uma dúvida sobre os horários. | Bonjour, j’ai une question sur les rendez-vous.
+Pronto publicaremos nuestros servicios. | We’ll publish our services soon. | Em breve publicaremos nossos serviços. | Nos services seront bientôt en ligne.
+Abierto ahora, cierra a las {} | Open now, closes at {} | Aberto agora, fecha às {} | Ouvert, ferme à {}
+Cerrado en este momento | Closed right now | Fechado neste momento | Fermé en ce moment
+Mapa de {} | Map of {} | Mapa de {} | Carte de {}
+Puedes cambiar o cancelar tu cita hasta {#} horas antes. | You can change or cancel up to {} hours before. | Você pode mudar ou cancelar até {} horas antes. | Vous pouvez modifier ou annuler jusqu’à {} heures avant.
+Puedes cambiar o cancelar tu cita antes de que empiece. | You can change or cancel any time before it starts. | Você pode mudar ou cancelar antes de começar. | Vous pouvez modifier ou annuler avant le début.
+Página de ejemplo. El negocio, los precios y los datos son ficticios. | Sample page. The business, prices and details are made up. | Página de exemplo. O negócio, os preços e os dados são fictícios. | Page d’exemple. Le commerce, les prix et les données sont fictifs.
+Cómo llegar | Directions | Como chegar | Itinéraire
+Encuéntranos | Find us | Encontre-nos | Nous trouver
+Abrir en Google Maps | Open in Google Maps | Abrir no Google Maps | Ouvrir dans Google Maps
+¿Qué consulta necesitas? | What visit do you need? | De qual consulta você precisa? | Quelle consultation vous faut-il ?
+Ver horarios | See times | Ver horários | Voir les horaires
+Servicios y precios | Services and prices | Serviços e preços | Services et prix
+Toca un servicio para ver los horarios libres. | Tap a service to see available times. | Toque em um serviço para ver os horários livres. | Touchez un service pour voir les horaires libres.
+Visítanos | Visit us | Visite-nous | Venez nous voir
+Ver fechas disponibles | See available dates | Ver datas disponíveis | Voir les dates disponibles
+Horario de atención | Opening hours | Horário de atendimento | Horaires d’ouverture
+Horario de consulta | Consultation hours | Horário de consulta | Horaires de consultation
+¿Qué necesitas? | What do you need? | Do que você precisa? | De quoi avez-vous besoin ?
+Ver horarios disponibles | See available times | Ver horários disponíveis | Voir les horaires disponibles
+No encontramos esta página | We couldn’t find this page | Não encontramos esta página | Page introuvable
+Revisa que el link esté completo o pídeselo de nuevo al negocio. | Check that the link is complete or ask the business for it again. | Confira se o link está completo ou peça de novo ao negócio. | Vérifiez que le lien est complet ou redemandez-le au commerce.
+Todavía no está recibiendo reservas en línea. | It isn’t taking online bookings yet. | Ainda não está recebendo reservas online. | Les réservations en ligne ne sont pas encore ouvertes.
+Reservar en {} | Book at {} | Reservar em {} | Réserver chez {}
+Solo tú ves esta página: aún no está activa. | Only you can see this page: it isn’t active yet. | Só você vê esta página: ela ainda não está ativa. | Vous seul voyez cette page : elle n’est pas encore active.
+No se pudo abrir la página | The page couldn’t be opened | Não foi possível abrir a página | Impossible d’ouvrir la page
+Las horas están en el horario local del negocio ({}). | Times are in the business’s local time ({}). | Os horários estão no fuso do negócio ({}). | Les heures sont à l’heure locale du commerce ({}).
+Elige la nueva hora | Choose the new time | Escolha o novo horário | Choisissez le nouvel horaire
+Elige día y hora | Choose a day and time | Escolha dia e hora | Choisissez un jour et une heure
+No hay días disponibles por ahora. | No days available right now. | Não há dias disponíveis por enquanto. | Aucun jour disponible pour l’instant.
+Buscando horas | Finding times | Buscando horários | Recherche des horaires
+En la mañana | Morning | Manhã | Matin
+En la noche | Evening | Noite | Soir
+Tarde | Afternoon | Tarde | Après-midi
+Ese día ya está lleno. Prueba con otro. | That day is full. Try another. | Esse dia já está cheio. Tente outro. | Ce jour est complet. Essayez-en un autre.
+Nombre y apellido | Full name | Nome e sobrenome | Nom et prénom
+(opcional) | (optional) | (opcional) | (facultatif)
+¿Algo que debamos saber? | Anything we should know? | Algo que devamos saber? | Quelque chose à nous signaler ?
+El negocio usará estos datos solo para atender tu cita. | The business will only use these details for your appointment. | O negócio usará estes dados só para o seu atendimento. | Le commerce utilisera ces données uniquement pour votre rendez-vous.
+No encontramos esta cita | We couldn’t find this appointment | Não encontramos este agendamento | Rendez-vous introuvable
+Revisa que el link esté completo. | Check that the link is complete. | Confira se o link está completo. | Vérifiez que le lien est complet.
+Listo, cambiamos tu cita | Done, we’ve changed your appointment | Pronto, mudamos seu horário | C’est fait, votre rendez-vous est modifié
+Tu cita está cancelada | Your appointment is cancelled | Seu horário está cancelado | Votre rendez-vous est annulé
+Recibimos tu solicitud | We received your request | Recebemos seu pedido | Nous avons reçu votre demande
+Tu cita está reservada | Your appointment is booked | Seu horário está reservado | Votre rendez-vous est réservé
+Tu cita quedó reservada | Your appointment is booked | Seu horário ficou reservado | Votre rendez-vous est réservé
+Tu cita | Your appointment | Seu horário | Votre rendez-vous
+{} tiene que confirmarla. Vuelve a esta página para ver si ya quedó. | {} has to confirm it. Come back to this page to check. | {} precisa confirmar. Volte a esta página para ver se já ficou. | {} doit le confirmer. Revenez sur cette page pour vérifier.
+Agregar a mi calendario | Add to my calendar | Adicionar ao meu calendário | Ajouter à mon calendrier
+Guardar el link de mi cita | Save my appointment link | Salvar o link do meu horário | Enregistrer le lien de mon rendez-vous
+Hola, soy {}. Tengo una cita de {} el {} a las {t}. | Hi, I’m {}. I have a {} appointment on {} at {}. | Olá, sou {}. Tenho um horário de {} em {} às {}. | Bonjour, je suis {}. J’ai un rendez-vous {} le {} à {}.
+Escribir al negocio | Message the business | Escrever para o negócio | Écrire au commerce
+Cambiar hora | Change time | Mudar horário | Changer l’heure
+Ya no se puede cambiar en línea. Si no puedes ir, escríbele al negocio. | It can no longer be changed online. If you can’t go, message the business. | Não dá mais para mudar online. Se não puder ir, escreva para o negócio. | Modification en ligne impossible. Si vous ne pouvez pas venir, écrivez au commerce.
+Ver la página del negocio | View the business page | Ver a página do negócio | Voir la page du commerce
+Reservar otra cita | Book another appointment | Reservar outro horário | Prendre un autre rendez-vous
+Es una página de ejemplo. | This is a sample page. | É uma página de exemplo. | C’est une page d’exemple.
+Mi cita | My appointment | Meu horário | Mon rendez-vous
+¿Cancelar tu cita? | Cancel your appointment? | Cancelar seu horário? | Annuler votre rendez-vous ?
+Tu lugar quedará libre para otra persona. | Your spot will be free for someone else. | Seu lugar ficará livre para outra pessoa. | Votre place sera libérée pour quelqu’un d’autre.
+Escribe tu nombre. | Enter your name. | Digite seu nome. | Saisissez votre nom.
+Revisa tu número de teléfono. | Check your phone number. | Confira seu número de telefone. | Vérifiez votre numéro de téléphone.
+Revisa tu correo. | Check your email. | Confira seu e-mail. | Vérifiez votre e-mail.
+Esto es una vista previa: aquí no se guardan reservas. | This is a preview: bookings aren’t saved here. | Esta é uma prévia: aqui as reservas não são salvas. | Ceci est un aperçu : les réservations ne sont pas enregistrées.
+No pudimos mostrarla, pero ya está guardada. Vuelve a cargar la página para verla. | We couldn’t show it, but it’s saved. Reload the page to see it. | Não conseguimos mostrar, mas já está salvo. Recarregue a página para ver. | Impossible de l’afficher, mais il est enregistré. Rechargez la page pour le voir.
+Bajar | Scroll down | Descer | Descendre
+Visita | Visit | Visita | Visite
+Pásale | Come in | Pode entrar | Entrez
+¿Qué te hacemos hoy? | What are we doing today? | O que vamos fazer hoje? | Que fait-on aujourd’hui ?
+Nuestro horario | Our hours | Nosso horário | Nos horaires
+¿Qué quieres reservar? | What would you like to book? | O que você quer reservar? | Que voulez-vous réserver ?
+dónde | where | onde | où
+Ver fechas | See dates | Ver datas | Voir les dates
+¿Qué te gustaría tratar? | What would you like to treat? | O que você gostaria de tratar? | Que souhaitez-vous traiter ?
+Cómo es tu cita | How your visit works | Como é seu atendimento | Comment se passe votre rendez-vous
+Elige y reserva | Choose and book | Escolha e reserve | Choisissez et réservez
+Escoge servicio, día y hora. Tu lugar queda apartado al momento. | Pick a service, day and time. Your spot is saved right away. | Escolha serviço, dia e hora. Seu lugar fica reservado na hora. | Choisissez service, jour et heure. Votre place est réservée aussitôt.
+Escoge servicio, día y hora. Te confirmamos lo antes posible. | Pick a service, day and time. We’ll confirm as soon as possible. | Escolha serviço, dia e hora. Confirmamos o quanto antes. | Choisissez service, jour et heure. Nous confirmons au plus vite.
+Te recibimos | We welcome you | Recebemos você | Nous vous accueillons
+Abierto | Open | Aberto | Ouvert
+Hoy sí abrimos | We’re open today | Hoje estamos abertos | Ouvert aujourd’hui
+Elegir día y hora | Choose day and time | Escolher dia e hora | Choisir jour et heure
+Dura {m}. | Takes {}. | Dura {}. | Dure {}.
+{}. Dura {m}. | {}. Takes {}. | {}. Dura {}. | {}. Dure {}.
+{}. {m} | {}. {} | {}. {} | {}. {}
+servicio para agendar | service to book | serviço para agendar | service à réserver
+servicios para agendar | services to book | serviços para agendar | services à réserver
+Buscar un servicio | Search a service | Buscar um serviço | Rechercher un service
+No encontramos ese servicio. Prueba con otra palabra. | We couldn’t find that service. Try another word. | Não encontramos esse serviço. Tente outra palavra. | Service introuvable. Essayez un autre mot.
+Puedes agendar | You can book | Você pode agendar | Vous pouvez réserver
+({m}, {}). Toca la que necesites para ver los horarios libres. | ({}, {}). Tap the one you need to see available times. | ({}, {}). Toque na que precisar para ver os horários livres. | ({}, {}). Touchez celle qu’il vous faut pour voir les horaires libres.
+({m}, {}) o | ({}, {}) or | ({}, {}) ou | ({}, {}) ou
+Me encuentras en | You can find me at | Você me encontra em | Vous me trouverez à
+Si tienes una duda, | If you have a question, | Se tiver uma dúvida, | Si vous avez une question,
+Agendar {} | Book {} | Agendar {} | Réserver {}
+¿Cuándo abrimos? | When are we open? | Quando abrimos? | Quand sommes-nous ouverts ?
+Cuándo abrimos | When we’re open | Quando abrimos | Nos jours d’ouverture
+Llegar | Getting here | Como chegar | Venir
+Abrimos | We open | Abrimos | Ouverture
+Escoge tu servicio | Choose your service | Escolha seu serviço | Choisissez votre service
+Menú de servicios | Service menu | Menu de serviços | Carte des services
+Datos | Details | Dados | Infos
+Cita | Book | Agendar | Réserver
+Escríbenos | Message us | Escreva para nós | Écrivez-nous
+Ver precios | See prices | Ver preços | Voir les prix
+Precios | Prices | Preços | Prix
+Nuestros | Our work | Nossos | Nos
+Nuestras | Our classes | Nossas | Nos

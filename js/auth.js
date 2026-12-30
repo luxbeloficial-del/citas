@@ -1,4 +1,4 @@
-import { APP, DESIGNS, ico, sb, esc, $, $$, say, busy, calm } from './common.js'
+import { APP, DESIGNS, ico, sb, esc, $, $$, say, busy, calm, globo, L as L_ } from './common.js'
 import { A1, A2, MEDIO, barra, mancha, llena, entra, sale, bolitas, pasarela } from './mueve.js'
 
 const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
@@ -9,7 +9,7 @@ const L = '<linearGradient id="lg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color
 export const MARCA = '<img class="iso" src="icon.svg" alt="" width="30" height="30">'
 const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 20 20 4"/></svg>'
 
-const HERO = `<header class="w-top"><span><img src="icon.svg" alt="" width="30" height="30"><b>Luxbel</b></span><button data-acc="entrar">Iniciar sesión</button></header><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas y recibe reservas en un solo lugar</h1><p>Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas.</p><button class="azul" id="go">Comenzar</button><button class="w-ver" id="ver" hidden>Ver cómo funciona</button></div>`
+const HERO = `<header class="w-top"><span><img src="icon.svg" alt="" width="30" height="30"><b>Luxbel</b></span><div><button class="idi" data-idi aria-label="Cambiar idioma"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.500 3.900 5.500 3.900 9s-1.300 6.500-3.900 9c-2.600-2.500-3.900-5.500-3.900-9S9.400 5.500 12 3z"/></svg><i data-cual>ES</i></button><button data-acc="entrar">Iniciar sesión</button></div></header><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas y recibe reservas en un solo lugar</h1><p>Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas.</p><button class="azul" id="go">Comenzar</button><button class="w-ver" id="ver" hidden>Ver cómo funciona</button></div>`
 // Lo que hace la app, con capturas reales (img/portada). Va debajo de la primera pantalla, que vive en index.html
 const VITRINA = ['belleza', 'barberiaplaca', 'unasstickers', 'spabanos', 'bellezacartel', 'barberiabloques', 'esteticacitrico', 'unaspareja', 'spahotel']
 const foto = (n, w, h, c, alt) => `<img class="foto ${c}" src="img/portada/${n}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`
@@ -20,12 +20,12 @@ const mas = () => `<div class="mas"><section class="ag" id="como"><h2>Tu día co
   <section><h2>Lista en tres pasos</h2><ol class="pasos"><li><img src="img/r/negocio.webp" alt="" loading="lazy"><b>Cuéntanos de tu negocio</b><span>Tus servicios, tus precios y tu horario.</span></li><li><img src="img/r/diseno.webp" alt="" loading="lazy"><b>Elige tu diseño</b><span>Solo ves los que van con tu giro.</span></li><li><img src="img/r/link.webp" alt="" loading="lazy"><b>Comparte tu link</b><span>En WhatsApp, en Instagram o con tu código QR.</span></li></ol></section>
   <section class="preg"><h2>Preguntas frecuentes</h2><div>${[['¿Mis clientes tienen que descargar algo?', 'No. Abren tu link, eligen su hora y dejan su nombre y teléfono.'], ['¿Pueden cambiar o cancelar su cita?', 'Sí, desde el link de su cita y con la anticipación que tú decidas.'], ['¿Sirve en celular y en computadora?', 'Sí. Es la misma cuenta y todo se actualiza en los dos.'], ['¿Qué pasa si me voy de vacaciones?', 'Bloqueas esos días y nadie puede reservar. También puedes pausar tu página cuando quieras.']].map(([q, r]) => `<details><summary>${q}${ico('chevron-down', 20)}</summary><p>${r}</p></details>`).join('')}</div></section>
   <section class="fin"><h2>Abre tu agenda hoy</h2><p>Crea tu cuenta, llena tus datos y comparte tu link.</p><button class="azul" data-acc="nueva">Crear mi cuenta</button></section>
-  <footer class="pie-p"><b>${MARCA}${APP}</b><span>Citas y reservas para negocios de belleza y bienestar</span></footer></div>`
+  <footer class="pie-p"><b>${MARCA}${APP}</b><span>Citas y reservas para negocios de belleza y bienestar</span>${globo()}</footer></div>`
 
 function welcome() {
   barra('#ffffff')
   // La primera vez ya viene pintada en index.html, para que se vea antes de bajar la app
-  if (!$('.sin .welcome')) root.innerHTML = `<main class="welcome">${HERO}</main>`
+  if (!$('.sin .welcome')) root.innerHTML = `<main class="welcome">${HERO}</main>`; $('[data-cual]').textContent = L_.toUpperCase()
   $('.esq')?.remove(); if (!$('.pasarela figure')) pasarela($('.pasarela'))
   document.documentElement.classList.add('portada'); $('.welcome').insertAdjacentHTML('afterend', mas())
   const ver = $('#ver'); ver.hidden = false; ver.onclick = () => $('#como').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })
