@@ -1,5 +1,5 @@
 import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials, T, suyo, pinta, L, idiomaActual, listaIdiomas } from './common.js'
-import { auth, stopAuth, MARCA } from './auth.js'
+import { auth, authClave, stopAuth, MARCA } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
 const app = $('#app')
@@ -861,7 +861,7 @@ function sinRed() {
   clearTimeout(otra); otra = setTimeout(reconecta, pausa); pausa = Math.min(pausa * 1.6, 30000)
 }
 async function reconecta() {
-  clearTimeout(otra); if (entering || (S.user && !viejo)) return
+  clearTimeout(otra); if (recu || entering || (S.user && !viejo)) return
   const { data } = await sb.auth.getSession()
   if (data?.session) enter(data.session); else if (lee(SESION)) sinRed(); else sale()
 }
@@ -894,10 +894,14 @@ function sale(fuera) {
 }
 await window.estilos?.()
 // Si ya había entrado, la agenda guardada se ve de inmediato, sin esperar al servidor
-const yo = lee(SESION)?.user, copia = yo && lee(COPIA)
+// Con el link de recuperar contraseña (#clave=…) manda esa pantalla, aunque haya una sesión abierta
+const LINK_CLAVE = /^#clave=([\w-]{20,200})$/; let recu = location.hash.match(LINK_CLAVE)?.[1]
+addEventListener('hashchange', () => { if (LINK_CLAVE.test(location.hash)) location.reload() })
+const yo = !recu && lee(SESION)?.user, copia = yo && lee(COPIA)
 if (copia?.u === yo?.id && copia?.d) { S.user = yo; viejo = true; Object.assign(S, copia.d); S.day = today(); shell() }
 if (yo && !viejo) tarda(9, () => { if (!S.user && !entering && !$('.auth,.welcome:not([data-ini])')) aviso('Cargando…') })
 sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
+  if (recu) return void (ev === 'INITIAL_SESSION' && authClave(app, recu, () => { recu = null; history.replaceState(null, '', location.pathname) }))
   if (session) enter(session)
   else if (ev === 'SIGNED_OUT') sale(true)
   else if (ev === 'INITIAL_SESSION') lee(SESION) ? sinRed() : sale()
@@ -907,7 +911,7 @@ window.lista?.()
 // La app queda guardada en el celular (sw.js): abre aunque no haya internet y se actualiza sola
 if ('serviceWorker' in navigator && isSecureContext) {
   const sw = navigator.serviceWorker, habia = !!sw.controller; let toco = false, nueva = false
-  const cambia = () => { if (nueva && !$('.sheet,#panel form') && !$('#ae')?.value) location.reload() }
+  const cambia = () => { if (nueva && !$('.sheet,#panel form') && !$('#ae')?.value && !$('#ap')?.value) location.reload() }
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { toco = true }, { once: true, capture: true })
   sw.addEventListener('controllerchange', () => { if (!habia) return; nueva = true; if (!toco || document.hidden) cambia() })
   document.addEventListener('visibilitychange', () => { if (document.hidden) cambia() })

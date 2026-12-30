@@ -829,7 +829,6 @@ Revisa tu correo. | Check your email. | Confira seu e-mail. | Vérifiez votre e-
 Esto es una vista previa: aquí no se guardan reservas. | This is a preview: bookings aren’t saved here. | Esta é uma prévia: aqui as reservas não são salvas. | Ceci est un aperçu : les réservations ne sont pas enregistrées.
 No pudimos mostrarla, pero ya está guardada. Vuelve a cargar la página para verla. | We couldn’t show it, but it’s saved. Reload the page to see it. | Não conseguimos mostrar, mas já está salvo. Recarregue a página para ver. | Impossible de l’afficher, mais il est enregistré. Rechargez la page pour le voir.
 Bajar | Scroll down | Descer | Descendre
-Visita | Visit | Visita | Visite
 Pásale | Come in | Pode entrar | Entrez
 ¿Qué te hacemos hoy? | What are we doing today? | O que vamos fazer hoje? | Que fait-on aujourd’hui ?
 Nuestro horario | Our hours | Nosso horário | Nos horaires
@@ -890,3 +889,20 @@ Escribir por Instagram | Message on Instagram | Escrever no Instagram | Écrire 
 Ya no se puede cambiar en línea. | It can no longer be changed online. | Não dá mais para mudar online. | Modification en ligne impossible.
 Por ser tan pronto, esta cita ya no se podrá cambiar ni cancelar en línea. | Because it’s so soon, this appointment can’t be changed or cancelled online. | Por ser tão em breve, este horário não poderá ser mudado nem cancelado online. | Étant si proche, ce rendez-vous ne pourra être ni modifié ni annulé en ligne.
 Puedes cambiar o cancelar tu cita hasta una hora antes. | You can change or cancel up to one hour before. | Você pode mudar ou cancelar até uma hora antes. | Vous pouvez modifier ou annuler jusqu’à une heure avant.
+# --- Recuperar contraseña
+¿Olvidaste tu contraseña? | Forgot your password? | Esqueceu a senha? | Mot de passe oublié ?
+Te mandamos un link para poner una nueva. | We’ll send you a link to set a new one. | Enviamos um link para criar uma nova. | Nous vous envoyons un lien pour en choisir un nouveau.
+Recuperar contraseña | Reset password | Recuperar senha | Réinitialiser
+Enviar link | Send link | Enviar link | Envoyer le lien
+¿Ya la recordaste? | Remembered it? | Já lembrou? | Vous l’avez retrouvé ?
+Elige una contraseña nueva para tu cuenta. | Choose a new password for your account. | Escolha uma nova senha para sua conta. | Choisissez un nouveau mot de passe pour votre compte.
+Guardar y entrar | Save and log in | Salvar e entrar | Enregistrer et se connecter
+Este link ya se usó o venció. | This link was already used or has expired. | Este link já foi usado ou venceu. | Ce lien a déjà été utilisé ou a expiré.
+Pedir otro | Request another | Pedir outro | En demander un autre
+Te mandamos un link a | We sent a link to | Enviamos um link para | Nous avons envoyé un lien à
+Ábrelo para elegir tu contraseña nueva. Sirve una hora. Si no lo ves, busca en Spam. | Open it to choose your new password. It works for one hour. If you don’t see it, check Spam. | Abra para escolher sua nova senha. Vale por uma hora. Se não encontrar, veja no Spam. | Ouvrez-le pour choisir votre nouveau mot de passe. Il est valable une heure. Si vous ne le voyez pas, regardez dans les spams.
+Enviar otra vez en {#} s | Send again in {} s | Enviar de novo em {} s | Renvoyer dans {} s
+Enviar otra vez | Send again | Enviar de novo | Renvoyer
+No hay una cuenta con ese correo. | There’s no account with that email. | Não há conta com esse e-mail. | Aucun compte avec cet e-mail.
+Ya pediste varios links. Espera una hora e inténtalo de nuevo. | You’ve requested several links. Wait an hour and try again. | Você já pediu vários links. Espere uma hora e tente de novo. | Vous avez demandé plusieurs liens. Attendez une heure et réessayez.
+No pudimos enviar el correo. Inténtalo de nuevo en un minuto. | We couldn’t send the email. Try again in a minute. | Não conseguimos enviar o e-mail. Tente de novo em um minuto. | Nous n’avons pas pu envoyer l’e-mail. Réessayez dans une minute.

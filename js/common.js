@@ -8,7 +8,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'e0f49cf8ea'
+const V = '2be021b1d1'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -100,7 +100,8 @@ const ERR = {
   clients_business_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', clients_owner_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', time_off_business_id: 'Esas fechas ya están marcadas.',
   invalid_credentials: 'El correo o la contraseña no son correctos.', weak_password: 'Usa una contraseña más segura, de al menos 8 caracteres.', same_password: 'Esa ya es tu contraseña actual.',
   email_address_invalid: 'Revisa el correo, parece que está mal escrito.', validation_failed: 'Revisa el correo, parece que está mal escrito.',
-  over_request_rate_limit: 'Demasiados intentos. Espera un momento.', signup_disabled: 'El registro está cerrado por ahora.'
+  over_request_rate_limit: 'Demasiados intentos. Espera un momento.', clave_tope: 'Ya pediste varios links. Espera una hora e inténtalo de nuevo.', correo_falla: 'No pudimos enviar el correo. Inténtalo de nuevo en un minuto.',
+  signup_disabled: 'El registro está cerrado por ahora.'
 }
 export const sinSenal = e => !navigator.onLine || /fetch|network|load failed|module script/i.test([e?.code, e?.message, e?.details].join(' '))
 export function say(e) {

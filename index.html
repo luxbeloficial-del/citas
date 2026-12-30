@@ -29,9 +29,9 @@ var t=({"en":{"Iniciar sesión":"Log in","Crea tu página de citas y recibe rese
 w.trae1=function(q){var i=document.createTreeWalker(document.querySelector(q),4),x;while(x=i.nextNode())if(t[x.data])x.data=t[x.data]}
 if(l!='es'){document.documentElement.lang=w.IDI.loc;document.title=w.tr(document.title);document.write('<script defer src="js/idiomas/'+l+'.js"><\/script>')}})(window);/*FIN*/
 // Con sesión guardada se ve el esqueleto del panel; sin sesión, la bienvenida
-try{document.documentElement.className=localStorage.getItem('sb-ertycamsmzpguksirvet-auth-token')?'con':'sin'}catch(e){document.documentElement.className='sin'}
+try{document.documentElement.className=/^#clave=/.test(location.hash)?'clave':localStorage.getItem('sb-ertycamsmzpguksirvet-auth-token')?'con':'sin'}catch(e){document.documentElement.className='sin'}
 // Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
-(function(){var w=window,d=document,yendo;w.V='e0f49cf8ea'
+(function(){var w=window,d=document,yendo;w.V='2be021b1d1'
 w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=w.tr(t);if(b){var x=d.createElement('button');x.textContent=w.tr(b);x.onclick=f||function(){location.reload()};a.appendChild(x)}}
 function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
 w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Cargando de nuevo…','Reintentar');baja()}
@@ -59,7 +59,7 @@ html{color-scheme:only light;background:#fff}
 .w-foot p{margin:-10px auto 20px;max-width:380px;color:var(--mute);font-size:16.5px;line-height:1.38;text-wrap:balance;animation:up .7s .22s var(--suave) both}
 @media(min-width:900px){.welcome{display:grid;grid-template:auto 1fr/minmax(420px,46%) 1fr;min-height:600px}.w-top{grid-column:1/-1;padding:18px max(32px,calc(50vw - 528px))}.pasarela{grid-area:2/2}.pasarela::after{inset:0 auto 0 0;width:120px;height:auto;background:linear-gradient(90deg,#fff,#fff0)}.w-foot{grid-area:2/1;align-self:center;max-width:none;margin:0;padding:0 24px 40px max(32px,calc(50vw - 528px));text-align:left}.w-foot h1{font-size:clamp(38px,4vw,54px);line-height:1.08;letter-spacing:-.035em}.w-foot p{margin:0 0 28px;max-width:430px;font-size:18.5px;text-wrap:pretty}.w-foot .azul{width:auto;min-width:190px;padding:0 34px}.w-ver{margin:0 0 0 10px}}
 @keyframes gira{to{transform:rotate(1turn)}}
-.con>body>#app>.welcome[data-ini],.sin>body>#app>.esq{display:none}
+.con>body>#app>.welcome[data-ini],.clave>body>#app>[data-ini],.clave .esq,.sin>body>#app>.esq{display:none}
 .esq{height:100%;padding:calc(12px + env(safe-area-inset-top)) 16px 0;max-width:672px;margin:auto}.esq i,.esq b,.esq u{display:block;border-radius:24px;background:#eef0f4;animation:pulso 1.5s ease-in-out infinite alternate}@keyframes pulso{to{opacity:.45}}
 .esq div{display:flex;gap:9px;margin-bottom:28px}.esq div i{flex:none;width:44px;height:44px;border-radius:50%}.esq div b{flex:1;height:44px}.esq u{height:20px;width:52%;margin-bottom:10px;border-radius:8px}.esq u+u{height:14px;width:34%;margin-bottom:22px}.esq>b{height:98px;margin-bottom:11px}.esq>i{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:244px;height:60px;margin-left:-122px;border-radius:99px}
 #aviso{position:fixed;z-index:95;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;min-height:44px;border-radius:22px;background:#242424;color:#fff;font:500 15px/1.3 Instrument,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}#aviso{animation:up .4s both;animation-name:sube}@keyframes sube{from{opacity:0}}.sin .welcome~#aviso,.sin:has(.welcome) #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top))}#aviso button{flex:none;border:0;background:none;color:#a9c8ff;font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
@@ -80,9 +80,9 @@ html{color-scheme:only light;background:#fff}
 import { pasarela } from './js/mueve.js'
 const p = document.querySelector('.sin .pasarela'); if (p && !p.firstChild) pasarela(p)
 </script>
-<link rel="stylesheet" href="css/base.css?v=e0f49cf8ea">
-<link rel="stylesheet" href="css/app.css?v=e0f49cf8ea">
+<link rel="stylesheet" href="css/base.css?v=2be021b1d1">
+<link rel="stylesheet" href="css/app.css?v=2be021b1d1">
 <script defer src="vendor/supabase.js"></script>
-<script type="module" src="js/app.js?v=e0f49cf8ea"></script>
+<script type="module" src="js/app.js?v=2be021b1d1"></script>
 </body>
 </html>
