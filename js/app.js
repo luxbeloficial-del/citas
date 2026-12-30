@@ -1,4 +1,4 @@
-import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
+import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
 import { auth, stopAuth } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
@@ -295,7 +295,7 @@ async function subirFoto(f) {
   await Promise.all([sube(p, g), sube(chica(p), m)]); return p
 }
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
-let hoursDraft = null, logoNuevo = null // la foto elegida antes de crear el negocio se guarda junto con él
+let hoursDraft = null, logoNuevo = null, puntoNuevo = null // la foto y el punto elegida antes de crear el negocio se guarda junto con él
 const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico(f ? 'pencil' : 'plus', f ? 17 : 20)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
 // Hay secciones que no sirven hasta terminar de configurar. Clientes, diseños, notificaciones y cuenta nunca se bloquean
 const TODO = ['libres', 'pagina', 'reportes'], listo = () => !!S.biz && (S.biz.active || S.appts.length > 0 || steps().slice(0, 5).every(s => s.ok))
@@ -313,7 +313,7 @@ const panels = {
       ${grupo('Nombre del negocio', field('b-name', 'Nombre del negocio', `<input id="b-name" name="name" maxlength="60" autocomplete="organization" value="${esc(b.name)}">`, 'Se muestra en tu página') + field('b-cat', 'Tipo de negocio', select('b-cat', 'category', CATS.map(c => [c, c]), b.category || 'Otro')) + field('b-desc', 'Descripción (opcional)', `<textarea id="b-desc" name="description" rows="3" maxlength="300">${esc(b.description)}</textarea>`))}
       ${grupo('Tu link', `<div class="field"><div class="cp slug"><span>/r/?</span><input id="b-slug" name="slug" maxlength="40" placeholder="tu-negocio" aria-label="Tu link" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(b.slug)}"></div><p class="hint" id="slug-msg">${b.active ? 'Si lo cambias, el link anterior deja de funcionar' : 'Usa letras, números y guiones'}</p></div>`)}
       ${grupo('Detalles de contacto', tel('b-tel', 'WhatsApp (opcional)', b.phone, z, 'Aparece en tu página para que te escriban') + field('b-ig', 'Instagram (opcional)', `<input id="b-ig" name="instagram" maxlength="60" autocapitalize="none" value="${esc(b.instagram)}">`))}
-      ${grupo('Dirección del negocio', field('b-dir', 'Dirección (opcional)', `<input id="b-dir" name="address" maxlength="160" autocomplete="street-address" value="${esc(b.address)}">`, 'Tus clientes la usan para llegar'))}
+      ${grupo('Dirección del negocio', field('b-dir', 'Dirección (opcional)', `<input id="b-dir" name="address" maxlength="160" autocomplete="street-address" value="${esc(b.address)}">`, 'Escribe calle, número y colonia') + `<div id="punto">${puntoHtml()}</div>`)}
       ${grupo('Moneda y hora', field('b-cur', 'Moneda', select('b-cur', 'currency', [...new Set(COUNTRIES.map(c => c[2]))].map(c => [c, c]), b.currency || guess(z)[2])) + field('b-tz', 'Zona horaria', select('b-tz', 'timezone', [...new Set([z, myTz(), ...(Intl.supportedValuesOf?.('timeZone') || []).filter(t => /^(America|Europe|Atlantic)\//.test(t))])].map(t => [t, t.split('/').pop().replace(/_/g, ' ')]), z)))}
       <button class="btn" type="submit">Guardar</button></form>`)
   },
@@ -416,6 +416,41 @@ function grafica(v, m, tipo) {
 function hoursRows() {
   return [1, 2, 3, 4, 5, 6, 0].map(d => { const h = hoursDraft[d]; return `<div class="hday"><label class="sw"><input type="checkbox" data-hd="${d}" ${h.length ? 'checked' : ''}><i></i><span>${DAYS[d]}</span></label>${h.length ? `<div class="turns">${h.map((t, i) => `<div><input type="time" step="300" data-h="${d}-${i}-0" value="${t[0]}" aria-label="${DAYS[d]}, abre"><span>a</span><input type="time" step="300" data-h="${d}-${i}-1" value="${t[1]}" aria-label="${DAYS[d]}, cierra">${i ? `<button type="button" class="round" data-a="delturn" data-d="${d}" data-i="${i}" aria-label="Quitar turno">${ico('x', 18)}</button>` : h.length < 3 ? `<button type="button" class="round" data-a="addturn" data-d="${d}" aria-label="Agregar otro turno el ${DAYS[d]}">${ico('plus', 18)}</button>` : '<span></span>'}</div>`).join('')}${d === 1 ? '<button type="button" class="txt" data-a="copyday">Copiar a los demás días abiertos</button>' : ''}</div>` : '<p class="mute">Cerrado</p>'}</div>` }).join('')
 }
+// ---------- Punto exacto del local ----------
+const punto = () => S.biz ? (S.biz.lat != null ? S.biz : null) : puntoNuevo
+const puntoHtml = () => punto() ? `<div class="punto">${ico('map-pin', 22)}<span><b>Lugar exacto marcado</b><a href="${mapsUrl(punto())}" target="_blank" rel="noopener">Ver en Google Maps</a></span><button type="button" class="round" data-a="mapa" aria-label="Mover el punto">${ico('pencil', 17)}</button></div><button type="button" class="txt" data-a="nopunto">Quitar punto</button>`
+  : `<button type="button" class="btn line" data-a="mapa">${ico('map-pin', 20)}Marcar lugar exacto</button><p class="hint">Así tus clientes llegan justo a tu puerta</p>`
+const trae = (tag, o) => new Promise((ok, mal) => { const e = Object.assign(document.createElement(tag), o); e.onload = ok; e.onerror = () => { e.remove(); mal(new TypeError('Failed to fetch')) }; document.head.append(e) })
+const conMapa = () => window.L ? Promise.resolve() : Promise.all([trae('link', { rel: 'stylesheet', href: 'vendor/leaflet.css' }), trae('script', { src: 'vendor/leaflet.js' })])
+async function guardaPunto(p) {
+  if (S.biz) await saveBiz(p || { lat: null, lng: null }); else puntoNuevo = p
+  const e = $('#punto'); if (e) { e.innerHTML = puntoHtml(); e.closest('form').puesto = true }
+}
+async function mapaSheet() {
+  await conMapa()
+  const dir = $('#b-dir')?.value.trim() || '', p = punto()
+  const o = alta('mapa', '', 'Tu ubicación', `<div class="find"><input id="m-q" type="search" placeholder="Calle, número, colonia y ciudad" aria-label="Buscar dirección" autocomplete="off" enterkeyhint="search" value="${esc(dir)}"><button type="button" data-m="busca" aria-label="Buscar">${ico('search', 21)}</button></div>
+    <div class="mapa-c"><div id="mapa"></div><svg class="pin" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 1C8.600 1 1 8.500 1 17.800 1 30 18 45 18 45s17-15 17-27.200C35 8.500 27.400 1 18 1z"/><circle cx="18" cy="17.500" r="6.500"/></svg><button type="button" class="round" data-m="aqui" aria-label="Usar mi ubicación">${ico('locate', 21)}</button></div>
+    <p class="hint">Mueve el mapa hasta que la punta quede en la entrada de tu local</p><button class="btn" type="submit">Usar este punto</button>`)
+  const L = window.L, m = o.mapa = L.map($('#mapa', o.el), { zoomControl: false, attributionControl: false, maxZoom: 19 }).setView(p ? [p.lat, p.lng] : [20.6, -100.4], p ? 18 : 5)
+  L.control.attribution({ prefix: false, position: 'bottomleft' }).addTo(m)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m)
+  m.on('click', e => m.panTo(e.latlng)); $('form', o.el).mapa = m; setTimeout(() => m.invalidateSize({ pan: false }), calm() ? 0 : 540)
+  const busca = async callado => {
+    const q = $('#m-q', o.el).value.trim(); if (q.length < 4) return callado || toast('Escribe tu dirección')
+    try {
+      const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=${encodeURIComponent(q)}`)).json(); if (o.gone) return
+      if (r[0]) m.setView([+r[0].lat, +r[0].lon], 17); else toast('No encontramos esa dirección. Busca tu colonia y mueve el mapa.')
+    } catch { callado || toast('No se pudo buscar. Mueve el mapa hasta tu local.') }
+  }
+  $('[data-m=busca]', o.el).onclick = e => { document.activeElement?.blur(); busy(e.currentTarget, () => busca()) }
+  $('#m-q', o.el).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-m=busca]', o.el).click() } }
+  $('[data-m=aqui]', o.el).onclick = e => busy(e.currentTarget, () => new Promise(ok => {
+    if (!navigator.geolocation) { toast('Tu celular no comparte la ubicación'); return ok() }
+    navigator.geolocation.getCurrentPosition(g => { if (!o.gone) m.setView([g.coords.latitude, g.coords.longitude], 18); ok() }, () => { toast('Permite la ubicación en tu celular, o mueve el mapa a mano'); ok() }, { enableHighAccuracy: true, timeout: 12000 })
+  }))
+  if (!p && dir) busca(true)
+}
 const conQr = () => window.qrcode ? Promise.resolve() : new Promise((ok, mal) => { const e = document.createElement('script'); e.src = 'vendor/qrcode.js'; e.onload = ok; e.onerror = () => { e.remove(); mal(new TypeError('Failed to fetch')) }; document.head.append(e) })
 function qr() { const q = window.qrcode(0, 'M'); q.addData(link()); q.make(); return q }
 const after = {
@@ -448,7 +483,7 @@ const nota = (id, v, max, t = 'Nota', mas = 'Agregar nota', lb = 'Solo la ves t�
 function apptSheet(id) {
   const a = S.appts.find(x => x.id === id); if (!a) return toast('Esa cita ya no está disponible.')
   const c = S.clients.find(x => x.id === a.client_id), day = fmtDay(dayKey(a.starts_at, tz())), t = time(a.starts_at, tz()), b = (s, n, k = '') => `<button class="btn ${k}" data-a="status" data-id="${a.id}" data-s="${s}">${n}</button>`
-  const msg = a.status === 'pending' ? `Hola ${a.client_name.split(' ')[0]}, recibimos tu solicitud de ${a.service_name} para el ${day} a las ${t}.` : `Hola ${a.client_name.split(' ')[0]}, te recordamos tu cita de ${a.service_name} el ${day} a las ${t} en ${S.biz.name}.${a.source === 'online' ? ` Para cambiarla o cancelarla: ${link()}&cita=${a.token}` : ''}`
+  const msg = a.status === 'pending' ? `Hola ${a.client_name.split(' ')[0]}, recibimos tu solicitud de ${a.service_name} para el ${day} a las ${t}.` : `Hola ${a.client_name.split(' ')[0]}, te recordamos tu cita de ${a.service_name} el ${day} a las ${t} en ${S.biz.name}.${a.source === 'online' ? ` Para cambiarla o cancelarla: ${link()}&cita=${a.token}` : ''}${S.biz.lat != null ? ` Cómo llegar: ${mapsUrl(S.biz)}` : ''}`
   const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`
   sheet(`<div class="cita-t"><h2>${esc(a.client_name)}</h2>${badge(a.status)}</div><div class="card totales">${fila('Día', day)}${fila('Hora', `${t} a ${time(a.ends_at, tz())}`)}${fila('Servicio', esc(a.service_name))}${fila('Total', price(a.price, cur()))}</div>${a.notes ? `<p class="quote">${esc(a.notes)}</p>` : ''}
     ${c && gano(c) && ['pending', 'confirmed', 'completed'].includes(a.status) ? `<p class="premio-l">${PIC.regalo}<span>Tiene premio: <b>${esc(premio())}</b></span></p>` : ''}<div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : 'WhatsApp'}</a></div>` : ''}
@@ -497,6 +532,7 @@ const acts = {
   },
   mes: (d, b) => { const h = today().slice(0, 7), l = [...Array(6)].map((_, i) => new Date(Date.UTC(+h.slice(0, 4), +h.slice(5) - 1 - i, 1)).toISOString().slice(0, 7)); pop(b, l.map(m => ({ n: fmtDay(m + '-01', { month: 'long', year: 'numeric' }), si: S.mes === m, ir() { S.mes = m; drawPanel(true) } }))) },
   masclient: (d, b) => pop(b, [{ n: 'Editar cliente', ic: 'pencil', ir: () => clientSheet(d.id) }, ...(leal() && S.clients.find(c => c.id === d.id)?.stamps ? [{ n: 'Quitar una visita', ic: 'x', ir: () => busy(null, () => acts.quitasello(d)) }] : []), { n: 'Eliminar cliente', ic: 'trash-2', rojo: true, ir: () => acts.delclient(d) }]),
+  mapa: mapaSheet, nopunto: async () => { if (await confirmSheet('¿Quitar el punto?', 'Tus clientes verán el mapa según la dirección que escribiste.', 'Quitar', true, 'Cancelar')) await guardaPunto(null) },
   idea(d, b) { const f = b.closest('form'); f.elements.gift.value = b.textContent; lealMira(f) },
   async sello(d) { const c = S.clients.find(x => x.id === d.id); if (c && await ponSellos(c, { stamps: c.stamps + 1 })) toast('Visita agregada') },
   async quitasello(d) { const c = S.clients.find(x => x.id === d.id); if (c?.stamps && await ponSellos(c, { stamps: c.stamps - 1 })) toast('Visita quitada') },
@@ -571,14 +607,15 @@ const forms = {
     if (v.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(v.instagram)) return fail(f, 'instagram', 'Escribe solo tu usuario de Instagram.')
     const g = DESIGNS.find(d => d.id === S.biz?.design)?.g, otro = g && GIROS.includes(v.category) && g !== v.category
     if (otro) v.design = designFor(v.category) // cambió de giro: su diseño y sus fotos de muestra ya no le quedan
+    const movio = S.biz?.lat != null && (S.biz.address || '') !== (v.address || '') && !f.puesto
     if (S.biz) await saveBiz(v)
     else {
-      const { data, error } = await sb.from('businesses').insert({ ...v, logo: logoNuevo }).select().single()
-      if (error && /owner_id/.test(error.message)) { await load(); await saveBiz(logoNuevo ? { ...v, logo: logoNuevo } : v) } else if (error) throw error; else S.biz = data
-      logoNuevo = null
+      const { data, error } = await sb.from('businesses').insert({ ...v, ...puntoNuevo, logo: logoNuevo }).select().single()
+      if (error && /owner_id/.test(error.message)) { await load(); await saveBiz({ ...v, ...puntoNuevo, ...(logoNuevo ? { logo: logoNuevo } : {}) }) } else if (error) throw error; else S.biz = data
+      logoNuevo = puntoNuevo = null
       live()
     }
-    leave(otro ? `Tu página ahora usa un diseño de ${v.category}` : 'Datos guardados')
+    leave(otro ? `Tu página ahora usa un diseño de ${v.category}` : movio ? 'Guardado. Cambiaste la dirección: revisa también el punto en el mapa' : 'Datos guardados')
   },
   async servicio(f) {
     const p = Number((f.elements.price.value || '0').replace(',', '.')), v = { name: val(f, 'name'), description: val(f, 'description'), price: p, duration_min: +f.elements.duration_min.value, buffer_min: +f.elements.buffer_min.value, active: f.elements.active.value === '1' }
@@ -599,6 +636,10 @@ const forms = {
   async libre(f) {
     const a = val(f, 'a'), b = val(f, 'b') || a; if (!a || b < a) return fail(f, 'b', 'La fecha final debe ser igual o después de la inicial.')
     await ask(sb.from('time_off').insert({ business_id: S.biz.id, start_date: a, end_date: b, reason: val(f, 'reason') })); await load(); drawPanel(true); toast('Días bloqueados')
+  },
+  async mapa(f) {
+    const m = f.mapa; if (m.getZoom() < 16) return toast('Acércate más, hasta ver tu calle')
+    const c = m.getCenter().wrap(); await guardaPunto({ lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) }); closeSheets(); toast('Ubicación marcada')
   },
   async lealtad(f) {
     const e = f.elements, d = e.tipo.value === 'd', gift = val(f, 'gift')
@@ -732,7 +773,7 @@ function sale(fuera) {
   if (chan) { sb.removeChannel(chan); chan = null }
   localStorage.removeItem(COPIA); conSenal(); viejo = false
   closeSheets(); document.documentElement.classList.remove('dentro'); scrollTo(0, 0); despierta(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); slugMine = false; lastTab = 'reservas'; depth = 0
-  logoNuevo = null; if (fuera) sinCapas(() => history.replaceState(null, '', location.pathname))
+  logoNuevo = puntoNuevo = null; if (fuera) sinCapas(() => history.replaceState(null, '', location.pathname))
   auth(app)
 }
 await window.estilos?.()

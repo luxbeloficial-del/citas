@@ -6,7 +6,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'e2aa8d997c'
+const V = 'cd2fc44a04'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -64,6 +64,10 @@ export const hhmm = t => { const [h, m] = t.split(':').map(Number); return `${h 
 export const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`
 export const money = (n, c) => { n = Number(n); return new Intl.NumberFormat('es-MX', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n) }
 export const price = (n, c) => Number(n) ? money(n, c) : 'Gratis'
+// El punto que marcó el negocio manda; si no hay, se busca por la dirección escrita
+export const donde = b => b.lat != null ? `${b.lat},${b.lng}` : b.address || ''
+export const mapsUrl = b => donde(b) && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(donde(b))}`
+export const mapsMarco = b => `https://maps.google.com/maps?q=${encodeURIComponent(donde(b))}&z=${b.lat != null ? 17 : 15}&output=embed`
 export const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
 
 // ---------- País, moneda y teléfono ----------

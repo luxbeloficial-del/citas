@@ -1,4 +1,4 @@
-import { esc, ico, price, dur, hhmm, wa, DAYS, weekday, dayKey, initials } from '../js/common.js'
+import { esc, ico, price, dur, hhmm, wa, DAYS, weekday, dayKey, initials, mapsUrl, mapsMarco } from '../js/common.js'
 import { GIRO, MAS } from './giros.js'
 import { fotoDe } from './foto.js'
 
@@ -33,13 +33,13 @@ export function sitio(B, id, demo, giro) {
   const turn = off ? null : B.hours.find(h => h.weekday === wd && now >= h.opens && now < h.closes)
   const abierto = turn ? `Abierto ahora, cierra a las ${hhmm(turn.closes)}` : 'Cerrado en este momento'
   const logo = B.logo ? `<img src="${esc(B.logo)}" alt="">` : ''
-  const maps = B.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(B.address)}` : ''
+  const maps = mapsUrl(B)
   const cita = t => `<a class="cta" href="#servicios">${t}</a>`
   const nav = `<nav><a href="#servicios">Servicios</a><a href="#horario">Horario</a>${B.address ? '<a href="#ubicacion">Ubicación</a>' : ''}</nav>`
   const nombre = `<a class="marca" href="#inicio">${logo}<span>${esc(B.name)}</span></a>`
   const horas = `<dl class="horas">${[1, 2, 3, 4, 5, 6, 0].map(d => { const h = B.hours.filter(x => x.weekday === d); return `<div class="${d === wd ? 'hoy' : ''}"><dt>${DAYS[d]}</dt><dd>${h.length ? h.map(x => `${hhmm(x.opens)} – ${hhmm(x.closes)}`).join('<br>') : 'Cerrado'}</dd></div>` }).join('')}</dl>`
   const contacto = `<ul class="contacto">${B.address ? `<li>${ico('map-pin', 19)}<a href="${maps}" target="_blank" rel="noopener">${esc(B.address)}</a></li>` : ''}${B.phone ? `<li>${ico('phone', 19)}<a href="tel:+${B.phone.replace(/\D/g, '')}">${esc(B.phone)}</a></li><li>${ico('message-circle', 19)}<a href="${esc(wa(B.phone, 'Hola, tengo una pregunta sobre las citas.'))}" target="_blank" rel="noopener">WhatsApp</a></li>` : ''}${B.instagram ? `<li>${ico('instagram', 19)}<a href="https://instagram.com/${esc(B.instagram)}" ${demo ? 'data-demo' : 'target="_blank" rel="noopener"'}>@${esc(B.instagram)}</a></li>` : ''}</ul>`
-  const mapa = B.address ? `<section class="mapa" id="ubicacion"><iframe title="Mapa de ${esc(B.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(B.address)}&z=14&output=embed"></iframe></section>` : ''
+  const mapa = B.address ? `<section class="mapa" id="ubicacion"><iframe title="Mapa de ${esc(B.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapsMarco(B)}"></iframe></section>` : ''
   const cancela = B.cancel_hours ? `Puedes cambiar o cancelar tu cita hasta ${B.cancel_hours} horas antes.` : 'Puedes cambiar o cancelar tu cita antes de que empiece.'
   const antes = `${B.policy ? `<p>${esc(B.policy)}</p>` : ''}<p>${cancela}</p>`
   const vacio = '<p class="none">Pronto publicaremos nuestros servicios.</p>'

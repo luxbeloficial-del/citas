@@ -1,4 +1,4 @@
-import { sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz } from '../js/common.js'
+import { sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz, mapsUrl } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
 import { kit, cabe } from './kit.js'
@@ -25,6 +25,7 @@ async function start(n = 1) {
     else if (slug) B = await window.__pide?.catch(() => 0) || await ask(sb.rpc('booking_page', { p_slug: slug })) // index.html ya la pidió
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
+    if (B.lat != null) B.address ||= 'Ubicación en el mapa'
     D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
     dz = D.estilo; if (D.propio && !M) await carga(D); giro = demo ? D.g : giroDe(B.category)
     if (preview && !B.services.length) B.services = ejemplo(dz, giro).services
@@ -119,7 +120,7 @@ async function manage(fresh) {
   show(`<section class="col ok">${live ? `<svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8.5 8.5L45 24"/></svg>` : ''}
     <h1>${fresh === 'moved' ? 'Listo, cambiamos tu cita' : done.status === 'cancelled' ? 'Tu cita está cancelada' : fresh ? (done.status === 'pending' ? 'Recibimos tu solicitud' : 'Tu cita está reservada') : 'Tu cita'}</h1>
     ${done.status === 'pending' ? `<p>${esc(B.name)} tiene que confirmarla. Vuelve a esta página para ver si ya quedó.</p>` : ''}
-    <div class="ticket"><p class="st">${state[done.status]}</p><b>${esc(done.service_name)}</b><p>${esc(fmtDay(k))}</p><p>${time(done.starts_at, B.timezone)} a ${time(done.ends_at, B.timezone)}</p><hr><p>${esc(B.name)}${B.address ? `<br>${esc(B.address)}` : ''}</p><p>${price(done.price, B.currency)}</p></div>
+    <div class="ticket"><p class="st">${state[done.status]}</p><b>${esc(done.service_name)}</b><p>${esc(fmtDay(k))}</p><p>${time(done.starts_at, B.timezone)} a ${time(done.ends_at, B.timezone)}</p><hr><p>${esc(B.name)}${B.address ? `<br>${esc(B.address)}` : ''}${B.lat != null && !demo ? `<br><a href="${mapsUrl(B)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}</p><p>${price(done.price, B.currency)}</p></div>
     ${tzNote()}
     ${live ? `<button class="btn" data-ics>${ico('calendar-plus', 20)}Agregar a mi calendario</button>
     <button class="btn line" data-savelink>${ico('link-2', 20)}Guardar el link de mi cita</button>` : ''}
@@ -129,7 +130,7 @@ async function manage(fresh) {
 }
 function ics() {
   const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), t = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n')
-  const s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Citas//ES', 'BEGIN:VEVENT', `UID:${token}`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(done.starts_at)}`, `DTEND:${z(done.ends_at)}`, `SUMMARY:${t(done.service_name + ' en ' + B.name)}`, `LOCATION:${t(B.address)}`, `DESCRIPTION:${t(link())}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Citas//ES', 'BEGIN:VEVENT', `UID:${token}`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(done.starts_at)}`, `DTEND:${z(done.ends_at)}`, `SUMMARY:${t(done.service_name + ' en ' + B.name)}`, `LOCATION:${t(B.address)}`, ...(B.lat != null ? [`GEO:${B.lat};${B.lng}`] : []), `DESCRIPTION:${t(link())}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = 'mi-cita.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
 const keep = () => { const f = $('#f'); if (f) form = { name: f.name.value, phone: readTel(f), email: f.email.value, notes: f.notes.value } }

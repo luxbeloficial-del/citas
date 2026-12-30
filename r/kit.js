@@ -1,5 +1,5 @@
 // Datos ya listos para que cada diseño (r/d/<id>.js) arme su propia página. Aquí no hay diseño, solo contenido.
-import { esc, dur, hhmm, price, wa, DAYS, weekday, dayKey } from '../js/common.js'
+import { esc, dur, hhmm, price, wa, DAYS, weekday, dayKey, mapsUrl, mapsMarco } from '../js/common.js'
 import { GIRO } from './giros.js'
 import { fotoServicio } from './movil.js'
 import { stock, propia, fotoDe } from './foto.js'
@@ -18,7 +18,7 @@ export function kit(B, D, M, demo, giro) {
   const turn = off ? null : B.hours.find(h => h.weekday === hoy && now >= h.opens && now < h.closes)
   const dias = [1, 2, 3, 4, 5, 6, 0].map(d => { const h = B.hours.filter(x => x.weekday === d); return { n: DAYS[d], c: DAYS[d].slice(0, 3), hoy: d === hoy, h, t: h.length ? h.map(x => `${hhmm(x.opens)} – ${hhmm(x.closes)}`.replace(/ ([ap])/g, '\u00a0$1')).join('<br>') : 'Cerrado' } })
   const grupos = []; for (const d of dias) { const u = grupos.at(-1); u && u.t === d.t ? u.b = d : grupos.push({ a: d, t: d.t, hoy: false }) }
-  const maps = B.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(B.address)}` : '', num = (B.phone || '').replace(/\D/g, '')
+  const maps = mapsUrl(B), num = (B.phone || '').replace(/\D/g, '')
   const cons = [B.address && ['Dirección', esc(B.address), maps, 1], num && ['Teléfono', esc(B.phone), 'tel:+' + num], num && ['WhatsApp', 'Escribir por WhatsApp', esc(wa(B.phone, 'Hola, tengo una pregunta sobre las citas.')), 1], B.instagram && ['Instagram', '@' + esc(B.instagram), `https://instagram.com/${esc(B.instagram)}`, 1]].filter(Boolean)
   const a = c => `<a href="${c[2]}" ${demo && c[0] === 'Instagram' ? 'data-demo' : c[3] ? 'target="_blank" rel="noopener"' : ''}>${c[1]}</a>`
   const fila = (n, t, h) => `<div class="${h ? 'hoy' : ''}"><dt>${n}</dt><dd>${t}</dd></div>`
@@ -39,7 +39,7 @@ export function kit(B, D, M, demo, giro) {
     ab: turn ? `Abierto ahora, cierra a las ${hhmm(turn.closes)}` : 'Cerrado en este momento', abre: !!turn,
     cons, a, con: `<ul class="con">${cons.map(c => `<li>${a(c)}</li>`).join('')}</ul>`, cot: `<dl class="cot">${cons.map(c => `<div><dt>${c[0]}</dt><dd>${a(c)}</dd></div>`).join('')}</dl>`,
     maps, tel: num ? 'tel:+' + num : '', ws: num ? esc(wa(B.phone, 'Hola, tengo una pregunta sobre las citas.')) : '',
-    mapa: B.address ? `<iframe class="mapa" title="Mapa de ${esc(B.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(B.address)}&z=15&output=embed"></iframe>` : '',
+    mapa: B.address ? `<iframe class="mapa" title="Mapa de ${esc(B.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapsMarco(B)}"></iframe>` : '',
     pol: `${B.policy ? `<p>${esc(B.policy)}</p>` : ''}<p>${B.cancel_hours ? `Puedes cambiar o cancelar tu cita hasta ${B.cancel_hours} horas antes.` : 'Puedes cambiar o cancelar tu cita antes de que empiece.'}</p>`,
     mk: `<a class="mk" href="#inicio">${B.logo ? `<img src="${esc(B.logo)}" alt="">` : ''}<span>${esc(B.name)}</span></a>`,
     c: (cls = 'b', q = (GIRO[giro] || GIRO.Otro).cta) => `<a class="${cls}" href="#servicios">${q}</a>`,
