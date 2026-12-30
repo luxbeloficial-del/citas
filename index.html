@@ -15,7 +15,7 @@
 // Con sesión guardada se ve el esqueleto del panel; sin sesión, la bienvenida
 try{document.documentElement.className=localStorage.getItem('sb-ertycamsmzpguksirvet-auth-token')?'con':'sin'}catch(e){document.documentElement.className='sin'}
 // Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
-(function(){var w=window,d=document,yendo;w.V='cd2fc44a04'
+(function(){var w=window,d=document,yendo;w.V='419a1a69c3'
 w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=t;if(b){var x=d.createElement('button');x.textContent=b;x.onclick=f||function(){location.reload()};a.appendChild(x)}}
 function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
 w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Cargando de nuevo…','Reintentar');baja()}
@@ -34,12 +34,15 @@ w.tarda(30,function(){if(!w.__ok&&!yendo)w.aviso('Está tardando más de lo norm
 html{color-scheme:only light;background:#fff}
 :root{--card:#fff;--ink:#0b0b0c;--mute:#66666a;--ic:#85858a;--az:#5f6dff;--az2:#5046e0;--a1:#2b90ff;--a2:#8b4dff;--deg:linear-gradient(100deg,var(--a1),var(--a2));--red:#c9250c;--filo:0 0 0 1px rgba(20,16,40,.09),0 3px 14px rgba(20,16,40,.04);--flota:0 2px 16px rgba(20,16,40,.11);--suave:cubic-bezier(.22,1,.36,1);--hoja:cubic-bezier(.32,.72,0,1)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#fff;color:var(--ink);overflow:hidden;font:400 16px/1.45 Instrument,system-ui,sans-serif}h1{margin:0}button{border:0;font:inherit;cursor:pointer}#app{height:100vh;height:100dvh;position:relative;overflow:hidden}@keyframes up{from{opacity:0;transform:translateY(24px)}}
-.welcome{position:relative;height:100%;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+.welcome{position:relative;height:100vh;height:100svh;min-height:540px;display:flex;flex-direction:column;background:#fff;overflow:hidden}
 .pasarela{position:relative;flex:1;min-height:0;overflow:hidden}.pasarela::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(#fff0,#fff)}
 .pasarela figure{position:absolute;left:0;top:0;margin:0;will-change:transform}.pasarela figure{border-radius:24px;box-shadow:0 0 0 1px rgba(20,16,40,.06),0 6px 22px rgba(20,16,40,.1)}.pasarela img{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px;opacity:0;transition:opacity .45s}
 .pasarela figcaption{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:99px;background:rgba(20,20,22,.5);color:#fff;font-size:13.5px;font-weight:500}
-.w-foot{flex:none;width:100%;max-width:440px;margin:0 auto;padding:14px 16px calc(22px + env(safe-area-inset-bottom));text-align:center}.w-foot h1{font-size:clamp(23px,6.9vw,30px);font-weight:700;line-height:1.26;letter-spacing:-.02em;margin-bottom:22px;animation:up .7s .15s var(--suave) both}
-.azul{width:100%;height:52px;border-radius:26px;background:var(--deg);color:#fff;font-size:17px;font-weight:600;text-align:center}.azul.busy{color:transparent;position:relative}.azul.busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
+.w-foot{flex:none;width:100%;max-width:440px;margin:0 auto;padding:14px 16px calc(22px + env(safe-area-inset-bottom));text-align:center}.w-foot h1{font-size:clamp(23px,6.9vw,30px);font-weight:700;line-height:1.26;letter-spacing:-.02em;margin-bottom:22px;text-wrap:balance;animation:up .7s .15s var(--suave) both}
+.azul{width:100%;height:52px;border-radius:26px;background:var(--deg);color:#fff;font-size:17px;font-weight:600;text-align:center}.azul.busy{color:transparent;position:relative}.azul.busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}.w-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 18px}.w-top span{display:flex;align-items:center;gap:9px}.w-top b{font-size:20px;font-weight:700;letter-spacing:-.025em}.w-top img{display:block}.w-top button,.w-ver{min-height:44px;padding:0 14px;background:none;color:var(--ink);font-size:16px;font-weight:600}.w-ver{margin-top:4px}
+.w-foot p{margin:-10px auto 20px;max-width:380px;color:var(--mute);font-size:16.5px;line-height:1.38;text-wrap:balance;animation:up .7s .22s var(--suave) both}
+@media(min-width:900px){.welcome{display:grid;grid-template:auto 1fr/minmax(420px,46%) 1fr;min-height:600px}.w-top{grid-column:1/-1;padding:18px max(32px,calc(50vw - 528px))}.pasarela{grid-area:2/2}.pasarela::after{inset:0 auto 0 0;width:120px;height:auto;background:linear-gradient(90deg,#fff,#fff0)}.w-foot{grid-area:2/1;align-self:center;max-width:none;margin:0;padding:0 24px 40px max(32px,calc(50vw - 528px));text-align:left}.w-foot h1{font-size:clamp(38px,4vw,54px);line-height:1.08;letter-spacing:-.035em}.w-foot p{margin:0 0 28px;max-width:430px;font-size:18.5px;text-wrap:pretty}.w-foot .azul{width:auto;min-width:190px;padding:0 34px}.w-ver{margin:0 0 0 10px}}
+@keyframes gira{to{transform:rotate(1turn)}}
 .con>body>#app>.welcome[data-ini],.sin>body>#app>.esq{display:none}
 .esq{height:100%;padding:calc(12px + env(safe-area-inset-top)) 16px 0;max-width:672px;margin:auto}.esq i,.esq b,.esq u{display:block;border-radius:24px;background:#eef0f4;animation:pulso 1.5s ease-in-out infinite alternate}@keyframes pulso{to{opacity:.45}}
 .esq div{display:flex;gap:9px;margin-bottom:28px}.esq div i{flex:none;width:44px;height:44px;border-radius:50%}.esq div b{flex:1;height:44px}.esq u{height:20px;width:52%;margin-bottom:10px;border-radius:8px}.esq u+u{height:14px;width:34%;margin-bottom:22px}.esq>b{height:98px;margin-bottom:11px}.esq>i{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:244px;height:60px;margin-left:-122px;border-radius:99px}
@@ -53,7 +56,7 @@ html{color-scheme:only light;background:#fff}
 </head>
 <body>
 <div id="app">
-<main class="welcome" data-ini><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas<br>y recibe reservas<br>en un solo lugar</h1><button class="azul" id="go" onclick="window.__ya=1;this.classList.add('busy')">Comenzar</button></div></main>
+<main class="welcome" data-ini><header class="w-top"><span><img src="icon.svg" alt="" width="30" height="30"><b>Luxbel</b></span><button data-acc="entrar">Iniciar sesión</button></header><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas y recibe reservas en un solo lugar</h1><p>Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas.</p><button class="azul" id="go" onclick="window.__ya=1;this.classList.add('busy')">Comenzar</button><button class="w-ver" id="ver" hidden>Ver cómo funciona</button></div></main>
 <div class="esq" role="status" aria-label="Abriendo tu agenda"><div><i></i><b></b><i></i></div><u></u><u></u><b></b><b></b><b></b><b></b><i></i></div>
 </div>
 <noscript>Activa JavaScript para usar la app.</noscript>
@@ -61,9 +64,9 @@ html{color-scheme:only light;background:#fff}
 import { pasarela } from './js/mueve.js'
 const p = document.querySelector('.sin .pasarela'); if (p && !p.firstChild) pasarela(p)
 </script>
-<link rel="stylesheet" href="css/base.css?v=cd2fc44a04">
-<link rel="stylesheet" href="css/app.css?v=cd2fc44a04">
+<link rel="stylesheet" href="css/base.css?v=419a1a69c3">
+<link rel="stylesheet" href="css/app.css?v=419a1a69c3">
 <script defer src="vendor/supabase.js"></script>
-<script type="module" src="js/app.js?v=cd2fc44a04"></script>
+<script type="module" src="js/app.js?v=419a1a69c3"></script>
 </body>
 </html>

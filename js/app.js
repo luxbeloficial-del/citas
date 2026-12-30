@@ -1,5 +1,5 @@
 import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
-import { auth, stopAuth } from './auth.js'
+import { auth, stopAuth, MARCA } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
 const app = $('#app')
@@ -63,6 +63,12 @@ const PIC = {
   orden: linea('<path d="M8 19.500V5M3.700 9.200 8 4.900l4.300 4.300M16 4.500V19M11.700 14.800l4.300 4.300 4.300-4.300"/>'), agrega: linea('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', 1.9)
 }
 const TABS = [['reservas', 'Reservas', 'agenda'], ['disenos', 'Diseños', 'tienda'], ['clientes', 'Clientes', 'gente'], ['menu', 'Menú', 'rayas']]
+// En compu las secciones van en una barra lateral con nombre; en celular se queda la barra que flota
+const LADO = [['', [['reservas', 'Agenda', 'calendar-days'], ['clientes', 'Clientes', 'users'], ['reportes', 'Estadísticas', 'chart-no-axes-column']]], ['Tu negocio', [['servicios', 'Servicios', 'tag'], ['horario', 'Horario', 'clock-3'], ['libres', 'Días libres', 'sun'], ['reglas', 'Reglas de reserva', 'sliders-horizontal'], ['lealtad', 'Tarjeta de lealtad', 'gift'], ['negocio', 'Información', 'store']]], ['Tu página', [['pagina', 'Mi página', 'link-2'], ['disenos', 'Diseños', 'palette'], ['fotos', 'Fotos', 'camera']]]]
+const RAIZ = [...LADO.flatMap(g => g[1].map(x => x[0])), 'ayuda', 'perfil']
+const lado = () => `<aside class="lado"><a class="lm" href="#/reservas">${MARCA}<b>${APP}</b></a><button class="btn" data-a="newappt" ${S.biz ? '' : 'hidden'}>${ico('plus', 19)}Nueva cita</button><nav aria-label="Menú">${LADO.map(([t, l]) => `${t ? `<p>${t}</p>` : ''}${l.map(([r, n, i]) => `<button data-go="${r}" data-r="${r}">${ico(i, 19)}<span>${n}</span>${cerrada(r) ? PIC.candado : ''}</button>`).join('')}`).join('')}</nav><div class="lp"><button data-go="ayuda" data-r="ayuda">${ico('circle-help', 19)}<span>Ayuda</span></button><button class="lc" data-go="perfil" data-r="perfil"><span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</span><span><b>${esc(mios().nombre || S.biz?.name || 'Tu cuenta')}</b><small>${esc(S.user.email)}</small></span></button></div></aside>`
+function pintaLado() { const e = $('.lado'), y = $('.lado nav')?.scrollTop || 0; if (!e) return; e.outerHTML = lado(); $('.lado nav').scrollTop = y; marcaLado() }
+function marcaLado() { const r = route().name, k = { cliente: 'clientes', diseno: 'disenos', datos: 'perfil', privacidad: 'perfil', idioma: 'perfil' }[r] || r; $$('[data-r]').forEach(b => b.dataset.r === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); app.classList.toggle('raiz', RAIZ.includes(r)) }
 const route = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); return { name: a || 'reservas', id: b } }
 const go = h => { closeSheets(); quitaPop(); sinCapas(() => { location.hash = '#/' + h }) }
 let lastTab = 'reservas', depth = 0
@@ -80,19 +86,19 @@ function abre(p) {
 }
 function cierra(p) {
   const s = $('.shell'), y = scrollY; clearTimeout(saleT)
-  s.classList.remove('atras', 'fuera'); s.style.top = ''; p.style.cssText = `position:absolute;left:0;right:0;top:${yTab - y}px`; scrollTo(0, yTab)
+  s.classList.remove('atras', 'fuera'); s.style.top = ''; p.style.cssText = `position:absolute;left:var(--lado);right:0;top:${yTab - y}px`; scrollTo(0, yTab)
   s.offsetWidth; p.classList.remove('on'); s.classList.remove('under')
   saleT = setTimeout(() => { p.hidden = true; p.innerHTML = p.style.cssText = '' }, calm() ? 0 : 500)
 }
 function shell() {
   const ya = $('.esq'); pintado = today(); document.documentElement.classList.add('dentro'); scrollTo(0, 0)
-  app.innerHTML = `<div class="shell"><main id="tab"></main></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div><i class="bola"></i>${TABS.map(([id, n, i]) => `<button data-tab="${id}" aria-label="${n}">${PIC[i]}</button>`).join('')}</div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
+  app.innerHTML = `${lado()}<div class="shell"><main id="tab"></main></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div><i class="bola"></i>${TABS.map(([id, n, i]) => `<button data-tab="${id}" aria-label="${n}">${PIC[i]}</button>`).join('')}</div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
   paint(true)
   if (!calm() && !ya) $('.nav').animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 120, easing: SUAVE, fill: 'backwards' })
 }
 function paint(first) {
   const r = route(), isTab = r.name in tabs, p = $('#panel')
-  app.classList.toggle('sin-nav', r.name === 'diseno')
+  app.classList.toggle('sin-nav', r.name === 'diseno'); marcaLado()
   if (isTab) {
     const change = lastTab !== r.name || first
     lastTab = r.name
@@ -109,9 +115,9 @@ function paint(first) {
 }
 function drawTab(anim) {
   const t = $('#tab'), y = scrollY, viva = !$('.shell').classList.contains('atras'), st = $('.strip', t)?.scrollLeft
-  t.innerHTML = tabs[lastTab]()
+  t.innerHTML = tabs[lastTab](); pintaLado()
   const mas = $('.nav-c'); if (mas.hidden && S.biz) { mas.hidden = false; if (!calm()) mas.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.5,.5,1)' }) } else mas.hidden = !S.biz
-  $$('[data-tab]').forEach((b, i) => { const on = b.dataset.tab === lastTab; if (on) { b.setAttribute('aria-current', 'page'); $('.bola').style.setProperty('--n', i) } else b.removeAttribute('aria-current') })
+  $$('.nav [data-tab]').forEach((b, i) => { const on = b.dataset.tab === lastTab; if (on) { b.setAttribute('aria-current', 'page'); $('.bola').style.setProperty('--n', i) } else b.removeAttribute('aria-current') })
   if (anim) { t.classList.remove('enter'); t.offsetWidth; t.classList.add('enter') } else t.classList.remove('enter')
   if (viva) scrollTo(0, anim ? 0 : y); else if (anim) yTab = 0
   if (lastTab === 'reservas') { if (st != null && !anim) $('.strip').scrollLeft = st; else center(false) }
@@ -135,10 +141,11 @@ const FG = { 'Barbería': 'barberia', 'Belleza': 'belleza', 'Uñas': 'unas', 'Es
 const deGiro = (n, c = '') => { const g = FG[S.biz?.category]; return g && ['servicio', 'cliente', 'negocio'].includes(n) ? `img/r/g/${c}${g}-${n}.webp` : `img/r/${c}${n}.webp` }
 const suya = n => { const p = n === 'servicio' ? S.services.find(s => s.photo)?.photo : n === 'negocio' ? S.biz?.photos?.[0] : ''; return p ? esc(fotoUrl(p)) : '' }
 const rec = n => `<img class="rec" src="${suya(n) || deGiro(n, 'c/')}" alt="" width="144" height="144" decoding="async">`
-const screen = (title, body, right) => `${top(title, right)}<div class="scroll"><div class="wrap">${body}</div></div>`
+const screen = (title, body, right, clase = '') => `${top(title, right)}<div class="scroll"><div class="wrap ${clase}">${body}</div></div>`
 // Sección vacía: foto, título, una línea y su botón negro
 const cero = (img, h, p, btn = '') => `<div class="cero"><img class="gran" src="${deGiro(img)}" alt="" width="960" height="720" decoding="async"><h2>${esc(h)}</h2><p>${esc(p)}</p>${btn}</div>`
 const nada = (h, p) => `<div class="nada"><b>${esc(h)}</b><p>${esc(p)}</p></div>`
+const letras = n => `<span class="av le" aria-hidden="true">${esc(initials(n))}</span>`
 const avatar = (n, img) => `<span class="av">${img ? `<img src="${esc(img)}" alt="">` : esc(initials(n))}</span>`
 // Casilla: el nombre va adentro y sube al escribir
 const field = (id, label, input, hint = '') => `<div class="field"><div class="cp">${input.replace(/<(input|textarea)(?![^>]*placeholder)/, '<$1 placeholder=" "').replace('aria-label="@"', `aria-label="${label}"`)}<label for="${id}">${label}</label></div>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`
@@ -148,7 +155,8 @@ const row = (icon, title, sub, act, val = '') => `<button class="row" ${act}>${i
 // En vez de la lista gris del celular, el mismo menú blanco de ordenar
 const ELIGE = '<button type="button" class="elige" data-a="elige" aria-haspopup="menu" aria-label="@"></button>'
 const select = (id, name, opts, v) => `<select id="${id}" name="${name}">${opts.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>${ELIGE}`
-const apptRow = (a, date) => `<button class="appt ${a.status}" data-a="appt" data-id="${a.id}"><time>${date ? `<b>${fmtDay(dayKey(a.starts_at, tz()), { day: 'numeric', month: 'short' })}</b>` : ''}${date ? `<small>${time(a.starts_at, tz())}</small>` : `<b>${time(a.starts_at, tz())}</b><small>${dur(a.duration_min)}</small>`}</time><span><b>${esc(a.client_name)}</b><small>${esc(a.service_name)}</small></span>${a.status === 'confirmed' ? '' : badge(a.status)}</button>`
+const telBien = p => String(p || '').replace(/^\+?52(\d\d)(\d{4})(\d{4})$/, '+52 $1 $2 $3')
+const apptRow = (a, date, suyo) => `<button class="appt ${a.status}" data-a="appt" data-id="${a.id}"><time>${date ? `<b>${fmtDay(dayKey(a.starts_at, tz()), { day: 'numeric', month: 'short' })}</b>` : ''}${date ? `<small>${time(a.starts_at, tz())}</small>` : `<b>${time(a.starts_at, tz())}</b><small>${dur(a.duration_min)}</small>`}</time><span><b>${esc(suyo ? a.service_name : a.client_name)}</b><small>${suyo ? `${price(a.price, cur())}, ${dur(a.duration_min)}` : esc(a.service_name)}</small></span>${a.status === 'confirmed' ? '' : badge(a.status)}</button>`
 const partido = l => l.map(x => `<i>${x}</i>`).join('')
 const negro = (t, attr) => `<button class="btn neg" ${attr}>${ico('plus', 20)}${t}</button>`
 
@@ -194,6 +202,31 @@ const campana = () => { const n = unread(); return `<button class="camp" data-go
 // Tus datos se guardan en tu usuario. La foto es la tuya o, si no has puesto, la del negocio
 const mios = () => S.user?.user_metadata || {}, miFoto = () => mios().foto ? fotoUrl(mios().foto) : S.biz?.logo
 async function guardaMios(v) { S.user = (await ask(sb.auth.updateUser({ data: v }))).user; drawTab(false) }
+// La cita que sigue y cómo va el día
+const min = d => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: tz(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(d)).split(':'); return h * 60 + +m }
+function resumen() {
+  const t = today(), ya = Date.now(), hoy = S.appts.filter(a => dayKey(a.starts_at, tz()) === t && a.status !== 'cancelled'), va = S.appts.filter(a => LIVE.includes(a.status) && new Date(a.ends_at) > ya).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
+  if (!va && !hoy.length) return ''
+  const k = va && dayKey(va.starts_at, tz()), falta = va && Math.ceil((new Date(va.starts_at) - ya) / 6e4), c = va && S.clients.find(c => c.id === va.client_id)
+  const cuando = va && (falta <= 0 ? 'En este momento' : falta < 60 ? `En ${falta} min` : k === t ? 'Hoy' : k === addDays(t, 1) ? 'Mañana' : fmtDay(k))
+  const hechas = hoy.filter(a => a.status === 'completed'), espera = hoy.filter(a => a.status !== 'no_show').reduce((s, a) => s + +a.price, 0)
+  return `<section class="card res">${va ? `<div class="sig"><p>${falta <= 0 ? 'Atendiendo' : 'Tu próxima cita'}<em>${cuando}</em></p><button data-a="appt" data-id="${va.id}"><strong>${time(va.starts_at, tz())}</strong><span><b>${esc(va.client_name)}</b><small>${esc(va.service_name)}, ${dur(va.duration_min)}</small></span></button>${c?.phone ? `<a class="round" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo de ${S.biz.name}.`))}" aria-label="Escribir a ${esc(c.name)} por WhatsApp">${ico('message-circle', 21)}</a>` : ''}</div>` : ''}${hoy.length ? `<dl><div><dt>Citas de hoy</dt><dd>${hoy.length}</dd></div><div><dt>Terminadas</dt><dd>${hechas.length}</dd></div><div><dt>Valor del día</dt><dd>${money(espera, cur())}</dd></div></dl>` : ''}</section>`
+}
+// Semana completa por horas (solo en compu). Las citas que se enciman se reparten el ancho
+function semana(ds) {
+  const t = today(), l1 = addDays(S.day, -((weekday(S.day) + 6) % 7)), dias = [...Array(7)].map((_, i) => addDays(l1, i)), PX = 60
+  const ci = S.appts.filter(a => { const k = dayKey(a.starts_at, tz()); return k >= dias[0] && k <= dias[6] }).map(a => ({ a, k: dayKey(a.starts_at, tz()), i: min(a.starts_at), f: min(a.starts_at) + Math.max(20, +a.duration_min || 0) }))
+  const hm = h => +h.slice(0, 2) * 60 + +h.slice(3, 5), de = Math.floor(Math.min(540, ...S.hours.map(h => hm(h.opens)), ...ci.map(c => c.i)) / 60), a = Math.min(24, Math.ceil(Math.max(1080, ...S.hours.map(h => hm(h.closes)), ...ci.map(c => c.f)) / 60))
+  const y = m => (m - de * 60) / 60 * PX, ahora = min(Date.now())
+  const col = k => {
+    const l = ci.filter(c => c.k === k).sort((p, q) => p.i - q.i || q.f - p.f); let g = [], fin = -1
+    const cierra = () => { const n = Math.max(0, ...g.map(c => c.n)) + 1; g.forEach(c => { c.de = n }); g = [] }
+    l.forEach(c => { if (c.i >= fin) { cierra(); fin = -1 } const usa = g.filter(x => x.f > c.i).map(x => x.n); c.n = 0; while (usa.includes(c.n)) c.n++; g.push(c); fin = Math.max(fin, c.f) }); cierra()
+    const libre = S.off.some(o => k >= o.start_date && k <= o.end_date), h = libre ? [] : S.hours.filter(h => h.weekday === weekday(k))
+    return `<div class="d ${k === t ? 'hoyd' : ''}">${h.map(h => `<i class="ab" style="top:${y(hm(h.opens))}px;height:${y(hm(h.closes)) - y(hm(h.opens))}px"></i>`).join('')}${l.map(({ a, i, f, n, de: d }) => `<button class="c ${a.status}${f - i < 40 ? ' corta' : f - i < 60 ? ' media' : ''}" data-a="appt" data-id="${a.id}" style="top:${y(i) + 1}px;height:${(f - i) / 60 * PX - 3}px;left:calc(${n / d * 100}% + 3px);width:calc(${100 / d}% - 6px)" aria-label="${time(a.starts_at, tz())}, ${esc(a.client_name)}, ${esc(a.service_name)}, ${STATUS[a.status]}"><b>${esc(a.client_name)}</b><small>${time(a.starts_at, tz())}</small><small>${esc(a.service_name)}</small></button>`).join('')}${k === t && ahora >= de * 60 && ahora <= a * 60 ? `<i class="ya" style="top:${y(ahora)}px"></i>` : ''}</div>`
+  }
+  return `<section class="card sem" aria-label="Semana"><header><span></span>${dias.map(k => `<button data-a="day" data-k="${k}" ${ds.includes(k) ? '' : 'disabled'} class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</header><div class="cu" style="--px:${PX}px;height:${(a - de) * PX}px"><div class="hs">${[...Array(a - de)].map((_, i) => `<small style="top:${i * PX}px">${hhmm(`${de + i}:00`).replace(':00', '')}</small>`).join('')}</div>${dias.map(col).join('')}</div></section>`
+}
 const tabs = {
   reservas() {
     const t = today(), list = S.appts.filter(a => dayKey(a.starts_at, tz()) === S.day), on = list.filter(a => a.status !== 'cancelled'), pend = S.appts.filter(a => a.status === 'pending' && new Date(a.starts_at) > Date.now())
@@ -202,12 +235,12 @@ const tabs = {
     const total = on.filter(a => a.status !== 'no_show').reduce((s, a) => s + Number(a.price), 0)
     const ver = S.biz?.active || S.appts.length > 0 // sin página activa no hay días que mostrar
     return `<header class="arriba"><div class="busca-f"><button class="yo" data-go="perfil" aria-label="Tu cuenta">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</button><button class="buscar" data-go="buscar">${ico('search', 20)}<span>Buscar</span></button>${campana()}</div>
-    ${ver ? `<div class="cal-h"><h1>${fmtDay(S.day, { month: 'long', year: 'numeric' })}</h1>${S.day !== t ? '<button class="hoy" data-a="today">Hoy</button>' : ''}</div>
+    ${ver ? `<div class="cal-h"><h1>${fmtDay(S.day, { month: 'long', year: 'numeric' })}</h1><div>${S.day !== t ? '<button class="hoy" data-a="today">Hoy</button>' : ''}<span class="sem-b">${[[-7, 'chevron-left', 'Semana anterior'], [7, 'chevron-right', 'Semana siguiente']].map(([n, i, l]) => { const k = addDays(S.day, n); return `<button class="round" data-a="day" data-k="${k}" aria-label="${l}" ${ds.includes(k) ? '' : 'disabled'}>${ico(i, 20)}</button>` }).join('')}</span></div></div>
     <div class="strip">${ds.map(k => `<button data-a="day" data-k="${k}" aria-pressed="${k === S.day}" class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}${has.has(k) ? ', con citas' : ''}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><i class="${has.has(k) ? 'has' : ''}"></i></button>`).join('')}</div>` : '<h1 class="vh">Inicio</h1>'}</header>
-    <div class="wrap">${S.biz?.active ? linkCard() : guide()}
-    ${pend.length ? `<section><h3>Por confirmar</h3><div class="card">${pend.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
+    <div class="wrap ini">${S.biz?.active ? `${resumen()}${linkCard()}` : guide()}
+    ${pend.length ? `<section class="pend"><h3>Por confirmar<small>${pend.length}</small></h3><div class="card">${pend.slice(0, 5).map(a => apptRow(a, true)).join('')}</div></section>` : ''}
     ${list.length ? `<section id="dia"><h3>${S.day === t ? 'Hoy' : fmtDay(S.day)}${on.length ? `<small>${on.length} ${on.length === 1 ? 'cita' : 'citas'} · ${money(total, cur())}</small>` : ''}</h3>
-    <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}</div>`
+    <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}${ver ? semana(ds) : ''}</div>`
   },
   disenos() {
     const usa = S.biz?.design, mio = GIROS.includes(S.biz?.category) ? S.biz.category : ''
@@ -217,11 +250,14 @@ const tabs = {
   },
   clientes() {
     if (!S.clients.length) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Se guardan solos cuando reservan, y también puedes agregarlos tú', negro('Crear cliente', 'data-a="editclient"') + (S.biz ? '<button class="suelto" data-go="lealtad">Tarjeta de lealtad</button>' : ''))}`
-    return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div><div class="lealw">${lealFila()}</div><div class="lista" id="clist">${clientList()}</div>`
+    return `${top('Clientes', redondo(PIC.agrega, 'Crear cliente', 'data-a="editclient"'), '')}<div class="pegado"><div class="find">${ico('search', 21)}<input id="cq" type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${esc(S.q)}"><button data-a="orden" aria-label="Ordenar">${PIC.orden}</button></div></div><div class="lealw">${lealFila()}</div><div class="lista${leal() ? ' cl5' : ''}" id="clist">${clientList()}</div>`
   },
   menu() {
-    const m = [['servicio', 'Servicios', 'servicios'], ['horario', 'Horario', 'horario'], ['libres', 'Días libres', 'libres'], ['reglas', 'Reglas de reserva', 'reglas'], ['pagina', 'Mi página', 'pagina'], ['fotos', 'Fotos', 'fotos'], ['reportes', 'Informes y estadísticas', 'reportes'], ['negocio', 'Información de negocio', 'negocio'], ['ayuda', 'Ayuda', 'ayuda']]
-    return `<h1 class="vh">Menú</h1><ul class="mz">${m.map(([i, n, h]) => `<li><button data-go="${h}">${rec(i)}<b>${n}</b>${cerrada(h) ? `<i class="cerrado" role="img" aria-label="Bloqueada">${PIC.candado}</i>` : ''}</button></li>`).join('')}</ul>`
+    const b = S.biz, sv = S.services.length, dias = new Set(S.hours.map(h => h.weekday)).size, off = S.off.filter(o => o.end_date >= today()).length, f = b?.photos?.length || 0, n = (x, u, p) => `${x} ${x === 1 ? u : p}`
+    const g = [['Tu negocio', [['servicio', 'Servicios', 'servicios', sv ? n(sv, 'servicio', 'servicios') : 'Qué ofreces y cuánto cuesta'], ['horario', 'Horario', 'horario', dias ? `Abres ${n(dias, 'día', 'días')} a la semana` : 'Los días y horas que atiendes'], ['libres', 'Días libres', 'libres', off ? `${n(off, 'periodo', 'periodos')} por venir` : 'Vacaciones y días de descanso'], ['reglas', 'Reglas de reserva', 'reglas', b?.rules_done ? (b.auto_confirm ? 'Las citas se confirman solas' : 'Tú confirmas cada cita') : 'Anticipación y cancelaciones'], ['negocio', 'Información de negocio', 'negocio', 'Contacto, dirección y link']]],
+      ['Tu página', [['pagina', 'Mi página', 'pagina', b?.active ? 'Recibiendo reservas' : 'Tu link y código QR'], ['fotos', 'Fotos', 'fotos', f ? n(f, 'foto', 'fotos') : 'Tu local y tus resultados']]],
+      ['Más', [['reportes', 'Informes y estadísticas', 'reportes', 'Ingresos, citas y lo más pedido'], ['ayuda', 'Ayuda', 'ayuda', 'Respuestas rápidas']]]]
+    return `<h1 class="vh">Menú</h1><div class="mzs">${b ? `<button class="card mb" data-go="negocio">${avatar(b.name, b.logo)}<span><b>${esc(b.name)}</b><small>${b.category === 'Otro' ? 'Tu negocio' : esc(b.category)}</small></span>${ico('chevron-right', 18)}</button>` : ''}${g.map(([t, l]) => `<section><h3>${t}</h3><ul class="mz card">${l.map(([i, n, h, d]) => `<li><button data-go="${h}">${rec(i)}<span><b>${n}</b><small>${d}</small></span>${cerrada(h) ? `<i class="cerrado" role="img" aria-label="Bloqueada">${PIC.candado}</i>` : ico('chevron-right', 18)}</button></li>`).join('')}</ul></section>`).join('')}</div>`
   }
 }
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -274,9 +310,9 @@ async function ponSellos(c, v) {
 function clientList() {
   const t = Object.fromEntries(S.clients.map(c => [c.id, suma(c.id)])), nom = (a, b) => a.name.localeCompare(b.name), k = S.ord
   const l = S.clients.filter(c => !S.q || match(c, S.q)).sort((a, b) => k === 'nombre' ? nom(a, b) : k === 'total' ? t[b.id].v - t[a.id].v || nom(a, b) : k === 'citas' ? t[b.id].n - t[a.id].n || nom(a, b) : String(b.created_at).localeCompare(String(a.created_at)))
-  return l.length ? l.map(clientRow).join('') : nada('Sin resultados', `No hay clientes que coincidan con “${S.q}”.`)
+  return l.length ? `<div class="cab" aria-hidden="true"><span></span><span>Nombre</span><span>Teléfono</span><span class="num">Citas</span><span class="num">Gastado</span>${leal() ? '<span>Lealtad</span>' : ''}</div>` + l.map(clientRow).join('') : nada('Sin resultados', `No hay clientes que coincidan con “${S.q}”.`)
 }
-const clientRow = c => { const { n, v } = suma(c.id); return `<button class="cl" data-go="cliente/${c.id}"><b>${esc(c.name)}</b><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(leal() ? [gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${nVis(S.biz.loyalty_visits)}`] : [])])}</small></button>` }
+const clientRow = c => { const { n, v } = suma(c.id); return `<button class="cl con" data-go="cliente/${c.id}">${letras(c.name)}<b>${esc(c.name)}</b><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(leal() ? [gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${nVis(S.biz.loyalty_visits)}`] : [])])}</small><i class="pc">${esc(telBien(c.phone))}</i><i class="pc num">${n}</i><i class="pc num">${money(v, cur())}</i>${leal() ? `<i class="pc">${gano(c) ? '<span class="gano">Premio listo</span>' : `${c.stamps} de ${S.biz.loyalty_visits}`}</i>` : ''}</button>` }
 
 // ---------- Pantallas ----------
 const CATS = ['Belleza', 'Barbería', 'Estética', 'Spa y masajes', 'Salud', 'Uñas', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
@@ -320,7 +356,7 @@ const panels = {
   fotos: need('fotos', 'Fotos', 'fotos', () => { const f = S.biz.photos || [], sube = f.length < 8 ? `<label class="btn neg" for="fts">${ico('plus', 20)}Agregar fotos</label><input class="vh" id="fts" type="file" accept="image/*" multiple>` : '<p class="hint out">Llegaste al máximo de 8 fotos.</p>'
     return f.length ? screen('Fotos', `<p class="intro">La primera es tu portada y las demás salen en la galería.</p><div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="chico" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b class="chico">Portada</b>'}<button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 18)}</button></figure>`).join('')}</div>${sube}`)
       : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Sube fotos de tu negocio', 'Tu local, tu equipo y tus resultados. Mientras no subas, usamos fotos de muestra', sube)}</div>` }),
-  servicios: need('servicios', 'Servicios', 'servicio', () => S.services.length ? screen('Servicios', `<div class="lista sv">${S.services.map(s => `<button class="cl" data-a="editservice" data-id="${s.id}">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `<span class="sf">${ico('scissors', 20)}</span>`}<b>${esc(s.name)}</b><small>${partido([price(s.price, cur()), dur(s.duration_min), ...(s.active ? [] : ['Oculto'])])}</small></button>`).join('')}</div>`, redondo(PIC.agrega, 'Agregar servicio', 'data-a="editservice"'))
+  servicios: need('servicios', 'Servicios', 'servicio', () => S.services.length ? screen('Servicios', `<div class="lista sv card">${S.services.map(s => `<button class="cl" data-a="editservice" data-id="${s.id}">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `<span class="sf">${PIC.imagen}</span>`}<b>${esc(s.name)}</b><small>${partido([price(s.price, cur()), dur(s.duration_min), ...(s.active ? [] : ['Oculto'])])}</small>${ico('chevron-right', 18)}</button>`).join('')}</div>`, redondo(PIC.agrega, 'Agregar servicio', 'data-a="editservice"'))
     : `${top('Servicios')}<div class="scroll">${cero('servicio', 'Agrega tu primer servicio', 'Ponle precio y duración, y empieza a recibir reservas', negro('Agregar servicio', 'data-a="editservice"'))}</div>`),
   horario: need('horario', 'Horario', 'horario', () => {
     hoursDraft = [0, 1, 2, 3, 4, 5, 6].map(d => S.hours.filter(h => h.weekday === d).map(h => [h.opens.slice(0, 5), h.closes.slice(0, 5)]))
@@ -358,10 +394,10 @@ const panels = {
     const c = S.clients.find(x => x.id === id); if (!c) return screen('Cliente', nada('Este cliente ya no existe', 'Puede que lo hayas borrado.'))
     const l = S.appts.filter(a => a.client_id === id).reverse(), { n, v } = suma(id), faltas = l.filter(a => a.status === 'no_show').length
     const mas = (t, attr) => `<button class="btn line izq" ${attr}>${PIC.agrega}<span>${t}</span></button>`
-    return screen('', `<div class="quien"><h1>${esc(c.name)}</h1><p>${c.created_at ? `Desde ${fmtDay(dayKey(c.created_at, tz()), { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase()}` : ''}</p><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(faltas ? [`${faltas} ${faltas === 1 ? 'falta' : 'faltas'}`] : [])])}</small></div>
-      <section><h3>Información de contacto</h3>${c.phone || c.email ? `<div class="card">${c.phone ? `<a class="row" href="tel:+${digits(c.phone)}">${ico('phone')}<span><b>${esc(c.phone)}</b></span>${ico('chevron-right', 18)}</a><a class="row" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo${S.biz ? ` de ${S.biz.name}` : ''}.`))}">${ico('message-circle')}<span><b>Escribir por WhatsApp</b></span>${ico('chevron-right', 18)}</a>` : ''}${c.email ? `<a class="row" href="mailto:${esc(c.email)}">${ico('mail')}<span><b>${esc(c.email)}</b></span>${ico('chevron-right', 18)}</a>` : ''}</div>` : mas('Agregar información de contacto', `data-a="editclient" data-id="${c.id}"`)}</section>
+    return screen('', `<div class="quien">${letras(c.name)}<div><h1>${esc(c.name)}</h1><p>${c.created_at ? `Desde ${fmtDay(dayKey(c.created_at, tz()), { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase()}` : ''}</p><small>${partido([money(v, cur()), `${n} ${n === 1 ? 'cita' : 'citas'}`, ...(faltas ? [`${faltas} ${faltas === 1 ? 'falta' : 'faltas'}`] : [])])}</small></div></div>
+      <section><h3>Información de contacto</h3>${c.phone || c.email ? `<div class="card">${c.phone ? `<a class="row" href="tel:+${digits(c.phone)}">${ico('phone')}<span><b>${esc(telBien(c.phone))}</b></span>${ico('chevron-right', 18)}</a><a class="row" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo${S.biz ? ` de ${S.biz.name}` : ''}.`))}">${ico('message-circle')}<span><b>Escribir por WhatsApp</b></span>${ico('chevron-right', 18)}</a>` : ''}${c.email ? `<a class="row" href="mailto:${esc(c.email)}">${ico('mail')}<span><b>${esc(c.email)}</b></span>${ico('chevron-right', 18)}</a>` : ''}</div>` : mas('Agregar información de contacto', `data-a="editclient" data-id="${c.id}"`)}</section>
       ${lealCliente(c)}<section><h3>Nota</h3>${c.notes ? `<button class="card nota-c" data-a="editclient" data-id="${c.id}" aria-label="Cambiar nota">${esc(c.notes)}</button>` : mas('Agregar nota', `data-a="editclient" data-id="${c.id}" data-nota="1"`)}</section>
-      <section><h3>Citas</h3>${l.length ? `<div class="card">${l.map(a => apptRow(a, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`))
+      <section class="hist"><h3>Citas</h3>${l.length ? `<div class="card">${l.map(a => apptRow(a, true, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`), 'ficha')
   },
   buscar: () => `<header class="top b"><div>${VOLVER}</div><h1 class="vh">Buscar</h1><div class="find">${ico('search', 21)}<input id="gq" type="search" placeholder="Buscar" aria-label="Buscar citas o clientes" autocomplete="off" enterkeyhint="search"></div></header><div class="scroll"><div class="wrap" id="res">${results('')}</div></div>`,
   notificaciones: () => screen('Notificaciones', S.notes.length ? `<div class="card">${S.notes.map(n => `<button class="row note ${n.read_at ? '' : 'new'}" data-a="note" data-id="${n.appointment_id || ''}">${ico({ new: 'calendar-plus', cancelled: 'x', moved: 'clock-3' }[n.kind])}<span><b>${esc(n.title)}</b><small>${esc(n.body)}</small></span><em>${ago(n.created_at)}</em></button>`).join('')}</div>` : nada('Aún no hay nada que ver', 'Aquí recibirás avisos cuando alguien reserve, cambie o cancele una cita.')),
@@ -370,15 +406,19 @@ const panels = {
     const por = (x, f) => { const v = Array(dias).fill(0); x.forEach(a => v[+dayKey(a.starts_at, tz()).slice(8) - 1] += f(a)); return v }
     const by = {}; l.filter(a => !['cancelled', 'no_show'].includes(a.status)).forEach(a => by[a.service_name] = (by[a.service_name] || 0) + 1)
     const topS = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = topS[0]?.[1] || 1
+    // Contra el mes pasado; si el mes va a la mitad, contra los mismos días
+    const ant = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 2, 1)).toISOString().slice(0, 7), corte = m === today().slice(0, 7) ? today().slice(8) : '99', va = S.appts.filter(a => { const k = dayKey(a.starts_at, tz()); return k.startsWith(ant) && k.slice(8) <= corte }), nAnt = fmtDay(ant + '-01', { month: 'long' }).toLowerCase()
+    const gana = ok.reduce((s, a) => s + +a.price, 0), vs = (x, y) => { if (!y) return ''; const p = Math.round((x - y) / y * 100); return `<em class="vs">${p ? `${Math.abs(p)}% ${p > 0 ? 'más' : 'menos'} que` : 'Igual que'} ${corte === '99' ? '' : 'a estas fechas '}en ${nAnt}</em>` }
+    const hasta = l => corte === '99' ? l : l.filter(a => dayKey(a.starts_at, tz()).slice(8) <= corte)
     return screen('Estadísticas', `<button class="fecha" data-a="mes">${ico('calendar-days', 19)}${fmtDay(m + '-01', { month: 'long', year: 'numeric' })}${ico('chevron-down', 18)}</button>
-      <section class="card graf"><p>Ingresos de citas terminadas</p><b>${money(ok.reduce((s, a) => s + +a.price, 0), cur())}</b>${grafica(por(ok, a => +a.price), m, 'd')}</section>
-      <section class="card graf"><p>Citas en este mes</p><b>${vivas.length}</b>${grafica(por(vivas, () => 1), m, 'n')}</section>
-      <section class="card totales"><div><span>Terminadas</span><b>${ok.length}</b></div><div><span>Canceladas</span><b>${l.length - vivas.length}</b></div><div><span>No asistieron</span><b>${l.filter(a => a.status === 'no_show').length}</b></div></section>
-      ${topS.length ? `<section class="card graf"><p>Servicios más pedidos</p><ul class="bars">${topS.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b><i style="width:${c / mx * 100}%"></i></li>`).join('')}</ul></section>` : ''}<p class="hint out">Marca tus citas como terminadas para que cuenten en los ingresos.</p>`)
+      <section class="card graf"><p>Ingresos de citas terminadas</p><b>${money(gana, cur())}</b>${vs(gana, va.filter(a => a.status === 'completed').reduce((s, a) => s + +a.price, 0))}${grafica(por(ok, a => +a.price), m, 'd')}</section>
+      <section class="card graf"><p>Citas en este mes</p><b>${vivas.length}</b>${vs(hasta(vivas).length, va.filter(a => a.status !== 'cancelled').length)}${grafica(por(vivas, () => 1), m, 'n')}</section>
+      <section class="card totales">${ok.length ? `<div><span>Promedio por cita</span><b>${money(Math.round(gana / ok.length), cur())}</b></div>` : ''}<div><span>Terminadas</span><b>${ok.length}</b></div><div><span>Canceladas</span><b>${l.length - vivas.length}</b></div><div><span>No asistieron</span><b>${l.filter(a => a.status === 'no_show').length}</b></div></section>
+      ${topS.length ? `<section class="card graf"><p>Servicios más pedidos</p><ul class="bars">${topS.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b><i style="width:${c / mx * 100}%"></i></li>`).join('')}</ul></section>` : ''}<p class="hint out">Marca tus citas como terminadas para que cuenten en los ingresos.</p>`, '', 'est2')
   }),
   perfil: () => screen('Cuenta', `<div class="cta"><button class="card yo-c" data-go="datos" aria-label="Tus datos">${`<span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : esc(S.user.email[0].toUpperCase())}</span>`}<b>${esc(S.user.email)}</b>${ico('chevron-right', 20)}</button>
     <h3>Datos de la cuenta</h3><div class="card">${row(PIC.clave, 'Contraseña', '', 'data-a="password"')}${row(PIC.candado, 'Datos y privacidad', '', 'data-go="privacidad"')}</div>
-    <h3>Otras configuraciones</h3><p>Solo cambian en este celular</p><div class="card">${navigator.wakeLock ? `<label class="row sw">${PIC.pantalla}<span><b>Pantalla siempre encendida</b></span><input type="checkbox" id="vela" ${cel().despierta ? 'checked' : ''}><i></i></label>` : ''}${row(PIC.idioma, 'Idioma', '', 'data-go="idioma"', 'Español')}${row(PIC.actualiza, 'Actualizar la app', '', 'data-a="actualiza"')}</div>
+    <h3>Otras configuraciones</h3><p>Solo cambian en este dispositivo</p><div class="card">${navigator.wakeLock ? `<label class="row sw">${PIC.pantalla}<span><b>Pantalla siempre encendida</b></span><input type="checkbox" id="vela" ${cel().despierta ? 'checked' : ''}><i></i></label>` : ''}${row(PIC.idioma, 'Idioma', '', 'data-go="idioma"', 'Español')}${row(PIC.actualiza, 'Actualizar la app', '', 'data-a="actualiza"')}</div>
     <button class="suelto" data-a="logout">${PIC.salir}Cerrar sesión</button></div>`, campana()),
   datos() {
     const m = mios(), f = miFoto(), dato = (k, n, mas) => `<label class="dato"><span>${n}</span><input data-mio="${k}" value="${esc(m[k])}" placeholder="Agregar ${n.toLowerCase()}" enterkeyhint="done" ${mas}></label>`

@@ -1,4 +1,4 @@
-import { APP, sb, esc, $, $$, say, busy, calm } from './common.js'
+import { APP, DESIGNS, ico, sb, esc, $, $$, say, busy, calm } from './common.js'
 import { A1, A2, MEDIO, barra, mancha, llena, entra, sale, bolitas, pasarela } from './mueve.js'
 
 const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
@@ -6,14 +6,36 @@ let root, email = '', cambia = false
 export function stopAuth() { email = '' }
 export function auth(el) { root = el; welcome() }
 const L = '<linearGradient id="lg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><path d="M19 14h10v27h17v9H19z" fill="url(#lg)"/><circle cx="43" cy="21" r="6" fill="#8B4DFF"/>'
+export const MARCA = '<img class="iso" src="icon.svg" alt="" width="30" height="30">'
 const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 20 20 4"/></svg>'
+
+const HERO = `<header class="w-top"><span><img src="icon.svg" alt="" width="30" height="30"><b>Luxbel</b></span><button data-acc="entrar">Iniciar sesión</button></header><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas y recibe reservas en un solo lugar</h1><p>Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas.</p><button class="azul" id="go">Comenzar</button><button class="w-ver" id="ver" hidden>Ver cómo funciona</button></div>`
+// Lo que hace la app, con capturas reales (img/portada). Va debajo de la primera pantalla, que vive en index.html
+const VITRINA = ['belleza', 'barberiaplaca', 'unasstickers', 'spabanos', 'bellezacartel', 'barberiabloques', 'esteticacitrico', 'unaspareja', 'spahotel']
+const foto = (n, w, h, c, alt) => `<img class="foto ${c}" src="img/portada/${n}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`
+const mas = () => `<div class="mas"><section class="ag" id="como"><h2>Tu día completo, sin libreta ni mensajes perdidos</h2><p>Cada reserva cae en su hora. Ves quién sigue, qué servicio pidió y cuánto llevas en el día.</p>${foto('agenda-compu', 1366, 800, 'ancha', 'La agenda de la semana en computadora')}${foto('agenda', 390, 780, 'cel', 'La agenda en el celular')}
+  <ul class="lis"><li><b>Reservan a cualquier hora</b><span>Tus clientes eligen servicio, día y hora desde tu link. No tienen que crear una cuenta.</span></li><li><b>Nadie se encima</b><span>En cuanto alguien toma una hora, deja de aparecer para los demás.</span></li><li><b>Tú pones las reglas</b><span>Horario, días libres, anticipación y si confirmas cada cita o se confirma sola.</span></li></ul></section>
+  <section class="vit"><div><h2>Una página que sí parece tu negocio</h2><p>${DESIGNS.length} diseños hechos por giro. Pones tus fotos y tus servicios, y ya está lista para compartir.</p></div><div class="fila">${VITRINA.map(id => DESIGNS.find(d => d.id === id)).filter(Boolean).map(d => `<a href="r/?demo&d=${d.id}" target="_blank" rel="noopener"><img src="img/disenos/${d.id}.webp" width="390" height="780" alt="" loading="lazy" decoding="async"><b>${d.name}</b><span>${d.g}</span></a>`).join('')}</div></section>
+  <section class="dosp"><div><h2>Clientes que regresan</h2><p>Se guardan solos cuando reservan, con su historial y lo que han gastado.</p><ul class="lis"><li><b>Tarjeta de lealtad</b><span>Eliges cuántas visitas y qué premio. Cada cita terminada suma una.</span></li><li><b>WhatsApp a un toque</b><span>Mándales su recordatorio o avísales que ya ganaron su premio.</span></li><li><b>Números claros</b><span>Ingresos del mes, citas y los servicios que más te piden.</span></li></ul></div>${foto('cliente', 390, 780, 'cel', 'La ficha de un cliente con su tarjeta de lealtad')}</section>
+  <section><h2>Lista en tres pasos</h2><ol class="pasos"><li><img src="img/r/negocio.webp" alt="" loading="lazy"><b>Cuéntanos de tu negocio</b><span>Tus servicios, tus precios y tu horario.</span></li><li><img src="img/r/diseno.webp" alt="" loading="lazy"><b>Elige tu diseño</b><span>Solo ves los que van con tu giro.</span></li><li><img src="img/r/link.webp" alt="" loading="lazy"><b>Comparte tu link</b><span>En WhatsApp, en Instagram o con tu código QR.</span></li></ol></section>
+  <section class="preg"><h2>Preguntas frecuentes</h2><div>${[['¿Mis clientes tienen que descargar algo?', 'No. Abren tu link, eligen su hora y dejan su nombre y teléfono.'], ['¿Pueden cambiar o cancelar su cita?', 'Sí, desde el link de su cita y con la anticipación que tú decidas.'], ['¿Sirve en celular y en computadora?', 'Sí. Es la misma cuenta y todo se actualiza en los dos.'], ['¿Qué pasa si me voy de vacaciones?', 'Bloqueas esos días y nadie puede reservar. También puedes pausar tu página cuando quieras.']].map(([q, r]) => `<details><summary>${q}${ico('chevron-down', 20)}</summary><p>${r}</p></details>`).join('')}</div></section>
+  <section class="fin"><h2>Abre tu agenda hoy</h2><p>Crea tu cuenta, llena tus datos y comparte tu link.</p><button class="azul" data-acc="nueva">Crear mi cuenta</button></section>
+  <footer class="pie-p"><b>${MARCA}${APP}</b><span>Citas y reservas para negocios de belleza y bienestar</span></footer></div>`
 
 function welcome() {
   barra('#ffffff')
   // La primera vez ya viene pintada en index.html, para que se vea antes de bajar la app
-  if (!$('.sin .welcome')) root.innerHTML = `<main class="welcome"><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas<br>y recibe reservas<br>en un solo lugar</h1><button class="azul" id="go">Comenzar</button></div></main>`
+  if (!$('.sin .welcome')) root.innerHTML = `<main class="welcome">${HERO}</main>`
   $('.esq')?.remove(); if (!$('.pasarela figure')) pasarela($('.pasarela'))
-  $('#go').onclick = async e => { if (cambia) return; cambia = true; const quita = await llena(e.currentTarget, root); acceso('entrar', true); quita(); cambia = false }
+  document.documentElement.classList.add('portada'); $('.welcome').insertAdjacentHTML('afterend', mas())
+  const ver = $('#ver'); ver.hidden = false; ver.onclick = () => $('#como').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })
+  const abre = async (b, m) => {
+    if (cambia) return; cambia = true
+    // El color llena solo la pantalla, no la página completa
+    const t = document.createElement('div'); t.className = 'tapa'; Object.assign(t.style, { top: scrollY + 'px', height: innerHeight + 'px' }); root.append(t)
+    const quita = await llena(b, t); acceso(m, true); quita(); cambia = false
+  }
+  $('#go').onclick = e => abre(e.currentTarget, 'nueva'); $$('[data-acc]', root).forEach(b => { b.onclick = () => abre(b, b.dataset.acc) })
   if (window.__ya) { window.__ya = 0; $('#go').classList.remove('busy'); $('#go').click() }
 }
 const VISTAS = {
@@ -21,7 +43,7 @@ const VISTAS = {
   nueva: { sub: 'Crea tu cuenta y abre tu página de citas.', t: 'Crear cuenta', b: 'Crear cuenta', pie: '¿Ya tienes cuenta?', ir: 'Iniciar sesión' }
 }
 function acceso(m, primera) {
-  barra(MEDIO)
+  barra(MEDIO); document.documentElement.classList.remove('portada'); scrollTo(0, 0)
   root.innerHTML = `<main class="auth"><svg class="mancha" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0"><stop stop-color="${A1}"/><stop offset="1" stop-color="${A2}"/></linearGradient><path fill="url(#mg)"/></svg>
     <header class="marca"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/>${L}</svg><b>${APP}</b><p id="sub"></p></header><div class="vista"></div></main>`
   const ola = mancha($('.mancha')); let w = innerWidth

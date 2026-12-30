@@ -81,3 +81,12 @@ input,textarea,select{width:100%;min-height:50px;padding:12px 14px;border:1px so
 @media(min-width:760px){.tabla>div{grid-template-columns:1fr 1fr}[data-d=salud] .hero{grid-template-columns:7fr 5fr;grid-template-rows:auto 1fr;position:relative;min-height:600px}[data-d=salud] .hero>img{grid-area:1/2/3/3;height:100%;position:absolute;inset:0}.en{grid-area:1/1;padding-top:72px}.site .agenda{grid-area:2/1;margin:28px clamp(18px,6vw,88px) 64px;max-width:460px;align-self:start}}
 
 @media(min-width:760px){.franja:not(:has(img)),.prep:not(:has(img)){grid-template-columns:1fr}}
+/* Pasos de la reserva: lo que pides queda a la vista */
+.pide{display:flex;gap:15px;align-items:center;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:min(var(--r),22px)}.pide img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:min(var(--r),14px)}.pide b{font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.pide p{font-size:15px;color:var(--mute);margin-top:2px}.pide .cu{color:var(--ink);font-weight:600}.pide .dnd{display:none}
+.elige-h~.pide{display:none}.slots button{min-height:50px}
+.datos-p form{margin-top:26px}
+@media(min-width:900px){.bar{max-width:1020px;padding:28px 20px 12px}.bar h1{font-size:30px}.bar .mini{display:none}.paso{max-width:1020px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start}
+.paso .pide{display:block;position:sticky;top:28px;padding:0;overflow:hidden}.pide img{width:100%;height:190px;border-radius:0}.pide>div{padding:18px 20px 20px}.pide b{font-size:20px}.pide .cu{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:16.5px;line-height:1.45}.pide .dnd{display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.datos-p .pide{grid-column:2;grid-row:1}.datos-p form{grid-column:1;grid-row:1;margin:0}
+.paso .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0;padding:2px 2px 4px;max-height:352px;overflow:hidden auto;scrollbar-width:thin}.paso .strip button{width:auto;height:72px}.paso .strip button:first-child{grid-column-start:var(--ini)}.slots,.ghost{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.slots button:hover{border-color:var(--ac)}}
+

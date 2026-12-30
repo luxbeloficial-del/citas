@@ -65,12 +65,15 @@ function days() {
   const a = []; for (let i = 0; i <= B.max_days_ahead; i++) a.push(addDays(today(), i))
   return a
 }
+// Lo que se está reservando, siempre a la vista en compu y arriba de los datos en celular
+const foto = () => svc.id ? mini(svc.ph || fotoServicio(svc, dz, giro)) : ''
+const resumen = cuando => { const f = foto(); return `<aside class="pide">${f ? `<img src="${esc(f)}" alt="">` : ''}<div><b>${esc(svc.name)}</b><p>${dur(svc.duration_min)}${svc.price != null ? ` · ${price(svc.price, B.currency)}` : ''}</p>${cuando ? `<p class="cu">${cuando}</p>` : ''}<p class="dnd">${esc(B.name)}${B.address ? `<br>${esc(B.address)}` : ''}</p></div></aside>` }
 function pick(back) {
   slot = null
   const ds = days(); day = ds.find(openOn)
-  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, svc.id && mini(svc.ph || fotoServicio(svc, dz, giro)))}
-    <section class="col"><p class="month" id="month"></p><div class="strip" id="strip">${ds.map(k => `<button data-day="${k}" ${openOn(k) ? '' : 'disabled'} aria-label="${esc(fmtDay(k))}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</div>
-    <div id="slots"></div>${tzNote()}</section>`, back)
+  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, foto())}
+    <section class="col paso"><div class="elige-h"><p class="month" id="month"></p><div class="strip" id="strip" style="--ini:${weekday(ds[0]) + 1}">${ds.map(k => `<button data-day="${k}" ${openOn(k) ? '' : 'disabled'} aria-label="${esc(fmtDay(k))}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</div>
+    <div id="slots"></div>${tzNote()}</div>${resumen()}</section>`, back)
   if (day) choose(day, true); else $('#slots').innerHTML = '<p class="none">No hay días disponibles por ahora.</p>'
 }
 async function slotsFor(k) {
@@ -88,7 +91,7 @@ async function choose(k, auto) {
     day = k
     $$('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === k))
     const b = $(`[data-day="${k}"]`), st = $('#strip')
-    st.scrollTo({ left: b.offsetLeft - st.clientWidth / 2 + b.offsetWidth / 2, behavior: auto || calm() ? 'auto' : 'smooth' })
+    st.scrollTo({ left: b.offsetLeft - st.clientWidth / 2 + b.offsetWidth / 2, top: b.offsetTop - st.clientHeight / 2 + b.offsetHeight / 2, behavior: auto || calm() ? 'auto' : 'smooth' })
     $('#month').textContent = fmtDay(k)
     const box = $('#slots'); box.innerHTML = '<div class="ghost" aria-label="Buscando horas">' + '<i></i>'.repeat(8) + '</div>'
     let list
@@ -102,7 +105,7 @@ async function choose(k, auto) {
   }
 }
 function details(back) {
-  show(`${head('Tus datos')}<section class="col"><div class="sum"><b>${esc(svc.name)}</b><span>${esc(fmtDay(day))}, ${esc(slot.label)}</span><span>${dur(svc.duration_min)} · ${price(svc.price, B.currency)}</span></div>
+  show(`${head('Tus datos')}<section class="col paso datos-p">${resumen(`${esc(fmtDay(day))}<br>${esc(slot.label)}`)}
     <form id="f" novalidate><label for="nm">Nombre y apellido</label><input id="nm" name="name" autocomplete="name" maxlength="80" value="${esc(form.name)}">
     <label for="ph">Teléfono</label>${telField('ph', form.phone, B.timezone)}
     <label for="em">Correo <span>(opcional)</span></label><input id="em" name="email" type="email" autocomplete="email" maxlength="120" value="${esc(form.email)}">
