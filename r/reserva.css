@@ -1,6 +1,6 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--bf)}
 #page{min-height:100dvh;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-.load,.blank{padding:30vh 24px 0;text-align:center;color:var(--mute)}.blank h1{color:var(--ink);font-size:28px;margin-bottom:8px}.blank .btn{max-width:280px;margin:24px auto}
+.blank{padding:30vh 24px 0;text-align:center;color:var(--mute)}.blank h1{color:var(--ink);font-size:28px;margin-bottom:8px}.blank .btn{max-width:280px;margin:24px auto}
 h1,h2,.sheet h2{font-family:var(--hf);font-weight:var(--hw);line-height:1.12;text-wrap:balance}
 h2{font-size:21px;margin:0 0 12px}
 .col{max-width:680px;margin:auto;padding:28px 20px 0}

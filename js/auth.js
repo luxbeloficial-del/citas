@@ -5,15 +5,16 @@ const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 let root, email = '', cambia = false
 export function stopAuth() { email = '' }
 export function auth(el) { root = el; welcome() }
-const LOCALES = [['barberia', 'Barbería'], ['belleza', 'Belleza'], ['consultorio', 'Consultorio'], ['spa', 'Spa'], ['estetica', 'Estética'], ['dentista', 'Dentista'], ['gimnasio', 'Gimnasio'], ['barberia-2', 'Barbería']]
 const L = '<linearGradient id="lg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><path d="M19 14h10v27h17v9H19z" fill="url(#lg)"/><circle cx="43" cy="21" r="6" fill="#8B4DFF"/>'
 const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 20 20 4"/></svg>'
 
 function welcome() {
   barra('#ffffff')
-  root.innerHTML = `<main class="welcome"><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas<br>y recibe reservas<br>en un solo lugar</h1><button class="azul" id="go">Comenzar</button></div></main>`
-  pasarela($('.pasarela'), LOCALES)
+  // La primera vez ya viene pintada en index.html, para que se vea antes de bajar la app
+  if (!$('.sin .welcome')) root.innerHTML = `<main class="welcome"><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas<br>y recibe reservas<br>en un solo lugar</h1><button class="azul" id="go">Comenzar</button></div></main>`
+  $('.esq')?.remove(); if (!$('.pasarela figure')) pasarela($('.pasarela'))
   $('#go').onclick = async e => { if (cambia) return; cambia = true; const quita = await llena(e.currentTarget, root); acceso('entrar', true); quita(); cambia = false }
+  if (window.__ya) { window.__ya = 0; $('#go').classList.remove('busy'); $('#go').click() }
 }
 const VISTAS = {
   entrar: { sub: '¡Bienvenido! Inicia sesión para continuar.', t: 'Iniciar sesión', b: 'Iniciar sesión', pie: '¿No tienes cuenta?', ir: 'Crear cuenta' },

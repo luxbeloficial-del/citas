@@ -1,6 +1,6 @@
+/* Las variables de color están en index.html */
 @font-face{font-family:Instrument;src:url(../vendor/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Jakarta;src:url(../vendor/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
-:root{--card:#fff;--ink:#0b0b0c;--mute:#66666a;--ic:#85858a;--az:#5f6dff;--az2:#5046e0;--a1:#2b90ff;--a2:#8b4dff;--deg:linear-gradient(100deg,var(--a1),var(--a2));--red:#c9250c;--filo:0 0 0 1px rgba(20,16,40,.09),0 3px 14px rgba(20,16,40,.04);--flota:0 2px 16px rgba(20,16,40,.11);--suave:cubic-bezier(.22,1,.36,1);--hoja:cubic-bezier(.32,.72,0,1)}
 body{background:#fff;color:var(--ink);overflow:hidden;font-family:Instrument,system-ui,sans-serif}
 #app{height:100dvh;position:relative;overflow:hidden;background:#fff}
 h1,h2,h3{font-weight:600;letter-spacing:-.012em;line-height:1.2}h3{font-size:19px;margin:0 14px 13px;letter-spacing:0}h3:has(small){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
@@ -22,13 +22,8 @@ button,.btn,a.row,a.round,label.round,label.sfoto{transition:scale .42s cubic-be
 .blanco{position:absolute;inset:0;z-index:50;background:#fff}#toast{top:auto;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:#242424;border-radius:999px;font:500 15px/1.35 Instrument,system-ui,sans-serif;padding:12px 20px}
 :focus-visible{outline-color:var(--az)}h1:focus,section:focus{outline:0}
 
-/* Bienvenida */
-.welcome{position:relative;height:100%;display:flex;flex-direction:column;background:#fff;overflow:hidden}
-.pasarela{position:relative;flex:1;min-height:0;overflow:hidden}.pasarela::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(#fff0,#fff)}
-.pasarela figure{position:absolute;left:0;top:0;margin:0;will-change:transform}.pasarela img{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px;box-shadow:0 0 0 1px rgba(20,16,40,.06),0 6px 22px rgba(20,16,40,.1)}
-.pasarela figcaption{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:99px;background:rgba(20,20,22,.5);color:#fff;font-size:13.5px;font-weight:500}
-.w-foot{flex:none;width:100%;max-width:440px;margin:0 auto;padding:14px 16px calc(22px + env(safe-area-inset-bottom));text-align:center}.w-foot h1{font-size:clamp(23px,6.9vw,30px);font-weight:700;line-height:1.26;letter-spacing:-.02em;margin-bottom:22px;animation:up .7s .15s var(--suave) both}
-.azul{width:100%;height:52px;border-radius:26px;background:var(--deg);color:#fff;font-size:17px;font-weight:600;text-align:center}.gota{position:absolute;z-index:5;border-radius:50%;background:var(--deg);pointer-events:none}
+/* La bienvenida y el esqueleto de carga viven en index.html, para que se vean sin esperar este archivo */
+.gota{position:absolute;z-index:5;border-radius:50%;background:var(--deg);pointer-events:none}
 
 /* Acceso */
 .auth{--l:max(24px,calc(50vw - 200px));position:relative;height:100%;overflow:hidden auto;background:#fff;font-family:Jakarta,system-ui,sans-serif;font-size:14px}

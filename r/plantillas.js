@@ -1,7 +1,7 @@
 import { esc, ico, price, dur, hhmm, wa, DAYS, weekday, dayKey, initials } from '../js/common.js'
 import { GIRO, MAS } from './giros.js'
+import { fotoDe } from './foto.js'
 
-const FOTOS = 'https://ertycamsmzpguksirvet.supabase.co/storage/v1/object/public/fotos/'
 const N = { barberia: 5, belleza: 5, estetica: 4, spa: 5, salud: 4 }
 
 // ---------- Negocios de ejemplo ----------
@@ -23,11 +23,11 @@ export const ejemplo = (id, giro) => { const e = MAS[giro] || EJEMPLOS[id]; retu
 // ---------- Piezas ----------
 export function sitio(B, id, demo, giro) {
   const t = GIRO[giro] || GIRO.Otro, ajeno = !!MAS[giro] || giro === 'Otro' // estos giros no usan las fotos de muestra de la estructura
-  const own = (B.photos || []).map(p => FOTOS + p), stock = n => `../img/${id}-${(n - 1) % N[id] + 1}.jpg`
+  const own = (B.photos || []), stock = n => `../img/${id}-${(n - 1) % N[id] + 1}.webp`
   const src = n => own[n - 1] || stock(n)
   // Junto a un servicio: la foto del negocio; si no hay, solo ambientes que no prometan otra cosa
   const junto = i => ajeno ? (own[i + 1] ? foto(i + 2) : '') : demo || own[i + 1] ? foto(i + 2) : id === 'spa' ? `<img src="${stock([5, 2, 3][i])}" alt="" loading="lazy" decoding="async">` : ''
-  const foto = (n, cls = '', eager) => `<img class="${cls}" src="${esc(src(n))}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+  const foto = (n, cls = '', eager) => fotoDe(src(n), cls, '60vw', eager)
   const tz = B.timezone, wd = weekday(dayKey(Date.now(), tz)), now = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
   const off = B.time_off.some(o => { const k = dayKey(Date.now(), tz); return k >= o.start && k <= o.end })
   const turn = off ? null : B.hours.find(h => h.weekday === wd && now >= h.opens && now < h.closes)
@@ -44,8 +44,8 @@ export function sitio(B, id, demo, giro) {
   const antes = `${B.policy ? `<p>${esc(B.policy)}</p>` : ''}<p>${cancela}</p>`
   const vacio = '<p class="none">Pronto publicaremos nuestros servicios.</p>'
   // La galería solo muestra fotos del propio negocio (o las de ejemplo en la demostración)
-  const g = own.length > 1 ? own.slice(1) : demo && !ajeno ? (id === 'belleza' ? [5, 6, 7, 8] : [2, 3, 4, 5].filter(n => n <= N[id])).map(n => `../img/${id}-${n}.jpg`) : []
-  const galeria = t => g.length > 1 ? `<section class="galeria n${Math.min(g.length, 7)}"><h2>${t}</h2><div>${g.map(u => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</div></section>` : ''
+  const g = own.length > 1 ? own.slice(1) : demo && !ajeno ? (id === 'belleza' ? [5, 6, 7, 8] : [2, 3, 4, 5].filter(n => n <= N[id])).map(n => `../img/${id}-${n}.webp`) : []
+  const galeria = t => g.length > 1 ? `<section class="galeria n${Math.min(g.length, 7)}"><h2>${t}</h2><div>${g.map(u => fotoDe(u, '', '40vw')).join('')}</div></section>` : ''
   const pie = `<footer class="pie"><div><strong>${esc(B.name)}</strong>${contacto}</div><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p></footer><div class="fija">${cita('Reservar cita')}</div>`
   const foto2 = (n, cls) => ajeno && !own[n - 1] ? '' : foto(n, cls)
   return { t, foto2, B, src, foto, junto, abierto, turn, cita, nav, nombre, horas, contacto, mapa, antes, vacio, galeria, pie, p: s => price(s.price, B.currency), maps }

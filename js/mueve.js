@@ -1,5 +1,6 @@
 // Movimiento: la mancha de color del acceso, las bolitas de carga, la pasarela diagonal y el confeti
-import { $, calm } from './common.js'
+// No importa nada: index.html lo usa antes de que baje el resto
+const $ = q => document.querySelector(q), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export const A1 = '#2B90FF', A2 = '#8B4DFF', MEDIO = '#5B6FFF', SUAVE = 'cubic-bezier(.22,1,.36,1)'
 const NS = 'http://www.w3.org/2000/svg'
 export const barra = c => { $('meta[name=theme-color]').content = c }
@@ -69,7 +70,8 @@ export function bolitas(caja) {
 
 // Pasarela: las fotos bajan en diagonal, de arriba a la derecha a abajo a la izquierda, sin fin.
 // Cada foto lleva su propia animación (solo transform) sobre su carril; los carriles tapan toda la zona.
-export function pasarela(p, fotos) {
+export const LOCALES = [['barberia', 'Barbería', '593d2b'], ['belleza', 'Belleza', 'b3adad'], ['consultorio', 'Consultorio', 'bdc2c4'], ['spa', 'Spa', '8c8a80'], ['estetica', 'Estética', '505555'], ['dentista', 'Dentista', 'a38f83'], ['gimnasio', 'Gimnasio', '696560'], ['barberia-2', 'Barbería', '6d5643']]
+export function pasarela(p, fotos = LOCALES) {
   const pinta = () => {
     p.replaceChildren()
     const W = p.clientWidth, H = p.clientHeight, w = Math.round(Math.max(138, Math.min(230, W * .37))), h = Math.round(w * 1.32), g = 12
@@ -78,11 +80,11 @@ export function pasarela(p, fotos) {
     for (let j = Math.floor(-baja / alto); j * alto < H + dy; j++) for (let i = 0; i < n; i++) {
       const y0 = j * alto, f = fotos[(((i + j * 3) % fotos.length) + fotos.length) % fotos.length]
       if (y0 > H || y0 + baja < -h) continue
-      const e = document.createElement('figure'); e.style.cssText = `width:${w}px;height:${h}px`
-      e.innerHTML = `<img src="img/locales/${f[0]}.jpg" alt="" draggable="false"><figcaption>${f[1]}</figcaption>`; p.append(e)
+      const e = document.createElement('figure'); e.style.cssText = `width:${w}px;height:${h}px;background:#${f[2]}`
+      e.innerHTML = `<img src="img/locales/${f[0]}.webp" alt="" draggable="false" onload="this.style.opacity=1"><figcaption>${f[1]}</figcaption>`; p.append(e)
       const a = e.animate([{ transform: `translate(${W}px,${y0}px)` }, { transform: `translate(${W - n * dx}px,${y0 + baja}px)` }], { duration: n * 6200, iterations: Infinity, delay: -(i / n) * n * 6200 })
       if (calm()) a.pause()
-      else e.firstChild.animate([{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 60 + (k++ % 9) * 55, easing: SUAVE, fill: 'backwards' })
+      else e.animate([{ scale: .82, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 700, delay: 60 + (k++ % 9) * 55, easing: SUAVE, fill: 'backwards' })
     }
   }
   pinta(); let w0 = p.clientWidth, t

@@ -1,8 +1,8 @@
 // Versión de celular: composición propia por giro. La de computadora vive en plantillas.js
 import { esc, ico, dur, wa } from '../js/common.js'
 import { TEMA } from './giros.js'
+import { fotoDe } from './foto.js'
 
-const FOTOS = 'https://ertycamsmzpguksirvet.supabase.co/storage/v1/object/public/fotos/'
 const FUERTE = { barberia: ['barberia-1', 'barberia-2', 'barberia-3', 'barberia-4'], belleza: ['belleza-1', 'belleza-2', 'belleza-3', 'belleza-4'], spa: ['spa-1', 'spa-2', 'spa-3'] }
 // Foto de muestra según el nombre del servicio. Cada negocio puede poner la suya desde su app.
 const TEMAS = [
@@ -14,19 +14,19 @@ const TEMAS = [
   [/dental|diente|ortodon|limpieza dental/, 'dental'], [/nutri|dieta/, 'nutricion'], [/certificad/, 'papel'], [/consulta|m[eé]dic|general/, 'medico'], [/facial|limpieza/, 'facial'], [/corte|cabello/, 'corte']
 ]
 export function fotoServicio(s, id, giro) {
-  if (s.photo) return FOTOS + s.photo
+  if (s.photo) return s.photo
   const n = s.name.toLowerCase(), otro = TEMA[giro]
-  if (otro) { const k = otro.find(t => t[0].test(n))?.[1]; return k ? `../img/p/m/${k}.webp` : '' }
-  if (id === 'estetica' && /limpieza|facial/.test(n) && !/radiofrec/.test(n)) return '../img/s/limpieza.jpg'
+  if (otro) { const k = otro.find(t => t[0].test(n))?.[1]; return k || '' }
+  if (id === 'estetica' && /limpieza|facial/.test(n) && !/radiofrec/.test(n)) return '../img/s/limpieza.webp'
   const k = TEMAS.find(t => t[0].test(n))?.[1]; if (!k) return ''
-  return `../img/s/${k === 'corte' && id === 'belleza' ? 'secado' : k}.jpg`
+  return `../img/s/${k === 'corte' && id === 'belleza' ? 'secado' : k}.webp`
 }
 
 export function movil(x, id, demo, giro) {
-  const { B, t } = x, ajeno = !!TEMA[giro], own = (B.photos || []).map(p => FOTOS + p)
-  const img = (u, cls = '', now) => `<img class="${cls}" src="${esc(u)}" alt="" ${now ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-  const portada = img(own[0] || `../img/m/${id}.jpg`, 'pic', true)
-  const local = own[1] || (demo && !ajeno ? `../img/m/${id}-local.jpg` : ''), resto = own.length > 2 ? own.slice(2) : demo && !ajeno ? (FUERTE[id] || []).map(n => `../img/m/${n}.jpg`) : []
+  const { B, t } = x, ajeno = !!TEMA[giro], own = (B.photos || [])
+  const img = (u, cls = '', now) => fotoDe(u, cls, '100vw', now)
+  const portada = img(own[0] || `../img/m/${id}.webp`, 'pic', true)
+  const local = own[1] || (demo && !ajeno ? `../img/m/${id}-local.webp` : ''), resto = own.length > 2 ? own.slice(2) : demo && !ajeno ? (FUERTE[id] || []).map(n => `../img/m/${n}.webp`) : []
   const largo = Math.max(...B.name.split(/\s+/).map(w => w.length), 4)
   const h1 = f => `<h1 style="--n:${(1 / (largo * f)).toFixed(3)}">${esc(B.name)}</h1>`
   const desc = B.description ? `<p class="desc">${esc(B.description)}</p>` : ''

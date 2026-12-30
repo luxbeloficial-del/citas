@@ -1,5 +1,6 @@
 /* Lo mínimo que comparten los diseños de r/d/. Todo lo demás vive en el CSS de cada uno */
 #page:has(.pg){padding:0}.fwd>.pg,.bwd>.pg{animation:ver .5s both}
+:where(.pg img,.mv img,.site img){width:auto;height:auto}
 .pg{overflow-x:clip;position:relative}.pg img{display:block;width:100%;object-fit:cover}.pg a{text-decoration:none}.pg section,.pg [id]{scroll-margin-top:70px}
 .pg h1,.pg h2,.pg h3{margin:0;text-wrap:balance}.pg [data-fit]{width:100%;hyphens:manual}.pg small{font-size:inherit}.pg button{width:100%}.pg em,.pg i{font-style:normal}
 .pg b,.pg strong{font-weight:inherit}.pg dl{margin:0}.pg .hs div{display:flex;justify-content:space-between;gap:18px}.pg .hs dd{text-align:right}.pg .con li,.pg .cot dd{overflow-wrap:anywhere}.pg .con a,.pg .cot a,.pg .nv a{min-height:44px;display:inline-flex;align-items:center}

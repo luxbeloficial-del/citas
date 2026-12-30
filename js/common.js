@@ -4,13 +4,32 @@ export const APP = 'Luxbel'
 const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 // Clave pública: está hecha para ir en la página. La seguridad la dan las reglas de la base de datos.
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
-export const sb = window.supabase.createClient(URL_SB, KEY_SB)
+export const wait = ms => new Promise(r => setTimeout(r, ms))
+// Con mala señal una petición puede quedarse colgada para siempre: aquí se corta, y si solo lee datos se reintenta
+const LEE = /\/rpc\/(mi_panel|booking_page|available_slots|my_appointment|slug_available)/
+async function red(u, o = {}) {
+  const url = String(u?.url || u), veces = !o.method || o.method === 'GET' || LEE.test(url) ? 3 : 1
+  for (let i = 1; ; i++) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), url.includes('/storage/') ? 9e4 : 15e3), corta = () => c.abort()
+    o.signal?.addEventListener('abort', corta)
+    try { const r = await fetch(u, { ...o, signal: c.signal }); return new Response([204, 205, 304].includes(r.status) ? null : await r.arrayBuffer(), r) }
+    catch { if (o.signal?.aborted || i >= veces) throw new TypeError('Failed to fetch'); await wait(600 * i) }
+    finally { clearTimeout(t); o.signal?.removeEventListener('abort', corta) }
+  }
+}
+// La página pública solo hace consultas sueltas: le basta esto y se ahorra bajar toda la librería
+const ligero = { async rpc(n, a) {
+  try {
+    const r = await red(`${URL_SB}/rest/v1/rpc/${n}`, { method: 'POST', headers: { apikey: KEY_SB, 'Content-Type': 'application/json' }, body: JSON.stringify(a || {}) }), t = await r.text(), d = t ? JSON.parse(t) : null
+    return r.ok ? { data: d, error: null } : { data: null, error: d || { message: r.statusText } }
+  } catch (error) { return { data: null, error } }
+} }
+export const sb = window.supabase ? window.supabase.createClient(URL_SB, KEY_SB, { global: { fetch: red } }) : ligero
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 export const ico = (n, s = 22) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`
 export const $ = (q, r = document) => r.querySelector(q)
 export const $$ = (q, r = document) => [...r.querySelectorAll(q)]
-export const wait = ms => new Promise(r => setTimeout(r, ms))
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // ---------- Fechas: siempre en la zona horaria del negocio ----------
@@ -55,10 +74,11 @@ const ERR = {
   email_address_invalid: 'Revisa el correo, parece que está mal escrito.', validation_failed: 'Revisa el correo, parece que está mal escrito.',
   over_request_rate_limit: 'Demasiados intentos. Espera un momento.', signup_disabled: 'El registro está cerrado por ahora.'
 }
+export const sinSenal = e => !navigator.onLine || /fetch|network|load failed|module script/i.test([e?.code, e?.message, e?.details].join(' '))
 export function say(e) {
   const t = [e?.code, e?.message, e?.details].join(' ')
   for (const k in ERR) if (t.includes(k)) return ERR[k]
-  if (/fetch|network|load failed/i.test(t) || !navigator.onLine) return 'No hay conexión. Revisa tu internet e inténtalo de nuevo.'
+  if (sinSenal(e)) return 'No hay conexión. Revisa tu internet e inténtalo de nuevo.'
   console.error(e)
   return 'Algo salió mal. Inténtalo de nuevo.'
 }

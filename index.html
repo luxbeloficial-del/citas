@@ -9,15 +9,53 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="vendor/instrument.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/app.css">
+<link rel="preconnect" href="https://ertycamsmzpguksirvet.supabase.co" crossorigin>
+<script>
+// Con sesión guardada se ve el esqueleto del panel; sin sesión, la bienvenida
+try{document.documentElement.className=localStorage.getItem('sb-ertycamsmzpguksirvet-auth-token')?'con':'sin'}catch(e){document.documentElement.className='sin'}
+// Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
+(function(){var w=window,d=document,yendo
+w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=t;if(b){var x=d.createElement('button');x.textContent=b;x.onclick=f||function(){location.reload()};a.appendChild(x)}}
+function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
+w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Se perdió la señal. Volviendo a intentar…','Reintentar');baja()}
+w.lista=function(){w.__ok=1;try{sessionStorage.removeItem('re')}catch(e){}w.aviso()}
+addEventListener('error',function(e){var t=e.target;if(t&&t!==w?t.tagName=='SCRIPT'||t.rel=='stylesheet'&&!t.hasAttribute('data-d'):(e.filename||'').indexOf(location.origin)==0)w.falla()},true)
+setTimeout(function(){if(!w.__ok&&!yendo)w.aviso('Tu internet está lento. Ya casi…')},7000)
+setTimeout(function(){if(!w.__ok&&!yendo)w.aviso('Tu internet está muy lento.','Intentar de nuevo')},30000)})();
+</script>
+<style>
+:root{--card:#fff;--ink:#0b0b0c;--mute:#66666a;--ic:#85858a;--az:#5f6dff;--az2:#5046e0;--a1:#2b90ff;--a2:#8b4dff;--deg:linear-gradient(100deg,var(--a1),var(--a2));--red:#c9250c;--filo:0 0 0 1px rgba(20,16,40,.09),0 3px 14px rgba(20,16,40,.04);--flota:0 2px 16px rgba(20,16,40,.11);--suave:cubic-bezier(.22,1,.36,1);--hoja:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#fff;color:var(--ink);overflow:hidden;font:400 16px/1.45 Instrument,system-ui,sans-serif}h1{margin:0}button{border:0;font:inherit;cursor:pointer}#app{height:100vh;height:100dvh;position:relative;overflow:hidden}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.welcome{position:relative;height:100%;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+.pasarela{position:relative;flex:1;min-height:0;overflow:hidden}.pasarela::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(#fff0,#fff)}
+.pasarela figure{position:absolute;left:0;top:0;margin:0;will-change:transform}.pasarela figure{border-radius:24px;box-shadow:0 0 0 1px rgba(20,16,40,.06),0 6px 22px rgba(20,16,40,.1)}.pasarela img{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px;opacity:0;transition:opacity .45s}
+.pasarela figcaption{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:99px;background:rgba(20,20,22,.5);color:#fff;font-size:13.5px;font-weight:500}
+.w-foot{flex:none;width:100%;max-width:440px;margin:0 auto;padding:14px 16px calc(22px + env(safe-area-inset-bottom));text-align:center}.w-foot h1{font-size:clamp(23px,6.9vw,30px);font-weight:700;line-height:1.26;letter-spacing:-.02em;margin-bottom:22px;animation:up .7s .15s var(--suave) both}
+.azul{width:100%;height:52px;border-radius:26px;background:var(--deg);color:#fff;font-size:17px;font-weight:600;text-align:center}.azul.busy{color:transparent;position:relative}.azul.busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
+.con>body>#app>.welcome[data-ini],.sin>body>#app>.esq{display:none}
+.esq{height:100%;padding:calc(12px + env(safe-area-inset-top)) 16px 0;max-width:672px;margin:auto}.esq i,.esq b,.esq u{display:block;border-radius:24px;background:#eef0f4;animation:pulso 1.5s ease-in-out infinite alternate}@keyframes pulso{to{opacity:.45}}
+.esq div{display:flex;gap:9px;margin-bottom:28px}.esq div i{flex:none;width:44px;height:44px;border-radius:50%}.esq div b{flex:1;height:44px}.esq u{height:20px;width:52%;margin-bottom:10px;border-radius:8px}.esq u+u{height:14px;width:34%;margin-bottom:22px}.esq>b{height:98px;margin-bottom:11px}.esq>i{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:244px;height:60px;margin-left:-122px;border-radius:99px}
+#aviso{position:fixed;z-index:95;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;min-height:44px;border-radius:22px;background:#242424;color:#fff;font:500 15px/1.3 Instrument,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}#aviso{animation:up .4s both;animation-name:sube}@keyframes sube{from{opacity:0}}.sin .welcome~#aviso,.sin:has(.welcome) #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top))}#aviso button{flex:none;border:0;background:none;color:#a9c8ff;font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
+</style>
+<link rel="modulepreload" href="js/common.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/disenos.js">
+<link rel="modulepreload" href="js/auth.js">
+<link rel="modulepreload" href="js/mueve.js">
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+<main class="welcome" data-ini><div class="pasarela" aria-hidden="true"></div><div class="w-foot"><h1>Crea tu página de citas<br>y recibe reservas<br>en un solo lugar</h1><button class="azul" id="go" onclick="window.__ya=1;this.classList.add('busy')">Comenzar</button></div></main>
+<div class="esq" role="status" aria-label="Abriendo tu agenda"><div><i></i><b></b><i></i></div><u></u><u></u><b></b><b></b><b></b><b></b><i></i></div>
+</div>
 <noscript>Activa JavaScript para usar la app.</noscript>
-<script src="vendor/supabase.js"></script>
-<script src="vendor/qrcode.js"></script>
+<script type="module" async>
+import { pasarela } from './js/mueve.js'
+const p = document.querySelector('.sin .pasarela'); if (p && !p.firstChild) pasarela(p)
+</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<script defer src="vendor/supabase.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { APP, sb, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
+import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials } from './common.js'
 import { auth, stopAuth } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
@@ -13,19 +13,15 @@ const LIVE = ['pending', 'confirmed']
 const STATUS = { pending: 'Por confirmar', confirmed: 'Confirmada', completed: 'Terminada', cancelled: 'Cancelada', no_show: 'No asistió' }
 
 // ---------- Datos ----------
+// Lo último que se vio queda guardado en el celular: la app abre con eso al instante y luego se pone al día
+const SESION = 'sb-ertycamsmzpguksirvet-auth-token', COPIA = 'luxbel-copia', DATOS = ['biz', 'services', 'hours', 'off', 'clients', 'appts', 'notes']
+const lee = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+const datos = () => JSON.stringify(DATOS.map(k => S[k]))
+function guarda() { if (S.user) try { localStorage.setItem(COPIA, JSON.stringify({ u: S.user.id, d: Object.fromEntries(DATOS.map(k => [k, S[k]])) })) } catch { localStorage.removeItem(COPIA) } }
 async function load() {
-  const biz = await ask(sb.from('businesses').select('*').maybeSingle())
-  S.biz = biz
-  if (biz) {
-    const since = new Date(Date.now() - 180 * 864e5).toISOString()
-    ;[S.services, S.hours, S.off, S.clients, S.appts, S.notes] = await Promise.all([
-      ask(sb.from('services').select('*').order('created_at')), ask(sb.from('business_hours').select('*').order('weekday').order('opens')),
-      ask(sb.from('time_off').select('*').order('start_date')), ask(sb.from('clients').select('*').order('name').limit(1000)),
-      ask(sb.from('appointments').select('*').gte('starts_at', since).order('starts_at', { ascending: false }).limit(1000)),
-      ask(sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(60))])
-    S.appts.reverse()
-  }
-  S.day ||= today()
+  const u = S.user?.id, d = await ask(sb.rpc('mi_panel')); if (S.user?.id !== u) return
+  for (const k of DATOS) S[k] = d[k] || (k === 'biz' ? null : [])
+  S.day ||= today(); guarda()
 }
 let chan, reT
 function live() {
@@ -37,7 +33,11 @@ function live() {
   const f = `business_id=eq.${S.biz.id}`
   chan = sb.channel('negocio').on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: f }, again).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: f }, again).subscribe()
 }
-async function refresh() { if (!S.user) return; try { await load(); draw() } catch (e) { console.warn(e) } }
+let pintado = ''
+async function refresh() {
+  if (!S.user) return; const antes = datos()
+  try { await load(); viejo = false; conSenal(); live(); if (antes !== datos() || pintado !== today()) draw() } catch (e) { if (sinSenal(e)) { viejo = true; sinRed() } else console.warn(e) }
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user && $('.shell')) refresh() })
 
 // ---------- Rutas ----------
@@ -62,12 +62,14 @@ const route = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/
 const go = h => { closeSheets(); quitaPop(); location.hash = '#/' + h }
 let lastTab = 'reservas', depth = 0
 function back() { if (depth > 0) history.back(); else go(lastTab) }
+addEventListener('pagehide', () => { if (S.user && !viejo) guarda() })
 addEventListener('hashchange', () => { if (S.user && $('.shell')) paint() })
 
 function shell() {
+  const ya = $('.esq'); pintado = today()
   app.innerHTML = `<div class="shell"><main id="tab"></main></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div><i class="bola"></i>${TABS.map(([id, n, i]) => `<button data-tab="${id}" aria-label="${n}">${PIC[i]}</button>`).join('')}</div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
   paint(true)
-  if (!calm()) $('.nav').animate([{ transform: 'translateY(90px)' }, { transform: 'none' }], { duration: 700, delay: 120, easing: SUAVE, fill: 'backwards' })
+  if (!calm() && !ya) $('.nav').animate([{ transform: 'translateY(90px)' }, { transform: 'none' }], { duration: 700, delay: 120, easing: SUAVE, fill: 'backwards' })
 }
 function paint(first) {
   const r = route(), isTab = r.name in tabs, p = $('#panel')
@@ -102,7 +104,7 @@ function drawPanel(force) {
   if (same && y) $('.scroll', p).scrollTop = y
   after[r.name]?.(p)
 }
-function draw() { if (!$('.shell')) return; drawTab(false); if (!$('#panel').hidden) drawPanel(false) }
+function draw() { if (!$('.shell')) return; pintado = today(); drawTab(false); if (!$('#panel').hidden) drawPanel(false) }
 
 // ---------- Piezas ----------
 const redondo = (icon, label, attr) => `<button class="round" ${attr} aria-label="${label}">${icon}</button>`
@@ -208,14 +210,19 @@ const clientRow = c => { const { n, v } = suma(c.id); return `<button class="cl"
 
 // ---------- Pantallas ----------
 const CATS = ['Belleza', 'Barbería', 'Estética', 'Spa y masajes', 'Salud', 'Uñas', 'Tatuajes', 'Entrenamiento', 'Clases', 'Mascotas', 'Otro']
-const fotoUrl = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
+const chica = p => p.replace(/\.(\w+)$/, '-m.$1'), conChicas = l => l.flatMap(p => [p, chica(p)])
+const fotoUrl = p => sb.storage.from('fotos').getPublicUrl(chica(p)).data.publicUrl
 async function subirFoto(f) {
   const u = URL.createObjectURL(f), im = new Image(); im.src = u
   try { await im.decode() } catch { return null } finally { URL.revokeObjectURL(u) }
-  const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height)
-  const p = `${S.user.id}/${crypto.randomUUID()}.jpg`, blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))
-  await ask(sb.storage.from('fotos').upload(p, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })); return p
+  const hazla = (lado, q) => new Promise(ok => {
+    const k = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height)
+    c.toBlob(b => b?.type === 'image/webp' ? ok(b) : c.toBlob(ok, 'image/jpeg', q), 'image/webp', q) // Safari no hace webp
+  })
+  const [g, m] = await Promise.all([hazla(1440, .74), hazla(640, .7)]), t = g.type, p = `${S.user.id}/${crypto.randomUUID()}.${t === 'image/webp' ? 'webp' : 'jpg'}`
+  const sube = (n, b) => ask(sb.storage.from('fotos').upload(n, b, { contentType: t, cacheControl: '31536000' }))
+  await Promise.all([sube(p, g), sube(chica(p), m)]); return p
 }
 const slugify = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '')
 let hoursDraft = null, logoNuevo = null // la foto elegida antes de crear el negocio se guarda junto con él
@@ -267,7 +274,7 @@ const panels = {
       <section><h3>Información de contacto</h3>${c.phone || c.email ? `<div class="card">${c.phone ? `<a class="row" href="tel:+${digits(c.phone)}">${ico('phone')}<span><b>${esc(c.phone)}</b></span>${ico('chevron-right', 18)}</a><a class="row" target="_blank" rel="noopener" href="${esc(wa(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo de ${S.biz.name}.`))}">${ico('message-circle')}<span><b>Escribir por WhatsApp</b></span>${ico('chevron-right', 18)}</a>` : ''}${c.email ? `<a class="row" href="mailto:${esc(c.email)}">${ico('mail')}<span><b>${esc(c.email)}</b></span>${ico('chevron-right', 18)}</a>` : ''}</div>` : mas('Agregar información de contacto', `data-a="editclient" data-id="${c.id}"`)}</section>
       <section><h3>Nota</h3>${c.notes ? `<button class="card nota-c" data-a="editclient" data-id="${c.id}" aria-label="Cambiar nota">${esc(c.notes)}</button>` : mas('Agregar nota', `data-a="editclient" data-id="${c.id}" data-nota="1"`)}</section>
       <section><h3>Citas</h3>${l.length ? `<div class="card">${l.map(a => apptRow(a, true)).join('')}</div>` : mas('Agendar la primera cita', `data-a="newappt" data-client="${c.id}"`)}</section>${l.length ? negro('Nueva cita', `data-a="newappt" data-client="${c.id}"`) : ''}`, redondo(PIC.puntos, 'Más opciones', `data-a="masclient" data-id="${c.id}"`))
-  }, 'cliente'),
+  }),
   buscar: () => `<header class="top b"><div>${VOLVER}</div><h1 class="vh">Buscar</h1><div class="find">${ico('search', 21)}<input id="gq" type="search" placeholder="Buscar" aria-label="Buscar citas o clientes" autocomplete="off" enterkeyhint="search"></div></header><div class="scroll"><div class="wrap" id="res">${results('')}</div></div>`,
   notificaciones: () => screen('Notificaciones', S.notes.length ? `<div class="card">${S.notes.map(n => `<button class="row note ${n.read_at ? '' : 'new'}" data-a="note" data-id="${n.appointment_id || ''}">${ico({ new: 'calendar-plus', cancelled: 'x', moved: 'clock-3' }[n.kind])}<span><b>${esc(n.title)}</b><small>${esc(n.body)}</small></span><em>${ago(n.created_at)}</em></button>`).join('')}</div>` : nada('Aún no hay nada que ver', 'Aquí recibirás avisos cuando alguien reserve, cambie o cancele una cita.')),
   reportes: need(() => {
@@ -311,9 +318,10 @@ function grafica(v, m, tipo) {
 function hoursRows() {
   return [1, 2, 3, 4, 5, 6, 0].map(d => { const h = hoursDraft[d]; return `<div class="hday"><label class="sw"><input type="checkbox" data-hd="${d}" ${h.length ? 'checked' : ''}><i></i><span>${DAYS[d]}</span></label>${h.length ? `<div class="turns">${h.map((t, i) => `<div><input type="time" step="300" data-h="${d}-${i}-0" value="${t[0]}" aria-label="${DAYS[d]}, abre"><span>a</span><input type="time" step="300" data-h="${d}-${i}-1" value="${t[1]}" aria-label="${DAYS[d]}, cierra">${i ? `<button type="button" class="round" data-a="delturn" data-d="${d}" data-i="${i}" aria-label="Quitar turno">${ico('x', 18)}</button>` : h.length < 3 ? `<button type="button" class="round" data-a="addturn" data-d="${d}" aria-label="Agregar otro turno el ${DAYS[d]}">${ico('plus', 18)}</button>` : '<span></span>'}</div>`).join('')}${d === 1 ? '<button type="button" class="txt" data-a="copyday">Copiar a los demás días abiertos</button>' : ''}</div>` : '<p class="mute">Cerrado</p>'}</div>` }).join('')
 }
+const conQr = () => window.qrcode ? Promise.resolve() : new Promise((ok, mal) => { const e = document.createElement('script'); e.src = 'vendor/qrcode.js'; e.onload = ok; e.onerror = () => { e.remove(); mal(new TypeError('Failed to fetch')) }; document.head.append(e) })
 function qr() { const q = window.qrcode(0, 'M'); q.addData(link()); q.make(); return q }
 const after = {
-  pagina: p => { const e = $('#qr', p); if (e) e.innerHTML = qr().createSvgTag({ cellSize: 5, margin: 0, scalable: true }) },
+  pagina: p => { const e = $('#qr', p); if (e) conQr().then(() => { e.innerHTML = qr().createSvgTag({ cellSize: 5, margin: 0, scalable: true }) }, () => {}) },
   reportes(p) {
     for (const g of $$('.g', p)) {
       const v = g.dataset.v.split(',').map(Number), s = $('svg', g), tip = $('.tip', g), c = $('.pt', g), T = +g.dataset.top
@@ -399,7 +407,7 @@ const acts = {
     await saveBiz({ active: true }); draw(); liveSheet()
   },
   async pause() { if (await confirmSheet('¿Pausar tu página?', 'Nadie podrá reservar hasta que la actives otra vez. Tus citas se quedan.', 'Pausar')) { await saveBiz({ active: false }); go('reservas'); drawTab(false); toast('Tu página está en pausa') } },
-  dlqr() { const u = qr().createDataURL(16, 64), a = document.createElement('a'); a.href = u; a.download = `qr-${S.biz.slug}.gif`; a.click() },
+  async dlqr() { await conQr(); const u = qr().createDataURL(16, 64), a = document.createElement('a'); a.href = u; a.download = `qr-${S.biz.slug}.gif`; a.click() },
   async usedesign(d) {
     if (!S.biz) { toast('Primero ponle nombre a tu negocio'); return go('negocio') }
     await saveBiz({ design: d.id }); toast(`Tu página ahora usa ${DESIGNS.find(x => x.id === d.id).name}`); drawTab(false); go(S.biz.active ? 'disenos' : 'reservas')
@@ -409,11 +417,11 @@ const acts = {
     const r = await ask(sb.from('appointments').update({ status: d.s }).eq('id', d.id).select().single())
     S.appts = S.appts.map(a => a.id === r.id ? r : a); closeSheets(); draw(); toast(`Cita: ${STATUS[d.s].toLowerCase()}`)
   },
-  async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; const f = S.services.find(s => s.id === d.id)?.photo; await ask(sb.from('services').delete().eq('id', d.id)); if (f) sb.storage.from('fotos').remove([f]); await load(); closeSheets(); drawPanel(true); drawTab(false) },
+  async delservice(d) { if (!await confirmSheet('¿Eliminar este servicio?', 'Las citas que ya tienes no se borran.', 'Eliminar')) return; const f = S.services.find(s => s.id === d.id)?.photo; await ask(sb.from('services').delete().eq('id', d.id)); if (f) sb.storage.from('fotos').remove(conChicas([f])); await load(); closeSheets(); drawPanel(true); drawTab(false) },
   async delclient(d) { if (!await confirmSheet('¿Eliminar este cliente?', 'Se borran sus datos de contacto y notas. Sus citas siguen en tu agenda.', 'Eliminar')) return; await ask(sb.from('clients').delete().eq('id', d.id)); await load(); go('clientes'); drawTab(false) },
   async deloff(d) { await ask(sb.from('time_off').delete().eq('id', d.id)); await load(); drawPanel(true) },
   async cover(d) { await saveBiz({ photos: [d.p, ...S.biz.photos.filter(p => p !== d.p)] }); drawPanel(true) },
-  async delfoto(d) { if (!await confirmSheet('¿Quitar esta foto?', 'Dejará de verse en tu página.', 'Quitar')) return; await saveBiz({ photos: S.biz.photos.filter(p => p !== d.p) }); drawPanel(true); await sb.storage.from('fotos').remove([d.p]) },
+  async delfoto(d) { if (!await confirmSheet('¿Quitar esta foto?', 'Dejará de verse en tu página.', 'Quitar')) return; await saveBiz({ photos: S.biz.photos.filter(p => p !== d.p) }); drawPanel(true); await sb.storage.from('fotos').remove(conChicas([d.p])) },
   async nologo() { if (S.biz) await saveBiz({ logo: null }); logoNuevo = null; $('.logoform').innerHTML = logoHtml(); drawTab(false) },
   addturn(d) {
     const h = hoursDraft[d.d]
@@ -423,7 +431,7 @@ const acts = {
   copyday() { hoursDraft.forEach((h, i) => { if (h.length && i !== 1) hoursDraft[i] = hoursDraft[1].map(t => [...t]) }); $('#hrs').innerHTML = hoursRows(); toast('Horario copiado') },
   password() { sheet(`<h2>Cambiar contraseña</h2><form data-f="password" novalidate><input class="vh" type="text" autocomplete="username" value="${esc(S.user.email)}" tabindex="-1" aria-hidden="true" readonly>${field('p-n', 'Contraseña nueva', '<input id="p-n" name="password" type="password" autocomplete="new-password" maxlength="72">', 'Mínimo 8 caracteres.')}${field('p-r', 'Escríbela otra vez', '<input id="p-r" name="repeat" type="password" autocomplete="new-password" maxlength="72">')}<button class="btn" type="submit">Guardar contraseña</button></form>`, 'Cambiar contraseña') },
   async logout() { closeSheets(); if (await confirmSheet('¿Cerrar sesión?', 'Para volver a entrar necesitas tu correo y tu contraseña.', 'Cerrar sesión', false)) await sb.auth.signOut({ scope: 'local' }) },
-  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { const todas = [...(S.biz?.photos || []), ...S.services.map(s => s.photo).filter(Boolean)]; if (todas.length) await sb.storage.from('fotos').remove(todas); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
+  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { const todas = [...(S.biz?.photos || []), ...S.services.map(s => s.photo).filter(Boolean)]; if (todas.length) await sb.storage.from('fotos').remove(conChicas(todas)); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a],[data-go],[data-tab]'); if (!b || b.disabled || !S.user) return
@@ -463,7 +471,7 @@ const forms = {
     const nueva = f.elements.foto.files[0], vieja = S.services.find(s => s.id === f.dataset.id)?.photo
     if (nueva) { v.photo = await subirFoto(nueva); if (!v.photo) return fail(f, 'foto', 'No se pudo abrir esa foto. Prueba con JPG o PNG.') }
     await ask(f.dataset.id ? sb.from('services').update(v).eq('id', f.dataset.id) : sb.from('services').insert({ ...v, business_id: S.biz.id }))
-    if (nueva && vieja) sb.storage.from('fotos').remove([vieja])
+    if (nueva && vieja) sb.storage.from('fotos').remove(conChicas([vieja]))
     await load(); closeSheets(); drawPanel(true); drawTab(false); toast('Servicio guardado')
   },
   async horario() {
@@ -538,24 +546,65 @@ document.addEventListener('change', e => {
 })
 
 // ---------- Arranque ----------
-let entering = null
-async function enter(session) {
-  if (S.user?.id === session.user.id || entering === session.user.id) return
-  entering = session.user.id
-  // Del acceso a la app: el color se aclara a blanco
-  if ($('.auth') && !calm()) { const v = document.createElement('div'); v.className = 'blanco'; app.append(v); await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }).finished }
-  barra('#ffffff'); app.innerHTML = '<div class="boot"></div>'; bolitas($('.boot'))
-  try { S.user = session.user; await load(); stopAuth(); shell(); live() }
-  catch (e) { S.user = null; app.innerHTML = `<div class="boot"><p>${esc(say(e))}</p><button class="btn" id="again">Intentar de nuevo</button></div>`; $('#again').onclick = () => location.reload() }
-  finally { entering = null }
+let entering = null, viejo = false, otra, pausa = 4000
+const { aviso } = window
+function conSenal() { clearTimeout(otra); pausa = 4000; aviso() }
+// Sin señal nunca se cierra la sesión ni se queda en blanco: avisa y vuelve a intentar solo
+function sinRed() {
+  aviso(viejo ? 'Sin señal. Ves lo último que se guardó.' : 'Tu internet está muy lento. Seguimos intentando…', 'Reintentar', () => { pausa = 4000; aviso('Conectando…'); reconecta() })
+  clearTimeout(otra); otra = setTimeout(reconecta, pausa); pausa = Math.min(pausa * 1.6, 30000)
 }
+async function reconecta() {
+  clearTimeout(otra); if (entering || (S.user && !viejo)) return
+  const { data } = await sb.auth.getSession()
+  if (data?.session) enter(data.session); else if (lee(SESION)) sinRed(); else sale()
+}
+addEventListener('online', reconecta)
+async function enter(session) {
+  const id = session.user.id
+  if (entering === id || (S.user?.id === id && !viejo)) return
+  entering = id; const lento = setTimeout(() => aviso(viejo ? 'Tu internet está lento. Actualizando tu agenda…' : 'Tu internet está lento. Ya casi…'), 6000)
+  if (!viejo && !$('.esq') && !$('.boot')) {
+    // Del acceso a la app: el color se aclara a blanco
+    if ($('.auth') && !calm()) { const v = document.createElement('div'); v.className = 'blanco'; app.append(v); await v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }).finished }
+    barra('#ffffff'); app.innerHTML = '<div class="boot"></div>'; bolitas($('.boot'))
+  }
+  try {
+    S.user = session.user; const antes = datos(); await load()
+    if (!$('.shell')) { stopAuth(); shell() } else if (antes !== datos()) draw()
+    viejo = false; clearTimeout(lento); conSenal(); live()
+  } catch (e) {
+    clearTimeout(lento); if (!viejo) S.user = null
+    if (sinSenal(e) || viejo) setTimeout(sinRed)
+    else { aviso(); app.innerHTML = `<div class="boot"><p>${esc(say(e))}</p><button class="btn" id="again">Intentar de nuevo</button></div>`; $('#again').onclick = () => location.reload() }
+  } finally { entering = null }
+}
+function sale(fuera) {
+  if (chan) { sb.removeChannel(chan); chan = null }
+  localStorage.removeItem(COPIA); conSenal(); viejo = false
+  closeSheets(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); slugMine = false; lastTab = 'reservas'; depth = 0
+  logoNuevo = null; if (fuera) history.replaceState(null, '', location.pathname)
+  auth(app)
+}
+// Si ya había entrado, la agenda guardada se ve de inmediato, sin esperar al servidor
+const yo = lee(SESION)?.user, copia = yo && lee(COPIA)
+if (copia?.u === yo?.id && copia?.d) { S.user = yo; viejo = true; Object.assign(S, copia.d); S.day = today(); shell() }
+if (yo && !viejo) setTimeout(() => { if (!S.user && !entering && !$('.auth,.welcome:not([data-ini])')) aviso('Tu internet está lento. Seguimos intentando…') }, 6000)
 sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
   if (session) enter(session)
-  else if (ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') {
-    if (chan) { sb.removeChannel(chan); chan = null }
-    closeSheets(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); slugMine = false; lastTab = 'reservas'; depth = 0
-    logoNuevo = null; if (ev === 'SIGNED_OUT') history.replaceState(null, '', location.pathname)
-    auth(app)
-  }
+  else if (ev === 'SIGNED_OUT') sale(true)
+  else if (ev === 'INITIAL_SESSION') lee(SESION) ? sinRed() : sale()
 }))
+window.lista()
+
+// La app queda guardada en el celular (sw.js): abre aunque no haya internet y se actualiza sola
+if ('serviceWorker' in navigator && isSecureContext) {
+  const sw = navigator.serviceWorker, habia = !!sw.controller; let toco = false, nueva = false
+  const cambia = () => { if (nueva && !$('.sheet,#panel form') && !$('#ae')?.value) location.reload() }
+  for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { toco = true }, { once: true, capture: true })
+  sw.addEventListener('controllerchange', () => { if (!habia) return; nueva = true; if (!toco || document.hidden) cambia() })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cambia() })
+  const pon = () => sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {})
+  if (habia) pon(); else if (document.readyState === 'complete') wait(1500).then(pon); else addEventListener('load', () => wait(1500).then(pon))
+}
 document.title = `${APP}: agenda de citas y reservas`

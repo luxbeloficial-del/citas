@@ -2,19 +2,17 @@
 import { esc, dur, hhmm, price, wa, DAYS, weekday, dayKey } from '../js/common.js'
 import { GIRO } from './giros.js'
 import { fotoServicio } from './movil.js'
+import { stock, propia, fotoDe } from './foto.js'
 
-const FOTOS = 'https://ertycamsmzpguksirvet.supabase.co/storage/v1/object/public/fotos/'
 // Si el negocio usa un diseño de otro giro y aún no sube fotos, ve fotos de su propio giro
 const PROPIAS = {
   'Barbería': ['kb21', 'bar2', 'kb15', 'kb19', 'bar9'], 'Belleza': ['pel3', 'pel7', 'kl6', 'pel29', 'pel33'], 'Uñas': ['nn3', 'una6', 'una2', 'una4', 'una9'], 'Estética': ['est1', 'est4', 'ks23', 'est6', 'ks24'],
   'Spa y masajes': ['spa5', 'ks5', 'spa9', 'spa8', 'ks24'], 'Salud': ['sal6', 'sal4', 'kh1', 'sal7', 'kh20'], 'Tatuajes': ['tat7', 'kt6', 'tat1', 'tat3', 'tat8'], 'Entrenamiento': ['kg26', 'gym10', 'gym2', 'gym6', 'kg7'],
   'Clases': ['kc1', 'kc8', 'kc4', 'kc2', 'gym3'], 'Mascotas': ['mas1', 'km21', 'mas14', 'km28', 'mas4'], 'Otro': ['ks14', 'ks12', 'ks27', 'ks13']
 }
-const stock = (n, cls = '', sizes = '100vw', ya) => `<img class="${cls}" src="../img/p/${n}.webp" srcset="../img/p/m/${n}.webp 900w, ../img/p/${n}.webp 1500w" sizes="${sizes}" alt="" ${ya ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-const propia = (u, cls = '', ya) => `<img class="${cls}" src="${esc(u)}" alt="" ${ya ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
 
 export function kit(B, D, M, demo, giro) {
-  const own = (B.photos || []).map(p => FOTOS + p), ph = giro === D.g ? M.ph : PROPIAS[giro] || PROPIAS.Otro, usa = M.usa ?? M.ph.length
+  const own = (B.photos || []), ph = giro === D.g ? M.ph : PROPIAS[giro] || PROPIAS.Otro, usa = M.usa ?? M.ph.length
   const tz = B.timezone, hoy = weekday(dayKey(Date.now(), tz)), now = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
   const off = B.time_off.some(o => { const k = dayKey(Date.now(), tz); return k >= o.start && k <= o.end })
   const turn = off ? null : B.hours.find(h => h.weekday === hoy && now >= h.opens && now < h.closes)
@@ -27,15 +25,15 @@ export function kit(B, D, M, demo, giro) {
   const gal = own.length ? own.slice(usa) : []
   const x = {
     B, demo, mio: giro === D.g, suyas: own.length, t: GIRO[giro] || GIRO.Otro, n: esc(B.name), d: esc(B.description || ''), dir: esc(B.address || ''), cat: B.category === 'Otro' ? '' : esc(B.category || ''), ini: esc((B.name || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()),
-    s: B.services.map((s, i) => ({ i, n: esc(s.name), d: s.description ? esc(s.description) : '', t: dur(s.duration_min), m: s.duration_min, p: price(s.price, B.currency), own: !!s.photo, a: `data-svc="${esc(s.id)}"`, u: s.ph ? `../img/p/m/${s.ph}.webp` : fotoServicio(s, D.estilo, giro) })),
+    s: B.services.map((s, i) => ({ i, n: esc(s.name), d: s.description ? esc(s.description) : '', t: dur(s.duration_min), m: s.duration_min, p: price(s.price, B.currency), own: !!s.photo, a: `data-svc="${esc(s.id)}"`, u: s.ph || fotoServicio(s, D.estilo, giro) })),
     vacio: '<p class="none">Pronto publicaremos nuestros servicios.</p>',
     // h: nombre del negocio; el tamaño del CSS es el máximo y se achica hasta caber en "l" renglones
     h: (l = 3, cls = '') => `<h1 class="${cls}" data-fit="${l}">${esc(B.name)}</h1>`,
     // Con dos o más fotos propias ya no se mezclan fotos de muestra
-    i: (k, cls, sizes, ya) => own[k] || own[1] ? propia(own[k % own.length], cls, ya) : stock(ph[k % ph.length], cls, sizes, ya),
+    i: (k, cls, sizes, ya) => own[k] || own[1] ? propia(own[k % own.length], cls, sizes, ya) : stock(ph[k % ph.length], cls, sizes, ya),
     f: stock,
-    sf: (s, cls = '') => s.u ? propia(s.u, cls) : '',
-    g: (cls = '', sizes = '60vw') => own.length ? (gal.length > 1 ? gal.map(u => propia(u, cls)) : []) : demo ? M.gal.map(n => stock(n, cls, sizes)) : [],
+    sf: (s, cls = '') => s.u ? fotoDe(s.u, cls, '60vw') : '',
+    g: (cls = '', sizes = '60vw') => own.length ? (gal.length > 1 ? gal.map(u => propia(u, cls, sizes)) : []) : demo ? M.gal.map(n => stock(n, cls, sizes)) : [],
     dias, hs: `<dl class="hs">${dias.map(d => fila(d.n, d.t, d.hoy)).join('')}</dl>`,
     hc: `<dl class="hs">${grupos.map(g => fila(g.b ? `${g.a.n} a ${g.b.n.toLowerCase()}` : g.a.n, g.t)).join('')}</dl>`,
     ab: turn ? `Abierto ahora, cierra a las ${hhmm(turn.closes)}` : 'Cerrado en este momento', abre: !!turn,

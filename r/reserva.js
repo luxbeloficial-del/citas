@@ -1,7 +1,8 @@
-import { sb, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz } from '../js/common.js'
+import { sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, calm, wait, myTz } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
 import { kit, cabe } from './kit.js'
+import { mini } from './foto.js'
 
 const chico = matchMedia('(max-width:759px)')
 
@@ -14,14 +15,14 @@ let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = fa
 
 // Cada diseño propio trae su estructura (.js), su estilo (.css) y sus letras
 async function carga(d) {
-  const css = (href, w) => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = r; document.head.append(l); if (!w) r() })
-  const [m] = await Promise.all([import(`./d/${d.id}.js`), css(`d/${d.id}.css`, true)])
-  M = m; await Promise.race([css(`https://fonts.googleapis.com/css2?${m.letra}&display=swap`, true), wait(2500)])
+  const css = href => new Promise((ok, mal) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.d = ''; l.href = href; l.onload = ok; l.onerror = () => { l.remove(); mal(new TypeError('Failed to fetch')) }; document.body.append(l) }) // después de los estilos generales, para que mande el del diseño
+  const [m] = await Promise.all([import(`./d/${d.id}.js`), css(`d/${d.id}.css`)])
+  M = m; await Promise.race([css(`https://fonts.googleapis.com/css2?${m.letra}&display=swap`).catch(() => {}), wait(500)]) // si la señal es mala, la letra llega después
 }
-async function start() {
+async function start(n = 1) {
   try {
     if (demo) { const d = DESIGNS.find(d => d.id === (forced || 'belleza')); B = sample(d); if (d.propio) { await carga(d); Object.assign(B, M.ej); if (M.ej.services) B.services = M.ej.services.map(([name, description, duration_min, price, ph], i) => ({ id: 's' + i, name, description, duration_min, price, ph })) } }
-    else if (slug) B = await ask(sb.rpc('booking_page', { p_slug: slug }))
+    else if (slug) B = await window.__pide?.catch(() => 0) || await ask(sb.rpc('booking_page', { p_slug: slug })) // index.html ya la pidió
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     if (!B.services) return blank(B.name, 'Todavía no está recibiendo reservas en línea.')
     D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
@@ -33,14 +34,14 @@ async function start() {
     if (token) return await manage()
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
     home()
-  } catch (e) { blank('No se pudo abrir la página', say(e), true) }
+  } catch (e) { if (sinSenal(e) && n < 4) { window.aviso('Tu internet está lento. Seguimos intentando…'); await wait(1500 * n); return start(n + 1) } blank('No se pudo abrir la página', say(e), true) }
 }
 function blank(h, p, retry) {
-  page.innerHTML = `<div class="blank"><h1>${esc(h)}</h1><p>${esc(p)}</p>${retry ? '<button class="btn" id="again">Intentar de nuevo</button>' : ''}</div>`
+  window.lista(); page.innerHTML = `<div class="blank"><h1>${esc(h)}</h1><p>${esc(p)}</p>${retry ? '<button class="btn" id="again">Intentar de nuevo</button>' : ''}</div>`
   if (retry) $('#again').onclick = () => location.reload()
 }
 function show(html, back) {
-  const go = () => { page.innerHTML = html; scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
+  const go = () => { window.lista(); page.innerHTML = html; scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
   go()
 }
 const today = () => dayKey(Date.now(), B.timezone)
@@ -66,7 +67,7 @@ function days() {
 function pick(back) {
   slot = null
   const ds = days(); day = ds.find(openOn)
-  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, svc.id && fotoServicio(svc, dz, giro))}
+  show(`${head(moving ? 'Elige la nueva hora' : 'Elige día y hora', `${esc(svc.name)} · ${dur(svc.duration_min)}`, svc.id && mini(svc.ph || fotoServicio(svc, dz, giro)))}
     <section class="col"><p class="month" id="month"></p><div class="strip" id="strip">${ds.map(k => `<button data-day="${k}" ${openOn(k) ? '' : 'disabled'} aria-label="${esc(fmtDay(k))}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</div>
     <div id="slots"></div>${tzNote()}</section>`, back)
   if (day) choose(day, true); else $('#slots').innerHTML = '<p class="none">No hay días disponibles por ahora.</p>'
