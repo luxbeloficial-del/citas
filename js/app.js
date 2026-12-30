@@ -77,9 +77,9 @@ const PIC = {
 }
 const TABS = [['reservas', 'Reservas', 'agenda'], ['disenos', 'Diseños', 'tienda'], ['clientes', 'Clientes', 'gente'], ['menu', 'Menú', 'rayas']]
 // En compu las secciones van en una barra lateral con nombre; en celular se queda la barra que flota
-const LADO = [['', [['reservas', 'Agenda', 'calendar-days'], ['clientes', 'Clientes', 'users'], ['reportes', 'Estadísticas', 'chart-no-axes-column']]], ['Tu negocio', [['servicios', 'Servicios', 'tag'], ['horario', 'Horario', 'clock-3'], ['libres', 'Días libres', 'sun'], ['reglas', 'Reglas de reserva', 'sliders-horizontal'], ['lealtad', 'Tarjeta de lealtad', 'gift'], ['negocio', 'Información', 'store']]], ['Tu página', [['pagina', 'Mi página', 'link-2'], ['disenos', 'Diseños', 'palette'], ['fotos', 'Fotos', 'camera']]]]
+const LADO = [['', [['reservas', 'Agenda', 'calendar-days'], ['clientes', 'Clientes', 'users']]], ['Tu página', [['pagina', 'Mi página', 'link-2'], ['disenos', 'Diseños', 'palette'], ['negocio', 'Información', 'store']]], ['Tu negocio', [['servicios', 'Servicios', 'tag'], ['horario', 'Horario', 'clock-3'], ['libres', 'Días libres', 'sun'], ['reglas', 'Reglas de reserva', 'sliders-horizontal'], ['fotos', 'Fotos', 'camera'], ['lealtad', 'Tarjeta de lealtad', 'gift']]], ['Más', [['reportes', 'Estadísticas', 'chart-no-axes-column']]]]
 const RAIZ = [...LADO.flatMap(g => g[1].map(x => x[0])), 'ayuda', 'perfil']
-const lado = () => `<aside class="lado"><a class="lm" href="#/reservas">${MARCA}<b>${APP}</b></a><button class="btn" data-a="newappt" ${S.biz ? '' : 'hidden'}>${ico('plus', 19)}Nueva cita</button><nav aria-label="Menú">${LADO.map(([t, l]) => `${t ? `<p>${t}</p>` : ''}${l.map(([r, n, i]) => `<button data-go="${r}" data-r="${r}">${ico(i, 19)}<span>${n}</span>${cerrada(r) ? PIC.candado : ''}</button>`).join('')}`).join('')}</nav><div class="lp"><button data-go="ayuda" data-r="ayuda">${ico('circle-help', 19)}<span>Ayuda</span></button><button class="lc" data-go="perfil" data-r="perfil"><span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</span><span><b>${esc(mios().nombre || S.biz?.name || 'Tu cuenta')}</b><small>${esc(S.user.email)}</small></span></button></div></aside>`
+const lado = () => `<aside class="lado"><a class="lm" href="#/reservas">${MARCA}<b>${APP}</b></a><button class="btn" data-a="newappt" ${S.biz ? '' : 'hidden'}>${ico('plus', 19)}Nueva cita</button><nav aria-label="Menú">${LADO.map(([t, l]) => `${t ? `<p>${t}</p>` : ''}${l.map(([r, n, i]) => `<button data-go="${r === 'pagina' ? irPagina() : r}" data-r="${r}">${ico(i, 19)}<span>${n}</span>${r !== 'pagina' && cerrada(r) ? PIC.candado : ''}</button>`).join('')}`).join('')}</nav><div class="lp"><button data-go="ayuda" data-r="ayuda">${ico('circle-help', 19)}<span>Ayuda</span></button><button class="lc" data-go="perfil" data-r="perfil"><span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</span><span><b>${esc(mios().nombre || S.biz?.name || 'Tu cuenta')}</b><small>${esc(S.user.email)}</small></span></button></div></aside>`
 function pintaLado() { const e = $('.lado'), y = $('.lado nav')?.scrollTop || 0; if (!e) return; e.outerHTML = lado(); $('.lado nav').scrollTop = y; marcaLado() }
 function marcaLado() { const r = route().name, k = { cliente: 'clientes', diseno: 'disenos', datos: 'perfil', privacidad: 'perfil', idioma: 'perfil' }[r] || r; $$('[data-r]').forEach(b => b.dataset.r === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); app.classList.toggle('raiz', RAIZ.includes(r)) }
 const route = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); return { name: a || 'reservas', id: b } }
@@ -106,6 +106,7 @@ function cierra(p) {
 function shell() {
   const ya = $('.esq'); pintado = today(); document.documentElement.classList.add('dentro'); scrollTo(0, 0)
   app.innerHTML = `${lado()}<div class="shell"><main id="tab"></main></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div><i class="bola"></i>${TABS.map(([id, n, i]) => `<button data-tab="${id}" aria-label="${n}">${PIC[i]}</button>`).join('')}</div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
+  if (!S.biz && !mios().giro && route().name === 'reservas') history.replaceState(history.state, '', '#/giro') // recién registrado: lo primero es su giro
   paint(true)
   if (!calm() && !ya) $('.nav').animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 120, easing: SUAVE, fill: 'backwards' })
 }
@@ -151,7 +152,9 @@ const VOLVER = redondo(ico('chevron-left', 22), 'Volver', 'data-a="back"')
 const top = (title, right = '', left = VOLVER) => `<header class="top"><div>${left}</div>${title ? `<h1>${esc(title)}</h1>` : ''}<div>${right}</div></header>`
 // Fotos del panel según el giro. En Servicios y Negocio manda la foto que haya subido el negocio
 const FG = { 'Barbería': 'barberia', 'Belleza': 'belleza', 'Uñas': 'unas', 'Estética': 'estetica', 'Spa y masajes': 'spa', 'Salud': 'salud', 'Tatuajes': 'tatuajes', 'Entrenamiento': 'entrenamiento', 'Clases': 'clases', 'Mascotas': 'mascotas' }
-const deGiro = (n, c = '') => { const g = FG[S.biz?.category]; return g && ['servicio', 'cliente', 'negocio'].includes(n) ? `img/r/g/${c}${g}-${n}.webp` : `img/r/${c}${n}.webp` }
+// El giro es lo primero que se elige; mientras no hay negocio vive en los datos del usuario
+const giroAct = () => S.biz ? S.biz.category : mios().giro || ''
+const deGiro = (n, c = '') => { const g = FG[giroAct()]; return g && ['servicio', 'cliente', 'negocio'].includes(n) ? `img/r/g/${c}${g}-${n}.webp` : `img/r/${c}${n}.webp` }
 const suya = n => { const p = n === 'servicio' ? S.services.find(s => s.photo)?.photo : n === 'negocio' ? S.biz?.photos?.[0] : ''; return p ? esc(fotoUrl(p)) : '' }
 const rec = n => `<img class="rec" src="${suya(n) || deGiro(n, 'c/')}" alt="" width="144" height="144" decoding="async">`
 const screen = (title, body, right, clase = '') => `${top(title, right)}<div class="scroll"><div class="wrap ${clase}">${body}</div></div>`
@@ -210,17 +213,27 @@ function pop(btn, items) {
 }
 
 // ---------- Pasos para activar ----------
+// En el orden en que se configura. `req`: sin eso no se puede activar. `op`: se puede saltar
 function steps() {
-  const b = S.biz, sv = S.services.filter(s => s.active).length, dias = new Set(S.hours.map(h => h.weekday)).size
+  const b = S.biz, sv = S.services.filter(s => s.active).length, dias = new Set(S.hours.map(h => h.weekday)).size, off = S.off.filter(o => o.end_date >= today()).length, f = b?.photos?.length || 0
+  const salto = k => !!b && (S.appts.length > 0 || (mios().saltos || []).includes(k))
   return [
-    { t: 'Información de tu negocio', d: b ? esc(b.name) : 'Nombre, teléfono y dirección', im: 'negocio', go: 'negocio', ok: !!b },
-    { t: 'Agrega tus servicios', d: sv ? `${sv} ${sv === 1 ? 'servicio' : 'servicios'} en tu página` : 'Qué ofreces, cuánto dura y cuánto cuesta', im: 'servicio', go: 'servicios', ok: sv > 0 },
-    { t: 'Marca tu horario', d: dias ? `Abres ${dias} ${dias === 1 ? 'día' : 'días'} a la semana` : 'Los días y las horas que atiendes', im: 'horario', go: 'horario', ok: dias > 0 },
-    { t: 'Diseña tu página', d: b?.design ? DESIGNS.find(d => d.id === b.design)?.name : 'Elige cómo la verán tus clientes', im: 'diseno', go: 'disenos', ok: !!b?.design },
+    { t: 'Elige tu giro', d: giroAct() || 'Te mostramos fotos y diseños de lo que haces', im: 'negocio', go: b ? 'negocio' : 'giro', ok: !!b || !!mios().giro },
+    { t: 'Configura tu página', d: !b ? 'Nombre, foto de perfil y diseño' : b.design ? esc(b.name) : 'Elige cómo la verán tus clientes', im: 'diseno', go: b ? 'disenos' : 'negocio', ok: !!b?.design, req: !b },
+    { t: 'Agrega tus servicios', d: sv ? `${sv} ${sv === 1 ? 'servicio' : 'servicios'} en tu página` : 'Qué ofreces, cuánto dura y cuánto cuesta', im: 'servicio', go: 'servicios', k: 'servicios', ok: sv > 0, req: true },
+    { t: 'Marca tu horario', d: dias ? `Abres ${dias} ${dias === 1 ? 'día' : 'días'} a la semana` : 'Los días y las horas que atiendes', im: 'horario', go: 'horario', ok: dias > 0, req: true },
+    { t: 'Aparta tus días libres', d: off ? `${off} ${off === 1 ? 'periodo' : 'periodos'} por venir` : 'Vacaciones y descansos (opcional)', im: 'libres', go: 'libres', k: 'libres', ok: off > 0 || salto('libres'), op: true },
     { t: 'Define tus reglas', d: b?.rules_done ? (b.auto_confirm ? 'Las citas se confirman solas' : 'Tú confirmas cada cita') : 'Anticipación, cambios y cancelaciones', im: 'reglas', go: 'reglas', ok: !!b?.rules_done },
+    { t: 'Agrega tus fotos', d: f ? `${f} ${f === 1 ? 'foto' : 'fotos'}` : 'De tu giro o tuyas (opcional)', im: 'fotos', go: 'fotos', k: 'fotos', ok: f > 0 || salto('fotos'), op: true },
     { t: 'Activa tu link', d: 'Tu página se abre y empiezas a recibir reservas', im: 'link', act: 'activate', ok: !!b?.active }
   ]
 }
+// Al terminar un paso se abre el que sigue; si ya solo falta activar, se regresa al inicio
+function avanza() {
+  const s = steps().find(s => !s.ok); if (s?.go) { drawTab(false); return go(s.go) }
+  go('reservas'); drawTab(false); setTimeout(() => $('.guide')?.scrollIntoView({ block: 'end', behavior: calm() ? 'auto' : 'smooth' }), 380)
+}
+const sigue = k => { if (S.biz.active) return ''; const s = steps().find(s => s.k === k), hay = { servicios: S.services.length, libres: S.off.length, fotos: S.biz.photos?.length }[k]; return hay || s.op ? `<button type="button" class="${hay ? 'btn neg' : 'suelto'} sig" data-a="sigue" data-k="${k}">${hay ? 'Siguiente paso' : 'Saltar este paso'}</button>` : '' }
 function guide() {
   const st = steps(), n = st.filter(s => s.ok).length, va = st.findIndex(s => !s.ok)
   return `<section class="pas guide"><header><h2>Prepara tu página</h2><p>${n} de ${st.length} pasos listos</p></header><ol>${st.map((s, i) => `<li class="${s.ok ? 'ok' : i === va ? 'va' : ''}"><i class="aro" aria-hidden="true"><u></u><u></u><b>${s.ok ? ico('check', 18) : i + 1}</b></i>${i < st.length - 1 ? '<i class="hilo" aria-hidden="true"></i>' : ''}<button ${s.act ? `data-a="${s.act}"` : `data-go="${s.go}"`} aria-label="Paso ${i + 1}: ${s.t}. ${s.ok ? 'Listo' : 'Pendiente'}"><span><b>${s.t}</b><small>${s.d}</small></span>${rec(s.im)}</button></li>`).join('')}</ol></section>`
@@ -273,7 +286,7 @@ const tabs = {
     <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}${misCitas()}${ver ? semana(ds) : ''}</div>`
   },
   disenos() {
-    const usa = S.biz?.design, mio = GIROS.includes(S.biz?.category) ? S.biz.category : ''
+    const usa = S.biz?.design, mio = GIROS.includes(giroAct()) ? giroAct() : ''
     const uno = d => `<button class="item" data-go="diseno/${d.id}" aria-label="${d.g}, diseño ${d.name}${usa === d.id ? ', en uso' : ''}"><img src="img/disenos/${d.id}.webp" alt="" loading="lazy" width="390" height="780"><span><b>${d.name}</b>${usa === d.id ? '<em>En uso</em>' : ''}</span></button>`
     const sec = g => { const l = DESIGNS.filter(d => d.g === g).sort((a, b) => (b.id === usa) - (a.id === usa)); return `<section class="giro${g === mio ? ' mio' : ''}"><h2>${g}</h2><div>${l.map(uno).join('')}</div></section>` }
     return `${top('Diseños', '', '')}<div class="giros">${(mio ? [mio] : GIROS).map(sec).join('')}</div>`
@@ -284,8 +297,8 @@ const tabs = {
   },
   menu() {
     const b = S.biz, sv = S.services.length, dias = new Set(S.hours.map(h => h.weekday)).size, off = S.off.filter(o => o.end_date >= today()).length, f = b?.photos?.length || 0, n = (x, u, p) => `${x} ${x === 1 ? u : p}`
-    const g = [['Tu negocio', [['servicio', 'Servicios', 'servicios', sv ? n(sv, 'servicio', 'servicios') : 'Qué ofreces y cuánto cuesta'], ['horario', 'Horario', 'horario', dias ? `Abres ${n(dias, 'día', 'días')} a la semana` : 'Los días y horas que atiendes'], ['libres', 'Días libres', 'libres', off ? `${n(off, 'periodo', 'periodos')} por venir` : 'Vacaciones y días de descanso'], ['reglas', 'Reglas de reserva', 'reglas', b?.rules_done ? (b.auto_confirm ? 'Las citas se confirman solas' : 'Tú confirmas cada cita') : 'Anticipación y cancelaciones'], ['negocio', 'Información de negocio', 'negocio', 'Contacto, dirección y link']]],
-      ['Tu página', [['pagina', 'Mi página', 'pagina', b?.active ? 'Recibiendo reservas' : 'Tu link y código QR'], ['fotos', 'Fotos', 'fotos', f ? n(f, 'foto', 'fotos') : 'Tu local y tus resultados']]],
+    const g = [['Tu página', [['pagina', 'Mi página', irPagina(), b?.active ? 'Recibiendo reservas' : listo() ? 'Tu link y código QR' : 'Configura cómo la verán tus clientes'], ['negocio', 'Información de negocio', 'negocio', 'Contacto, dirección y link']]],
+      ['Tu negocio', [['servicio', 'Servicios', 'servicios', sv ? n(sv, 'servicio', 'servicios') : 'Qué ofreces y cuánto cuesta'], ['horario', 'Horario', 'horario', dias ? `Abres ${n(dias, 'día', 'días')} a la semana` : 'Los días y horas que atiendes'], ['libres', 'Días libres', 'libres', off ? `${n(off, 'periodo', 'periodos')} por venir` : 'Vacaciones y días de descanso'], ['reglas', 'Reglas de reserva', 'reglas', b?.rules_done ? (b.auto_confirm ? 'Las citas se confirman solas' : 'Tú confirmas cada cita') : 'Anticipación y cancelaciones'], ['fotos', 'Fotos', 'fotos', f ? n(f, 'foto', 'fotos') : 'Tu local y tus resultados']]],
       ['Más', [['reportes', 'Informes y estadísticas', 'reportes', 'Ingresos, citas y lo más pedido'], ['ayuda', 'Ayuda', 'ayuda', 'Respuestas rápidas']]]]
     return `<h1 class="vh">Menú</h1><div class="mzs">${b ? `<button class="card mb" data-go="negocio">${avatar(b.name, b.logo)}<span><b>${esc(b.name)}</b><small>${b.category === 'Otro' ? 'Tu negocio' : esc(b.category)}</small></span>${ico('chevron-right', 18)}</button>` : ''}${g.map(([t, l]) => `<section><h3>${t}</h3><ul class="mz card">${l.map(([i, n, h, d]) => `<li><button data-go="${h}">${rec(i)}<span><b>${n}</b><small>${d}</small></span>${cerrada(h) ? `<i class="cerrado" role="img" aria-label="Bloqueada">${PIC.candado}</i>` : ico('chevron-right', 18)}</button></li>`).join('')}</ul></section>`).join('')}</div>`
   }
@@ -311,7 +324,7 @@ const LEAL = {
   'Otro': [6, 15, ['Un servicio de cortesía', 'Un regalo sorpresa']]
 }
 // Con giro elegido solo hay diseños de ese giro; "Otro" puede usar cualquiera
-const deSuGiro = () => GIROS.includes(S.biz?.category) ? DESIGNS.filter(d => d.g === S.biz.category) : DESIGNS
+const deSuGiro = () => GIROS.includes(giroAct()) ? DESIGNS.filter(d => d.g === giroAct()) : DESIGNS
 const leal = () => S.biz?.loyalty_on, premio = (b = S.biz) => b.loyalty_pct ? `${b.loyalty_pct}% de descuento` : b.loyalty_gift
 const gano = c => leal() && c.stamps >= S.biz.loyalty_visits, nVis = n => `${n} ${n === 1 ? 'visita' : 'visitas'}`
 function tarjeta(n, meta, p) {
@@ -362,9 +375,9 @@ async function subirFoto(f) {
   await Promise.all([sube(p, g), sube(chica(p), m)]); return p
 }
 // Álbum del giro y editor (js/album.js), se bajan al abrirlos
-const MAXF = 8, conAlbum = () => import('./album.js'), nAlbum = (g = S.biz?.category) => GIROS.includes(g) ? `Álbum de ${g}` : 'Álbum de fotos'
+const MAXF = 8, conAlbum = () => import('./album.js'), nAlbum = (g = giroAct()) => GIROS.includes(g) ? `Álbum de ${g}` : 'Álbum de fotos'
 const fotoEntera = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
-async function eligeFoto(usa, giro = S.biz?.category, cuadro) { const m = await conAlbum(); m.abreAlbum(alta, giro, (u, o) => busy($('.album', o.el), () => m.editor(alta, u, async (b, e) => { await usa(b, u); e.close(); o.close() }, cuadro))) }
+async function eligeFoto(usa, giro = giroAct(), cuadro) { const m = await conAlbum(); m.abreAlbum(alta, giro, (u, o) => busy($('.album', o.el), () => m.editor(alta, u, async (b, e) => { await usa(b, u); e.close(); o.close() }, cuadro))) }
 async function retoca(u, usa, cuadro) { const m = await conAlbum(); await m.editor(alta, u, async (b, e) => { await usa(b); e.close() }, cuadro) }
 // Foto de perfil del negocio: debajo del tipo de negocio salen solo fotos de ese giro. `logoGiro`: de qué álbum salió, antes de crear el negocio
 let logoGiro = null
@@ -398,16 +411,19 @@ const verLink = s => { const c = s.match(CLAVE); return `<span>/r/?</span>${c ? 
 let hoursDraft = null, logoNuevo = null, puntoNuevo = null // la foto y el punto elegida antes de crear el negocio se guarda junto con él
 const logoHtml = () => { const f = S.biz ? S.biz.logo : logoNuevo; return `<label for="lg">${f ? avatar('', f) : `<span class="av vacio">${ico('camera', 32)}</span>`}<span class="round">${ico(f ? 'pencil' : 'plus', f ? 17 : 20)}</span><b>${f ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}</b></label><input class="vh" id="lg" type="file" accept="image/*" aria-label="Foto de perfil del negocio">${f ? '<button type="button" class="txt" data-a="nologo">Quitar foto</button>' : ''}` }
 // Hay secciones que no sirven hasta terminar de configurar. Clientes, diseños, notificaciones y cuenta nunca se bloquean
-const TODO = ['libres', 'pagina', 'reportes'], listo = () => !!S.biz && (S.biz.active || S.appts.length > 0 || steps().slice(0, 5).every(s => s.ok))
-const cerrada = k => TODO.includes(k) ? !listo() : ['servicios', 'horario', 'reglas', 'fotos', 'lealtad'].includes(k) && !S.biz
+const TODO = ['pagina', 'reportes'], listo = () => !!S.biz && (S.biz.active || S.appts.length > 0 || steps().every(s => s.ok || s.op || s.act))
+// Mientras se configura, "Mi página" lleva a lo que falta de ella
+const irPagina = () => listo() ? 'pagina' : steps()[0].ok ? steps()[1].go : 'giro'
+const cerrada = k => TODO.includes(k) ? !listo() : ['servicios', 'horario', 'libres', 'reglas', 'fotos', 'lealtad'].includes(k) && !S.biz
 function traba(titulo, im) {
-  const st = steps(), n = st.filter(s => s.ok).length, sig = st.find(s => !s.ok) || st[5]
-  return `${top(titulo)}<div class="scroll">${cero(im, 'Todavía no puedes usar esta sección', S.biz ? 'Termina de configurar tu negocio y se abre sola' : 'Agrega primero la información de tu negocio', `<div class="avance" role="img" aria-label="${n} de ${st.length} pasos listos">${st.map(s => `<i class="${s.ok ? 'ok' : ''}"></i>`).join('')}</div><small class="sigue">${n} de ${st.length} pasos listos. Sigue: ${sig.t.toLowerCase()}</small>${S.biz ? `<button class="btn neg" ${sig.act ? `data-a="${sig.act}"` : `data-go="${sig.go}"`}>Seguir configurando</button>` : negro('Agregar mi negocio', 'data-go="negocio"')}`)}</div>`
+  const st = steps(), n = st.filter(s => s.ok).length, sig = st.find(s => !s.ok) || st.at(-1)
+  return `${top(titulo)}<div class="scroll">${cero(im, 'Todavía no puedes usar esta sección', S.biz ? 'Termina de configurar tu negocio y se abre sola' : 'Agrega primero la información de tu negocio', `<div class="avance" role="img" aria-label="${n} de ${st.length} pasos listos">${st.map(s => `<i class="${s.ok ? 'ok' : ''}"></i>`).join('')}</div><small class="sigue">${n} de ${st.length} pasos listos. Sigue: ${sig.t.toLowerCase()}</small>${S.biz ? `<button class="btn neg" ${sig.act ? `data-a="${sig.act}"` : `data-go="${sig.go}"`}>Seguir configurando</button>` : negro('Agregar mi negocio', `data-go="${irPagina()}"`)}`)}</div>`
 }
 const need = (k, titulo, im, f) => (...a) => cerrada(k) ? traba(titulo, im) : f(...a)
 const panels = {
+  giro: () => screen('', `<div class="gi"><h1>¿A qué se dedica tu negocio?</h1><p>Te mostramos fotos y diseños solo de tu giro</p><div class="gis">${GIROS.map(g => `<button data-a="giro" data-g="${g}" aria-pressed="${giroAct() === g}"><img src="img/r/g/${FG[g]}-servicio.webp" alt="" width="400" height="300" decoding="async"><b>${g}</b></button>`).join('')}</div><button class="btn line" data-a="giro" data-g="Otro">Otro giro</button></div>`),
   negocio() {
-    const b = S.biz || {}, z = tz()
+    const b = S.biz || { category: giroAct() }, z = tz()
     return screen('Información de negocio', `<form data-f="negocio" novalidate>
       <div class="logoform">${logoHtml()}</div>
       ${grupo('Nombre del negocio', field('b-name', 'Nombre del negocio', `<input id="b-name" name="name" maxlength="60" autocomplete="organization" value="${esc(b.name)}">`, 'Se muestra en tu página') + field('b-cat', 'Tipo de negocio', select('b-cat', 'category', [...(S.biz ? [] : [['', 'Elige tu tipo de negocio']]), ...CATS.map(c => [c, c])], b.category || '').replace('<option value=""', '<option hidden value=""')) + `<div id="tira">${tira(b.category)}</div>` + field('b-desc', 'Descripción (opcional)', `<textarea id="b-desc" name="description" rows="3" maxlength="300">${esc(b.description)}</textarea>`))}
@@ -418,9 +434,9 @@ const panels = {
       <button class="btn" type="submit">Guardar</button></form>`)
   },
   fotos: need('fotos', 'Fotos', 'fotos', () => { const f = S.biz.photos || [], lleno = f.length >= MAXF, sube = `<div class="stack">${lleno ? `<p class="hint out">Llegaste al máximo de ${MAXF} fotos.</p>` : `<button class="btn neg" data-a="album">${PIC.imagen}${nAlbum()}</button><label class="btn line" for="fts">${ico('plus', 20)}Subir mis fotos</label><input class="vh" id="fts" type="file" accept="image/*" multiple>`}</div>`
-    return f.length ? screen('Fotos', `<p class="intro">La primera es tu portada y las demás salen en la galería. Toca el lápiz para editarlas.</p><div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="chico" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b class="chico">Portada</b>'}<button class="round izq-f" data-a="editfoto" data-p="${esc(p)}" aria-label="Editar foto ${i + 1}">${ico('pencil', 17)}</button><button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 18)}</button></figure>`).join('')}</div>${sube}`)
-      : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Pon fotos en tu página', 'Sube las tuyas o escoge del álbum y edítalas a tu gusto', sube)}</div>` }),
-  servicios: need('servicios', 'Servicios', 'servicio', () => S.services.length ? screen('Servicios', `<div class="lista sv card">${S.services.map(s => `<button class="cl" data-a="editservice" data-id="${s.id}">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `<span class="sf">${PIC.imagen}</span>`}<b>${esc(s.name)}</b><small>${partido([price(s.price, cur()), dur(s.duration_min), ...(s.active ? [] : ['Oculto'])])}</small>${ico('chevron-right', 18)}</button>`).join('')}</div>`, redondo(PIC.agrega, 'Agregar servicio', 'data-a="editservice"'))
+    return f.length ? screen('Fotos', `<p class="intro">La primera es tu portada y las demás salen en la galería. Toca el lápiz para editarlas.</p><div class="fotos">${f.map((p, i) => `<figure><img src="${esc(fotoUrl(p))}" alt="Foto ${i + 1}">${i ? `<button class="chico" data-a="cover" data-p="${esc(p)}">Usar de portada</button>` : '<b class="chico">Portada</b>'}<button class="round izq-f" data-a="editfoto" data-p="${esc(p)}" aria-label="Editar foto ${i + 1}">${ico('pencil', 17)}</button><button class="round" data-a="delfoto" data-p="${esc(p)}" aria-label="Quitar foto ${i + 1}">${ico('trash-2', 18)}</button></figure>`).join('')}</div>${sube}${sigue('fotos')}`)
+      : `${top('Fotos')}<div class="scroll">${cero('fotos', 'Pon fotos en tu página', 'Sube las tuyas o escoge del álbum y edítalas a tu gusto', sube + sigue('fotos'))}</div>` }),
+  servicios: need('servicios', 'Servicios', 'servicio', () => S.services.length ? screen('Servicios', `<div class="lista sv card">${S.services.map(s => `<button class="cl" data-a="editservice" data-id="${s.id}">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `<span class="sf">${PIC.imagen}</span>`}<b>${esc(s.name)}</b><small>${partido([price(s.price, cur()), dur(s.duration_min), ...(s.active ? [] : ['Oculto'])])}</small>${ico('chevron-right', 18)}</button>`).join('')}</div>${sigue('servicios')}`, redondo(PIC.agrega, 'Agregar servicio', 'data-a="editservice"'))
     : `${top('Servicios')}<div class="scroll">${cero('servicio', 'Agrega tu primer servicio', 'Ponle precio y duración, y empieza a recibir reservas', negro('Agregar servicio', 'data-a="editservice"'))}</div>`),
   horario: need('horario', 'Horario', 'horario', () => {
     hoursDraft = [0, 1, 2, 3, 4, 5, 6].map(d => S.hours.filter(h => h.weekday === d).map(h => [h.opens.slice(0, 5), h.closes.slice(0, 5)]))
@@ -428,7 +444,7 @@ const panels = {
     return screen('Horario', `<form data-f="horario" novalidate><div class="card" id="hrs">${hoursRows()}</div><p class="hint out">Para la hora de comida agrega un segundo turno, por ejemplo de 9:00 a 14:00 y de 16:00 a 19:00.</p><button class="btn" type="submit">Guardar horario</button></form>`)
   }),
   libres: need('libres', 'Días libres', 'libres', () => { const l = S.off.filter(o => o.end_date >= today()); return screen('Días libres', `<form data-f="libre" novalidate><p class="intro">Cierra tu agenda cuando no vas a atender. Las citas que ya tenías no se cancelan.</p><div class="card cc"><div class="duo">${field('o-a', 'Desde', `<input id="o-a" name="a" type="date" min="${today()}" value="${today()}">`)}${field('o-b', 'Hasta', `<input id="o-b" name="b" type="date" min="${today()}" value="${today()}">`)}</div>${field('o-r', 'Motivo (solo lo ves tú)', '<input id="o-r" name="reason" maxlength="80">')}</div><button class="btn" type="submit">Bloquear estos días</button></form>
-    ${l.length ? `<section><h3>Bloqueados</h3><div class="card">${l.map(o => `<div class="row"><span><b>${fmtDay(o.start_date, { day: 'numeric', month: 'long' })}${o.end_date !== o.start_date ? ` al ${fmtDay(o.end_date, { day: 'numeric', month: 'long' })}` : ''}</b><small>${esc(o.reason || 'Cerrado')}</small></span><button class="ic" data-a="deloff" data-id="${o.id}" aria-label="Quitar">${ico('trash-2', 20)}</button></div>`).join('')}</div></section>` : ''}`) }),
+    ${l.length ? `<section><h3>Bloqueados</h3><div class="card">${l.map(o => `<div class="row"><span><b>${fmtDay(o.start_date, { day: 'numeric', month: 'long' })}${o.end_date !== o.start_date ? ` al ${fmtDay(o.end_date, { day: 'numeric', month: 'long' })}` : ''}</b><small>${esc(o.reason || 'Cerrado')}</small></span><button class="ic" data-a="deloff" data-id="${o.id}" aria-label="Quitar">${ico('trash-2', 20)}</button></div>`).join('')}</div></section>` : ''}${sigue('libres')}`) }),
   reglas: need('reglas', 'Reglas de reserva', 'reglas', () => { const b = S.biz; return screen('Reglas de reserva', `<form data-f="reglas" novalidate>
       ${grupo('Al reservar', field('r-c', 'Cuando alguien reserva', select('r-c', 'auto', [[1, 'Se confirma sola'], [0, 'Yo confirmo cada cita']], b.auto_confirm ? 1 : 0))
       + field('r-n', 'Anticipación mínima', select('r-n', 'min_notice_hours', [[0, 'Sin mínimo'], [1, '1 hora'], [2, '2 horas'], [4, '4 horas'], [12, '12 horas'], [24, '1 día'], [48, '2 días']], b.min_notice_hours))
@@ -689,8 +705,18 @@ const acts = {
   },
   copy: () => copy(link()), view: () => open(link(), '_blank', 'noopener'),
   share: () => navigator.share ? navigator.share({ title: S.biz.name, text: T(`Reserva tu cita en ${S.biz.name}`), url: link() }).catch(() => {}) : copy(link()),
+  giro(d) {
+    if (S.biz) return go('negocio')
+    if (logoGiro && logoGiro !== d.g) logoNuevo = logoGiro = null
+    S.user.user_metadata = { ...mios(), giro: d.g }; drawTab(false); go('negocio')
+    guardaMios({ giro: d.g }).catch(() => {}) // si no hay señal, el giro también se guarda con el negocio
+  },
+  async sigue(d) {
+    if (!steps().find(s => s.k === d.k).ok) await guardaMios({ saltos: [...(mios().saltos || []), d.k] })
+    avanza()
+  },
   async activate() {
-    const falta = steps().slice(0, 3).find(s => !s.ok); if (falta) { toast(`Falta un paso: ${falta.t.toLowerCase()}`); return go(falta.go) }
+    const falta = steps().find(s => s.req && !s.ok); if (falta) { toast(`Falta un paso: ${falta.t.toLowerCase()}`); return go(falta.go) }
     if (S.biz.active) return go('pagina')
     await saveBiz({ active: true }); draw(); liveSheet()
   },
@@ -698,7 +724,7 @@ const acts = {
   async dlqr() { await conQr(); const u = qr().createDataURL(16, 64), a = document.createElement('a'); a.href = u; a.download = `qr-${S.biz.slug}.gif`; a.click() },
   async usedesign(d) {
     if (!S.biz) { toast('Primero ponle nombre a tu negocio'); return go('negocio') }
-    await saveBiz({ design: d.id }); toast(`Tu página ahora usa ${DESIGNS.find(x => x.id === d.id).name}`); drawTab(false); go(S.biz.active ? 'disenos' : 'reservas')
+    await saveBiz({ design: d.id }); toast(`Tu página ahora usa ${DESIGNS.find(x => x.id === d.id).name}`); if (S.biz.active) { drawTab(false); go('disenos') } else avanza()
   },
   async status(d) {
     if (d.s === 'cancelled' && !await confirmSheet('¿Cancelar esta cita?', 'La hora quedará libre. Avísale a tu cliente por WhatsApp o llamada.', 'Sí, cancelar')) return
@@ -830,7 +856,7 @@ const forms = {
     await load(); closeSheets(); if (route().name === 'reservas') setDay(day); else draw(); toast('Cita agendada')
   }
 }
-function leave(msg) { toast(msg); if (S.biz.active) { drawTab(false); back() } else { go('reservas'); drawTab(false); setTimeout(() => $('.guide')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }), 380) } }
+function leave(msg) { toast(msg); if (S.biz.active) { drawTab(false); back() } else avanza() }
 document.addEventListener('submit', e => { const f = e.target, k = f.dataset.f; if (!k) return; e.preventDefault(); busy($('[type=submit]', f), () => forms[k](f), document.activeElement?.blur()) })
 
 document.addEventListener('input', e => {
@@ -917,6 +943,7 @@ async function enter(session) {
   try {
     S.user = session.user; const antes = datos(); await load()
     if (!$('.shell')) { stopAuth(); shell() } else if (antes !== datos()) draw()
+    if (S.biz && route().name === 'giro') go('reservas') // la copia guardada aún no tenía el negocio
     viejo = false; lento(); conSenal(); live()
   } catch (e) {
     lento(); if (!viejo) S.user = null

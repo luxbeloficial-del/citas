@@ -929,3 +929,19 @@ Elige tu foto de perfil o sube una tuya | Choose your profile photo or upload yo
 Elige tu tipo de negocio | Choose your type of business | Escolha seu tipo de negócio | Choisissez votre type de commerce
 Elige tu tipo de negocio. | Choose your type of business. | Escolha seu tipo de negócio. | Choisissez votre type de commerce.
 Foto lista | Photo ready | Foto pronta | Photo prête
+
+# --- Giro primero y pasos en orden
+¿A qué se dedica tu negocio? | What does your business do? | O que o seu negócio faz? | Quelle est votre activité ?
+Te mostramos fotos y diseños solo de tu giro | We'll show you photos and designs just for your type of business | Mostramos fotos e modelos só do seu ramo | Nous vous montrons des photos et des modèles de votre activité uniquement
+Otro giro | Other | Outro ramo | Autre activité
+Elige tu giro | Choose your type of business | Escolha seu ramo | Choisissez votre activité
+Te mostramos fotos y diseños de lo que haces | We'll show you photos and designs for what you do | Mostramos fotos e modelos do que você faz | Des photos et des modèles de ce que vous faites
+Configura tu página | Set up your page | Configure sua página | Configurez votre page
+Nombre, foto de perfil y diseño | Name, profile photo and design | Nome, foto de perfil e modelo | Nom, photo de profil et modèle
+Aparta tus días libres | Set your days off | Marque suas folgas | Indiquez vos jours de congé
+Vacaciones y descansos (opcional) | Holidays and breaks (optional) | Férias e descansos (opcional) | Vacances et repos (facultatif)
+Agrega tus fotos | Add your photos | Adicione suas fotos | Ajoutez vos photos
+De tu giro o tuyas (opcional) | From our album or your own (optional) | Do seu ramo ou suas (opcional) | De votre activité ou les vôtres (facultatif)
+Configura cómo la verán tus clientes | Set up how your clients will see it | Configure como seus clientes a verão | Choisissez comment vos clients la verront
+Siguiente paso | Next step | Próximo passo | Étape suivante
+Saltar este paso | Skip this step | Pular este passo | Passer cette étape
