@@ -17,12 +17,13 @@ export const ALBUM = {
 }
 const dir = n => /^n\d/.test(n) ? 'img/a/' : 'img/p/'
 export const grande = n => `${dir(n)}${n}.webp`
-const cuadros = g => ALBUM[g].map((n, i) => `<button type="button" data-foto="${n}" aria-label="Foto ${i + 1} de ${g}"><img src="${dir(n)}c/${n}.webp" alt="" loading="lazy" decoding="async"></button>`).join('')
+export const cuadros = g => ALBUM[g].map((n, i) => `<button type="button" data-foto="${n}" aria-label="Foto ${i + 1} de ${g}"><img src="${dir(n)}c/${n}.webp" alt="" loading="lazy" decoding="async"></button>`).join('')
 
 // giro vacío ("Otro") puede ver todos; los demás solo el suyo
 export function abreAlbum(alta, giro, al) {
   const todos = Object.keys(ALBUM), uno = ALBUM[giro], g = uno ? giro : todos[0]
-  const o = alta('album', '', uno ? `Álbum de ${giro}` : 'Álbum de fotos', `${uno ? '' : `<div class="chips">${todos.map(t => `<button type="button" data-g="${t}" aria-pressed="${t === g}">${t}</button>`).join('')}</div>`}<p class="intro">Escoge una foto y edítala a tu gusto</p><div class="album">${cuadros(g)}</div>`)
+  const o = alta('album', '', uno ? `Álbum de ${giro}` : 'Álbum de fotos', `${uno ? '' : `<div class="chips">${todos.map(t => `<button type="button" data-g="${t}" aria-pressed="${t === g}">${t}</button>`).join('')}</div>`}<p class="intro">Escoge una foto y edítala a tu gusto</p><label class="btn line mia">${ico('plus', 20)}Subir mi foto<input class="vh" type="file" accept="image/*"></label><div class="album">${cuadros(g)}</div>`)
+  $('.mia input', o.el).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) al(f, o) })
   o.el.addEventListener('click', e => {
     const f = e.target.closest('[data-foto]'), c = e.target.closest('[data-g]')
     if (f) al(grande(f.dataset.foto), o)
@@ -55,13 +56,14 @@ async function trae(u) {
   return im
 }
 const barra = (k, n, min, max, v) => `<label class="desl"><span>${n}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="1" value="${v}"></label>`
-export async function editor(alta, fuente, listo) {
+// `cuadro`: para fotos de perfil, que siempre van cuadradas
+export async function editor(alta, fuente, listo, cuadro) {
   let im; try { im = await trae(fuente) } catch (e) { if (e.message === 'foto') return toast('No se pudo abrir esa foto. Prueba con JPG o PNG.'); throw e }
-  const E = { asp: 0, z: 100, x: 0, y: 0, rot: 0, esp: false, fil: 0, l: 0, c: 0, s: 0, w: 0, txt: '', let: 0, tinta: 0, tam: 50, tx: .5, ty: .82 }
+  const E = { asp: cuadro ? 1 : 0, z: 100, x: 0, y: 0, rot: 0, esp: false, fil: 0, l: 0, c: 0, s: 0, w: 0, txt: '', let: 0, tinta: 0, tam: 50, tx: .5, ty: .82 }
   let tab = 'encuadre'
   const chips = (k, l) => `<div class="chips">${l.map((x, i) => `<button type="button" data-${k}="${i}" aria-pressed="${E[k] === i}">${x[0]}</button>`).join('')}</div>`
   const PANEL = {
-    encuadre: () => `${chips('asp', FORMAS)}${barra('z', 'Acercar', 100, 300, E.z)}<div class="duo"><button type="button" class="btn line" data-e="gira">${ico('rotate-cw', 19)}Girar</button><button type="button" class="btn line" data-e="voltea">${ico('flip', 19)}Voltear</button></div>`,
+    encuadre: () => `${cuadro ? '' : chips('asp', FORMAS)}${barra('z', 'Acercar', 100, 300, E.z)}<div class="duo"><button type="button" class="btn line" data-e="gira">${ico('rotate-cw', 19)}Girar</button><button type="button" class="btn line" data-e="voltea">${ico('flip', 19)}Voltear</button></div>`,
     filtros: () => `<div class="filtros">${FILTROS.map(([n], i) => `<button type="button" data-fil="${i}" aria-pressed="${E.fil === i}"><canvas width="150" height="150"></canvas><span>${n}</span></button>`).join('')}</div>`,
     ajustes: () => barra('l', 'Luz', -50, 50, E.l) + barra('c', 'Contraste', -50, 50, E.c) + barra('s', 'Color', -100, 100, E.s) + barra('w', 'Calidez', -50, 50, E.w),
     texto: () => `<div class="cp"><input id="e-t" maxlength="60" placeholder=" " autocomplete="off" value="${esc(E.txt)}"><label for="e-t">Escribe algo (opcional)</label></div>${chips('let', LETRAS)}<div class="tintas">${TINTAS.map(([n, c], i) => `<button type="button" data-tinta="${i}" aria-pressed="${E.tinta === i}" aria-label="${n}" style="--t:${c}"></button>`).join('')}</div>${barra('tam', 'Tamaño', 20, 100, E.tam)}<p class="hint">Arrastra el texto sobre la foto para acomodarlo</p>`
@@ -89,8 +91,8 @@ export async function editor(alta, fuente, listo) {
     x.fillStyle = TINTAS[E.tinta][1]; x.shadowColor = E.tinta === 1 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; x.shadowBlur = p * .22
     r.forEach((q, i) => x.fillText(q, E.tx * W, E.ty * H + (i - (r.length - 1) / 2) * alto)); x.shadowBlur = 0; x.shadowColor = 'transparent'
   }
-  let cuadro = 0
-  const ve = () => { cancelAnimationFrame(cuadro); cuadro = requestAnimationFrame(() => { const [W, H] = medida(820); texto(foto(cv, W, H, FILTROS[E.fil][1]), W, H) }) }
+  let turno = 0
+  const ve = () => { cancelAnimationFrame(turno); turno = requestAnimationFrame(() => { const [W, H] = medida(820); texto(foto(cv, W, H, FILTROS[E.fil][1]), W, H) }) }
   const minis = () => { const [W, H] = medida(820), q = [E.x, E.y]; $$('.filtros canvas', herr).forEach((c, i) => { const t = document.createElement('canvas'), r = 150 / Math.min(W, H); foto(t, Math.round(W * r), Math.round(H * r), FILTROS[i][1]); c.getContext('2d').drawImage(t, (150 - t.width) / 2, (150 - t.height) / 2) }); [E.x, E.y] = q }
   const panel = () => { herr.innerHTML = PANEL[tab](); if (tab === 'filtros') minis() }
   panel(); ve(); document.fonts.load('800 20px Jakarta').then(ve, () => {})
@@ -115,7 +117,7 @@ export async function editor(alta, fuente, listo) {
     for (const k of ['asp', 'fil', 'let', 'tinta']) if (d[k] !== undefined) { E[k] = +d[k]; $$(`[data-${k}]`, herr).forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'fil' && !calm()) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); return ve() }
     if (d.e === 'gira') { E.rot = (E.rot + 1) % 4; E.x = E.y = 0; ve() }
     if (d.e === 'voltea') { E.esp = !E.esp; E.x = -E.x; ve() }
-    if (d.e === 'cero') { Object.assign(E, { asp: 0, z: 100, x: 0, y: 0, rot: 0, esp: false, fil: 0, l: 0, c: 0, s: 0, w: 0, txt: '', let: 0, tinta: 0, tam: 50, tx: .5, ty: .82 }); panel(); tonos(); ve() }
+    if (d.e === 'cero') { Object.assign(E, { asp: cuadro ? 1 : 0, z: 100, x: 0, y: 0, rot: 0, esp: false, fil: 0, l: 0, c: 0, s: 0, w: 0, txt: '', let: 0, tinta: 0, tam: 50, tx: .5, ty: .82 }); panel(); tonos(); ve() }
   })
   $('form', o.el).listo = async () => {
     const c = document.createElement('canvas'), [W, H] = medida(Math.min(1600, Math.max(im.naturalWidth, im.naturalHeight))); texto(foto(c, W, H, FILTROS[E.fil][1]), W, H)

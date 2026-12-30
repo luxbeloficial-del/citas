@@ -362,10 +362,30 @@ async function subirFoto(f) {
   await Promise.all([sube(p, g), sube(chica(p), m)]); return p
 }
 // Álbum del giro y editor (js/album.js), se bajan al abrirlos
-const MAXF = 8, conAlbum = () => import('./album.js'), nAlbum = () => GIROS.includes(S.biz?.category) ? `Álbum de ${S.biz.category}` : 'Álbum de fotos'
+const MAXF = 8, conAlbum = () => import('./album.js'), nAlbum = (g = S.biz?.category) => GIROS.includes(g) ? `Álbum de ${g}` : 'Álbum de fotos'
 const fotoEntera = p => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl
-async function eligeFoto(usa) { const m = await conAlbum(); m.abreAlbum(alta, S.biz?.category, (u, o) => busy($('.album', o.el), () => m.editor(alta, u, async (b, e) => { await usa(b); e.close(); o.close() }))) }
-async function retoca(u, usa) { const m = await conAlbum(); await m.editor(alta, u, async (b, e) => { await usa(b); e.close() }) }
+async function eligeFoto(usa, giro = S.biz?.category, cuadro) { const m = await conAlbum(); m.abreAlbum(alta, giro, (u, o) => busy($('.album', o.el), () => m.editor(alta, u, async (b, e) => { await usa(b, u); e.close(); o.close() }, cuadro))) }
+async function retoca(u, usa, cuadro) { const m = await conAlbum(); await m.editor(alta, u, async (b, e) => { await usa(b); e.close() }, cuadro) }
+// Foto de perfil del negocio: debajo del tipo de negocio salen solo fotos de ese giro. `logoGiro`: de qué álbum salió, antes de crear el negocio
+let logoGiro = null
+const giroElegido = () => $('#b-cat')?.value || ''
+function tira(g) {
+  const hay = GIROS.includes(g); if (!g) return '<p class="hint">Al elegirlo verás fotos de tu giro para tu perfil</p>'
+  if (hay) conAlbum().then(m => { const c = $('#tira .tira-f'); if (c && giroElegido() === g) c.innerHTML = m.cuadros(g) }, () => {})
+  return `<p class="hint">Elige tu foto de perfil o sube una tuya</p>${hay ? '<div class="tira-f"></div>' : ''}<div class="fbs"><button type="button" data-a="albumlogo">${PIC.imagen}${nAlbum(g)}</button><label for="lg">${ico('plus', 19)}Subir mi foto</label></div>`
+}
+async function ponLogo(b, giro = null) {
+  const u = URL.createObjectURL(b), im = new Image(); im.src = u
+  try { await im.decode() } finally { URL.revokeObjectURL(u) }
+  const c = document.createElement('canvas'), n = Math.min(im.width, im.height); c.width = c.height = 256
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.drawImage(im, (im.width - n) / 2, (im.height - n) / 2, n, n, 0, 0, 256, 256)
+  const foto = c.toDataURL('image/jpeg', .85); if (S.biz) await saveBiz({ logo: foto }); else { logoNuevo = foto; logoGiro = giro }
+  const a = $('.logoform'); if (a) a.innerHTML = logoHtml(); drawTab(false); toast(S.biz ? 'Foto guardada' : 'Foto lista')
+}
+async function ponMia(b) {
+  const p = await subirFoto(b), vieja = mios().foto; if (!p) throw new TypeError('Failed to fetch')
+  await guardaMios({ foto: p }); if (route().name === 'datos') drawPanel(true); toast('Foto guardada'); if (vieja) sb.storage.from('fotos').remove(conChicas([vieja]))
+}
 // El link se arma solo: nombre del negocio y una clave corta que no se repite. La clave va sin vocales ni letras que se confunden (0/o, 1/l)
 const LETRA = 'bcdfghjkmnpqrstvwxz23456789', CLAVE = /-([bcdfghjkmnpqrstvwxz2-9]{4})$/
 const clave = () => [...crypto.getRandomValues(new Uint32Array(4))].map(n => LETRA[n % LETRA.length]).join('')
@@ -390,7 +410,7 @@ const panels = {
     const b = S.biz || {}, z = tz()
     return screen('Información de negocio', `<form data-f="negocio" novalidate>
       <div class="logoform">${logoHtml()}</div>
-      ${grupo('Nombre del negocio', field('b-name', 'Nombre del negocio', `<input id="b-name" name="name" maxlength="60" autocomplete="organization" value="${esc(b.name)}">`, 'Se muestra en tu página') + field('b-cat', 'Tipo de negocio', select('b-cat', 'category', CATS.map(c => [c, c]), b.category || 'Otro')) + field('b-desc', 'Descripción (opcional)', `<textarea id="b-desc" name="description" rows="3" maxlength="300">${esc(b.description)}</textarea>`))}
+      ${grupo('Nombre del negocio', field('b-name', 'Nombre del negocio', `<input id="b-name" name="name" maxlength="60" autocomplete="organization" value="${esc(b.name)}">`, 'Se muestra en tu página') + field('b-cat', 'Tipo de negocio', select('b-cat', 'category', [...(S.biz ? [] : [['', 'Elige tu tipo de negocio']]), ...CATS.map(c => [c, c])], b.category || '').replace('<option value=""', '<option hidden value=""')) + `<div id="tira">${tira(b.category)}</div>` + field('b-desc', 'Descripción (opcional)', `<textarea id="b-desc" name="description" rows="3" maxlength="300">${esc(b.description)}</textarea>`))}
       ${grupo('Tu link', `<div class="tulink">${ico('link-2', 21)}<p id="b-link">${verLink(linkFijo() ? b.slug : linkDe(b.name || 'tu negocio', b.category))}</p></div><p class="hint">${linkFijo() ? 'Es solo tuyo y no cambia, aunque cambies el nombre del negocio' : 'Se crea solo con el nombre de tu negocio. La clave del final es para que nadie más tenga uno igual'}</p>`)}
       ${grupo('Detalles de contacto', tel('b-tel', 'WhatsApp (opcional)', b.phone, z, 'Aparece en tu página para que te escriban') + field('b-ig', 'Instagram (opcional)', `<input id="b-ig" name="instagram" maxlength="60" autocapitalize="none" value="${esc(b.instagram)}">`))}
       ${grupo('Dirección del negocio', field('b-dir', 'Dirección (opcional)', `<input id="b-dir" name="address" maxlength="160" autocomplete="street-address" value="${esc(b.address)}">`, 'Escribe calle, número y colonia') + `<div id="punto">${puntoHtml()}</div>`)}
@@ -467,6 +487,7 @@ const panels = {
   datos() {
     const m = mios(), f = miFoto(), dato = (k, n, mas) => `<label class="dato"><span>${n}</span><input data-mio="${k}" value="${esc(m[k])}" placeholder="Agregar ${n.toLowerCase()}" enterkeyhint="done" ${mas}></label>`
     return screen('Tus datos', `<div class="cta"><div class="mifoto"><label for="yf"><span class="av">${f ? `<img src="${esc(f)}" alt="">` : PIC.persona}</span><span class="round">${ico(m.foto ? 'pencil' : 'plus', m.foto ? 17 : 20)}</span></label><input class="vh" id="yf" type="file" accept="image/*" aria-label="Tu foto"></div>
+      <div class="fbs centro">${S.biz ? `<button type="button" data-a="albummio">${PIC.imagen}${nAlbum()}</button>` : ''}<label for="yf">${ico('plus', 19)}Subir mi foto</label></div>
       ${S.biz?.active ? '<button class="btn line ver" data-a="view">Ver mi página</button>' : ''}
       <div class="card">${dato('nombre', 'Nombre', 'autocomplete="given-name" autocapitalize="words" maxlength="40"')}${dato('apellido', 'Apellido', 'autocomplete="family-name" autocapitalize="words" maxlength="40"')}<div class="dato"><span>Correo</span><em>${esc(S.user.email)}</em>${PIC.candado}</div>${dato('telefono', 'Teléfono', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="18"')}
       <label class="dato"><span>Cumpleaños</span><em class="${m.cumple ? '' : 'sin-d'}">${m.cumple ? esc(m.cumple.split('-').reverse().join('/')) : 'DD/MM/AAAA'}</em><input data-mio="cumple" type="date" min="1900-01-01" max="${today()}" value="${esc(m.cumple)}" autocomplete="bday"></label></div></div>`)
@@ -654,7 +675,7 @@ const acts = {
   orden: (d, b) => pop(b, Object.keys(ORDEN).map(k => ({ n: ORDEN[k], si: S.ord === k, ir() { S.ord = k; $('#clist').innerHTML = clientList() } }))),
   elige(d, b) {
     const s = b.previousElementSibling
-    pop(b, [...s.options].map(o => ({ n: esc(o.textContent), si: o.selected, ir() { s.value = o.value; const em = $('em', b.parentNode); if (em) { em.textContent = o.textContent; em.className = o.value === '0' && s.name === 'active' ? 'no' : '' } s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })) } })))
+    pop(b, [...s.options].filter(o => !o.hidden).map(o => ({ n: esc(o.textContent), si: o.selected, ir() { s.value = o.value; const em = $('em', b.parentNode); if (em) { em.textContent = o.textContent; em.className = o.value === '0' && s.name === 'active' ? 'no' : '' } s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })) } })))
   },
   mes: (d, b) => { const h = today().slice(0, 7), l = [...Array(6)].map((_, i) => new Date(Date.UTC(+h.slice(0, 4), +h.slice(5) - 1 - i, 1)).toISOString().slice(0, 7)); pop(b, l.map(m => ({ n: fmtDay(m + '-01', { month: 'long', year: 'numeric' }), si: S.mes === m, ir() { S.mes = m; drawPanel(true) } }))) },
   masclient: (d, b) => pop(b, [{ n: 'Editar cliente', ic: 'pencil', ir: () => clientSheet(d.id) }, ...(leal() && S.clients.find(c => c.id === d.id)?.stamps ? [{ n: 'Quitar una visita', ic: 'x', ir: () => busy(null, () => acts.quitasello(d)) }] : []), { n: 'Eliminar cliente', ic: 'trash-2', rojo: true, ir: () => acts.delclient(d) }]),
@@ -697,6 +718,8 @@ const acts = {
   albumserv: async (d, b) => { const f = b.form; await eligeFoto(x => ponFoto(f, x)) },
   editserv: async (d, b) => { const f = b.form, s = S.services.find(s => s.id === f.dataset.id); await retoca(f.lista || f.elements.foto.files[0] || fotoEntera(s.photo), x => ponFoto(f, x)) },
   async delfoto(d) { if (!await confirmSheet('¿Quitar esta foto?', 'Dejará de verse en tu página.', 'Quitar')) return; await saveBiz({ photos: S.biz.photos.filter(p => p !== d.p) }); drawPanel(true); await sb.storage.from('fotos').remove(conChicas([d.p])) },
+  albumlogo: () => { const g = giroElegido(); return eligeFoto((b, u) => ponLogo(b, typeof u === 'string' ? g : null), g, true) },
+  albummio: () => eligeFoto(b => ponMia(b), S.biz.category, true),
   async nologo() { if (S.biz) await saveBiz({ logo: null }); logoNuevo = null; $('.logoform').innerHTML = logoHtml(); drawTab(false) },
   addturn(d) {
     const h = hoursDraft[d.d]
@@ -733,6 +756,7 @@ const forms = {
   async negocio(f) {
     const v = { name: val(f, 'name'), category: val(f, 'category'), description: val(f, 'description'), phone: readTel(f) || null, address: val(f, 'address'), instagram: (val(f, 'instagram') || '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@/, '') || null, currency: val(f, 'currency'), timezone: val(f, 'timezone') }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre de tu negocio.')
+    if (!v.category) return fail(f, 'category', 'Elige tu tipo de negocio.')
     if (v.phone && digits(v.phone).length < 8) return fail(f, 'phone', 'Revisa el número de teléfono.')
     if (v.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(v.instagram)) return fail(f, 'instagram', 'Escribe solo tu usuario de Instagram.')
     const g = DESIGNS.find(d => d.id === S.biz?.design)?.g, otro = g && GIROS.includes(v.category) && g !== v.category
@@ -814,6 +838,10 @@ document.addEventListener('input', e => {
   if (t.form?.dataset.f === 'lealtad') lealMira(t.form)
   if (t.id === 'cq') { S.q = t.value; $('#clist').innerHTML = clientList() }
   else if (t.id === 'gq') $('#res').innerHTML = results(t.value)
+  else if (t.id === 'b-cat') {
+    $('#tira').innerHTML = tira(t.value)
+    if (logoGiro && logoGiro !== t.value) { logoNuevo = logoGiro = null; $('.logoform').innerHTML = logoHtml() } // era foto de otro giro
+  }
   else if (t.id === 'b-name' && !linkFijo()) $('#b-link').innerHTML = verLink(linkDe(t.value || 'tu negocio', t.form.elements.category.value))
   else if (t.dataset.h) { const [d, i, j] = t.dataset.h.split('-'); hoursDraft[d][i][j] = t.value }
 })
@@ -833,14 +861,15 @@ async function mio(t) {
   await guardaMios({ [k]: v || null }); toast('Guardado')
   if (k === 'cumple') { const e = t.previousElementSibling; e.textContent = v ? v.split('-').reverse().join('/') : 'DD/MM/AAAA'; e.classList.toggle('sin-d', !v) }
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('#tira [data-foto]'); if (!b) return
+  const g = giroElegido(); busy(b, async () => { const m = await conAlbum(); await retoca(m.grande(b.dataset.foto), x => ponLogo(x, g), true) })
+})
 document.addEventListener('change', e => {
   const t = e.target
   if (t.id === 'vela') { try { localStorage.setItem(CEL, JSON.stringify({ ...cel(), despierta: t.checked })) } catch {} return despierta() }
   if (t.dataset.mio) return busy(null, () => mio(t))
-  if (t.id === 'yf' && t.files[0]) return busy(null, async () => {
-    const p = await subirFoto(t.files[0]), vieja = mios().foto; if (!p) return toast('No se pudo abrir esa foto. Prueba con JPG o PNG.')
-    await guardaMios({ foto: p }); if (route().name === 'datos') drawPanel(true); toast('Foto guardada'); if (vieja) sb.storage.from('fotos').remove(conChicas([vieja]))
-  })
+  if (t.id === 'yf' && t.files[0]) { const a = t.files[0]; t.value = ''; return busy(null, () => retoca(a, b => ponMia(b), true)) }
   if (t.id === 's-f' && t.files[0]) ponFoto(t.form, t.files[0])
   else if (t.dataset.hd) { hoursDraft[t.dataset.hd] = t.checked ? [['09:00', '18:00']] : []; $('#hrs').innerHTML = hoursRows(); $(`[data-hd="${t.dataset.hd}"]`).focus({ preventScroll: true }) }
   else if (t.id === 'n-c') $('#n-new').hidden = !!t.value
@@ -854,14 +883,7 @@ document.addEventListener('change', e => {
     if (add.length) await saveBiz({ photos: [...S.biz.photos, ...add] })
     drawPanel(true); toast(bad ? 'Algunas fotos no se pudieron abrir. Prueba con JPG o PNG.' : 'Fotos guardadas')
   })
-  else if (t.id === 'lg' && t.files[0]) busy(null, async () => {
-    const u = URL.createObjectURL(t.files[0]), im = new Image(); im.src = u
-    try { await im.decode() } catch { return toast('No pudimos abrir esa imagen. Prueba con JPG o PNG.') } finally { setTimeout(() => URL.revokeObjectURL(u), 1000) }
-    const c = document.createElement('canvas'), n = Math.min(im.width, im.height); c.width = c.height = 256
-    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.drawImage(im, (im.width - n) / 2, (im.height - n) / 2, n, n, 0, 0, 256, 256)
-    const foto = c.toDataURL('image/jpeg', .82); if (S.biz) await saveBiz({ logo: foto }); else logoNuevo = foto
-    const a = $('.logoform'); if (a) a.innerHTML = logoHtml(); drawTab(false); if (S.biz) toast('Foto guardada')
-  })
+  else if (t.id === 'lg' && t.files[0]) { const a = t.files[0]; t.value = ''; busy(null, () => retoca(a, b => ponLogo(b), true)) }
 })
 
 // ---------- Arranque ----------

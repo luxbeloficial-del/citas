@@ -921,3 +921,11 @@ Abre el link de tu cita para verla. | Open your appointment link to see it. | Ab
 Confirmar | Confirm | Confirmar | Confirmer
 Activar | Turn on | Ativar | Activer
 Ver más | See more | Ver mais | Voir plus
+
+# --- Foto de perfil por giro
+Subir mi foto | Upload my photo | Enviar minha foto | Importer ma photo
+Al elegirlo verás fotos de tu giro para tu perfil | Once you choose, you'll see photos for your type of business | Ao escolher, você verá fotos do seu ramo para o seu perfil | Une fois choisi, vous verrez des photos de votre activité
+Elige tu foto de perfil o sube una tuya | Choose your profile photo or upload your own | Escolha sua foto de perfil ou envie uma sua | Choisissez votre photo de profil ou importez la vôtre
+Elige tu tipo de negocio | Choose your type of business | Escolha seu tipo de negócio | Choisissez votre type de commerce
+Elige tu tipo de negocio. | Choose your type of business. | Escolha seu tipo de negócio. | Choisissez votre type de commerce.
+Foto lista | Photo ready | Foto pronta | Photo prête
