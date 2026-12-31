@@ -4,7 +4,7 @@ import { A1, A2, MEDIO, barra, mancha, llena, entra, sale, bolitas, pasarela } f
 const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 let root, email = '', cambia = false
 export function stopAuth() { email = ''; clearInterval(cuenta) }
-export function auth(el) { root = el; welcome() }
+export function auth(el) { root = el; location.search === '?menu' ? acceso('entrar') : welcome() } // ?menu: viene de su propia página
 // Recuperar la contraseña (función `recuperar` de Supabase). `listo` dice si el correo ya está conectado: mientras no, no se ofrece
 let cuenta, listo, token = '', alEntrar, pedido = { a: '', hasta: 0 }
 const correoListo = () => listo ||= sb.functions.invoke('recuperar', { method: 'GET' }).then(r => r.error ? (listo = null, false) : r.data.listo, () => (listo = null, false))

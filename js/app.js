@@ -19,7 +19,8 @@ const STATUS = { pending: 'Por confirmar', confirmed: 'Confirmada', completed: '
 const SESION = 'sb-ertycamsmzpguksirvet-auth-token', COPIA = 'luxbel-copia', DATOS = ['biz', 'services', 'hours', 'off', 'clients', 'appts', 'notes']
 const lee = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 const datos = () => JSON.stringify(DATOS.map(k => S[k]))
-function guarda() { if (S.user) try { localStorage.setItem(COPIA, JSON.stringify({ u: S.user.id, d: Object.fromEntries(DATOS.map(k => [k, S[k]])) })) } catch { localStorage.removeItem(COPIA) } }
+function guarda() { if (S.biz?.active) try { localStorage.setItem('luxbel-mio', S.biz.slug) } catch {} // su link público enseña el menú en este celular (r/reserva.js), aunque cierre sesión
+  if (S.user) try { localStorage.setItem(COPIA, JSON.stringify({ u: S.user.id, d: Object.fromEntries(DATOS.map(k => [k, S[k]])) })) } catch { localStorage.removeItem(COPIA) } }
 async function load() {
   const u = S.user?.id, d = await ask(sb.rpc('mi_panel')); if (S.user?.id !== u) return
   for (const k of DATOS) S[k] = d[k] || (k === 'biz' ? null : [])
@@ -116,8 +117,9 @@ function shell() {
   app.innerHTML = `${lado()}<div class="shell"><main id="tab"></main><section id="mia" aria-label="Mi página" hidden></section></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div></div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
   // Al abrir la app sale su página, aunque la última vez se haya quedado en otra sección
   if (abierta() && esTab(route().name) && performance.getEntriesByType('navigation')[0]?.type !== 'reload') history.replaceState(history.state, '', '#/inicio')
+  const menu = location.search === '?menu'; if (menu) history.replaceState(history.state, '', location.pathname + location.hash)
   if (!S.biz && !mios().giro && route().name === 'reservas') history.replaceState(history.state, '', '#/giro') // recién registrado: lo primero es su giro
-  paint(true)
+  paint(true); if (menu && abierta()) cajon()
   if (!calm() && !ya) $('.nav').animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 120, easing: SUAVE, fill: 'backwards' })
 }
 function paint(first) {
@@ -797,7 +799,7 @@ const acts = {
     toast('Actualizando…'); await new Promise(ok => { n.onstatechange = () => /activated|redundant/.test(n.state) && ok(); if (n.state === 'activated') ok() }); location.reload()
   },
   async logout() { closeSheets(); if (await confirmSheet('¿Cerrar sesión?', 'Tendrás que escribir tu correo y tu contraseña para volver a entrar. Tus citas y tus clientes se quedan guardados.', 'Cerrar sesión', true, 'Cancelar')) await sb.auth.signOut({ scope: 'local' }) },
-  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { const todas = [...(S.biz?.photos || []), ...S.services.map(s => s.photo), mios().foto].filter(Boolean); if (todas.length) await sb.storage.from('fotos').remove(conChicas(todas)); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
+  async delaccount() { if (await confirmSheet('¿Eliminar tu cuenta?', 'Se borran para siempre tu negocio, tus clientes y todas tus citas. No se puede deshacer.', 'Eliminar todo')) { localStorage.removeItem('luxbel-mio'); const todas = [...(S.biz?.photos || []), ...S.services.map(s => s.photo), mios().foto].filter(Boolean); if (todas.length) await sb.storage.from('fotos').remove(conChicas(todas)); await ask(sb.rpc('delete_my_account')); await sb.auth.signOut({ scope: 'local' }) } }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a],[data-go],[data-tab]'); if (!b || b.disabled || !S.user) return

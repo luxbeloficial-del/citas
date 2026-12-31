@@ -30,6 +30,8 @@ input,textarea,select{width:100%;min-height:50px;padding:12px 14px;border:1px so
 .tick{width:84px;overflow:visible;fill:none;stroke:var(--on);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.tick *{stroke-dasharray:190;animation:draw .8s .1s cubic-bezier(.5,0,.2,1) both}.tick path{animation-delay:.45s}.tick circle{fill:var(--ac);stroke:none;animation:sale .5s cubic-bezier(.3,1.6,.5,1) both;transform-origin:center}@keyframes sale{from{transform:scale(0)}}@keyframes draw{from{stroke-dashoffset:190}to{stroke-dashoffset:0}}
 .two{display:flex;gap:20px;justify-content:center}.txt{min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:4px;--spin:var(--ink)}.stack .txt{justify-self:center}
 
+/* El dueño en su propio link: regresa al menú de la app */
+.duena{display:flex;align-items:center;gap:12px;min-height:58px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;background:#fff;color:#0b0b0c;font:500 16px/1.25 system-ui,sans-serif;text-decoration:none;text-align:left;border-bottom:1px solid #e6e6ea}.duena svg{flex:none}.duena b{display:block;font-weight:650}.duena small{font-size:13.5px;color:#66666a}
 
 /* ---------- Páginas de negocio ---------- */
 #page:has(.site){padding:0}.fwd>.site,.bwd>.site{animation:ver .5s both}@keyframes ver{from{opacity:0}}

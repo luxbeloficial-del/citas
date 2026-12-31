@@ -830,6 +830,8 @@ Agregar a mi calendario | Add to my calendar | Adicionar ao meu calendário | Aj
 Guardar el link de mi cita | Save my appointment link | Salvar o link do meu horário | Enregistrer le lien de mon rendez-vous
 Hola, soy {}. Tengo una cita de {} el {} a las {t}. | Hi, I’m {}. I have a {} appointment on {} at {}. | Olá, sou {}. Tenho um horário de {} em {} às {}. | Bonjour, je suis {}. J’ai un rendez-vous {} le {} à {}.
 Escribir al negocio | Message the business | Escrever para o negócio | Écrire au commerce
+Menú de mi negocio | My business menu | Menu do meu negócio | Menu de mon commerce
+Esta barra solo te sale a ti | Only you can see this bar | Só você vê esta barra | Vous seul voyez cette barre
 Cambiar hora | Change time | Mudar horário | Changer l’heure
 Ya no se puede cambiar en línea. Si no puedes ir, escríbele al negocio. | It can no longer be changed online. If you can’t go, message the business. | Não dá mais para mudar online. Se não puder ir, escreva para o negócio. | Modification en ligne impossible. Si vous ne pouvez pas venir, écrivez au commerce.
 Ver la página del negocio | View the business page | Ver a página do negócio | Voir la page du commerce

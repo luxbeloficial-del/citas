@@ -15,6 +15,7 @@ const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: 
 let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
 // Las citas hechas o abiertas en este celular, para verlas juntas (?negocio&citas)
 const lista = qs.has('citas'), GUARDA = 'luxbel-citas', todas = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || {} } catch { return {} } }, mias = () => todas()[slug] || []
+const esMio = () => { try { return localStorage.getItem('luxbel-mio') === slug } catch {} } // este celular ya entró a la app como dueño
 const guarda = t => { try { localStorage.setItem(GUARDA, JSON.stringify({ ...todas(), [slug]: [t, ...mias().filter(x => x !== t)].slice(0, 15) })) } catch {} }
 
 // Cada diseño propio trae su estructura (.js), su estilo (.css) y sus letras
@@ -49,6 +50,7 @@ async function start(n = 1) {
     if (lista) { token = null; return await misCitas() }
     if (token) { await manage(); if (qs.has('mover') && done?.can_change && (B.active || preview)) mueve(); else if (qs.has('otra') && B.active && done && !done.can_change) otraVez(); return }
     if (!B.active && !preview) toast('Solo tú ves esta página: aún no está activa.')
+    if (!preview && esMio()) page.insertAdjacentHTML('beforebegin', `<a class="duena" href="../?menu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span><b>Menú de mi negocio</b><small>Esta barra solo te sale a ti</small></span></a>`)
     home()
   } catch (e) { if (sinSenal(e) && n < 4) { n > 1 && window.aviso?.(navigator.onLine ? 'Cargando…' : 'Sin señal. Seguimos intentando…'); await wait(1500 * n); return start(n + 1) } blank('No se pudo abrir la página', say(e), true) }
 }
