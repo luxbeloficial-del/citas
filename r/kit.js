@@ -45,7 +45,7 @@ export function kit(B, D, M, demo, giro) {
     c: (cls = 'b', q = (GIRO[giro] || GIRO.Otro).cta) => `<a class="${cls}" href="#servicios">${q}</a>`,
     fin: (demo ? '<span>Página de ejemplo. El negocio, los precios y los datos son ficticios.</span> ' : `<span>© ${new Date().getFullYear()} ${esc(B.name)}</span> `) + globo()
   }
-  x.nav = (extra = '') => `<nav class="nv"><a href="#servicios">${x.t.serv.split(' ')[0]}</a>${x.g().length > 1 ? '<a href="#fotos">Fotos</a>' : ''}<a href="#horario">Horario</a>${cons.length ? '<a href="#contacto">Contacto</a>' : ''}${extra}</nav>`
+  x.nav = (extra = '') => `<nav class="nv"><a href="#servicios">${x.t.menu}</a>${x.g().length > 1 ? '<a href="#fotos">Fotos</a>' : ''}<a href="#horario">Horario</a>${cons.length ? '<a href="#contacto">Contacto</a>' : ''}${extra}</nav>`
   x.menu = `<dialog class="mm" aria-label="Menú"><div>${x.mk}<button class="ham x" data-cierra aria-label="Cerrar menú"><i></i><i></i></button></div>${x.nav()}${x.con}</dialog>`
   x.ham = '<button class="ham" data-menu aria-label="Abrir menú"><i></i><i></i></button>'
   return x

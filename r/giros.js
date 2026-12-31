@@ -1,11 +1,11 @@
 // Palabras y negocio de ejemplo de cada giro
-const g = (cta, serv, gal, antes) => ({ cta, serv, gal, antes })
+const g = (cta, serv, gal, antes, menu = serv) => ({ cta, serv, gal, antes, menu }) // menu: cómo se llama esa sección en el menú de arriba
 export const GIRO = {
   'Barbería': g('Reservar cita', 'Servicios', 'Cortes', 'Antes de venir'),
   'Belleza': g('Agendar mi cita', 'Servicios', 'El salón', 'Antes de tu cita'),
   'Uñas': g('Agendar mi cita', 'Servicios', 'Nuestros trabajos', 'Antes de tu cita'),
   'Estética': g('Agendar valoración', 'Tratamientos', 'La clínica', 'Antes de tu tratamiento'),
-  'Spa y masajes': g('Reservar un masaje', 'Masajes y rituales', 'El lugar', 'Tu visita'),
+  'Spa y masajes': g('Reservar un masaje', 'Masajes y rituales', 'El lugar', 'Tu visita', 'Servicios'),
   'Salud': g('Agendar cita', 'Consultas', 'Instalaciones', 'Prepara tu consulta'),
   'Tatuajes': g('Apartar mi cita', 'Servicios', 'Trabajos', 'Antes de tatuarte'),
   'Entrenamiento': g('Reservar sesión', 'Sesiones', 'El gimnasio', 'Antes de entrenar'),
