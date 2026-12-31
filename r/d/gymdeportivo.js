@@ -1,0 +1,8 @@
+// Lo arma herramientas/disenos.mjs (acomodo periodico): los cambios van en disenos.txt o en acomodos/
+export const letra = 'family=Playfair+Display:wght@900&family=Libre+Franklin:wght@400;600;700'
+export const ph = ['rg99','qg73'], gal = ['rg112','rg79','qg74','rh46']
+export const ej = { name: 'El Corredor', description: 'Grupo de corredores: de tus primeros cinco al maratón.', address: 'Bosque de Tlalpan, Ciudad de México', instagram: 'elcorredor', policy: 'Trae agua y tenis para correr. Salimos puntuales.', services: [['Primera corrida', 'Medimos tu ritmo', 60, 100], ['Grupo de 5 km', 'Tres días por semana', 60, 150], ['Grupo de 21 km', 'Fondo y velocidad', 90, 220], ['Plan de maratón', 'Revisión cada mes', 45, 600]] }
+export default x => { const g = x.g('', '(min-width:900px) 25vw,50vw'); return `<div class="pg"><section class="he" id="inicio">${x.h(2)}<div class="fr"><span>${x.ab}</span><a href="#servicios">${x.t.menu}</a><a href="#contacto">Contacto</a></div><div class="pp"><figure>${x.i(0, '', '(min-width:900px) 60vw,100vw', 1)}</figure><div>${x.d ? `<p>${x.d}</p>` : ''}${x.c()}</div></div></section>
+<section class="cl" id="servicios"><h2>${x.t.serv}</h2><div>${x.s.map(s => `<button ${s.a}><b>${s.n}</b>${s.d ? `<span>${s.d}</span>` : ''}<p><strong>${s.p}</strong><em>${s.t}</em></p></button>`).join('') || x.vacio}</div></section>
+<section class="tr"><div id="horario"><h2>Horario</h2>${x.hs}</div><figure>${x.i(1, '', '(min-width:900px) 33vw,100vw')}</figure><div><h2>${x.t.antes}</h2>${x.pol}</div></section>
+${g.length ? `<section class="gp" id="fotos">${g.join('')}</section>` : ''}<section class="cx" id="contacto">${x.cot}</section><footer>${x.fin}</footer></div>` }

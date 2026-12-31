@@ -1030,3 +1030,142 @@ Gatos | Cats | Gatos | Chats
 Placas | Tags | Plaquinhas | Médailles
 En casa | At home | Em casa | À la maison
 Dónde estamos | Where we are | Onde estamos | Où nous trouver
+Muelle | Pier | Cais | Jetée
+Alivio | Relief | Alívio | Soulagement
+Varita | Reed | Vareta | Bâtonnet
+Bosque | Forest | Floresta | Forêt
+Vela | Candle | Vela | Bougie
+Jornada | Day out | Jornada | Journée
+Tina | Tub | Banheira | Bain
+Piedras | Stones | Pedras | Pierres
+Patio | Courtyard | Pátio | Patio
+Aceites | Oils | Óleos | Huiles
+Esquina | Corner | Esquina | Coin de rue
+Perfil | Profile | Perfil | Profil
+Espejo | Mirror | Espelho | Miroir
+Turno de noche | Night shift | Turno da noite | Service de nuit
+Presentación | Calling card | Apresentação | Présentation
+Diario | Newspaper | Jornal | Journal
+Al ras | Close cut | Rente | À ras
+Navaja | Razor | Navalha | Rasoir
+Vitrina | Display case | Vitrine | Vitrine
+Turnos | Shifts | Turnos | Tour à tour
+Filo | Blade | Fio | Tranchant
+Cuadros | Squares | Quadros | Carrés
+Boleto | Ticket | Bilhete | Billet
+Tiras | Strips | Tiras | Bandes
+Balcón | Balcony | Sacada | Balcon
+Melena | Mane | Cabeleira | Crinière
+Rosal | Rosebush | Roseira | Rosier
+Natural | Natural | Natural | Naturel
+Fina | Fine | Fina | Fine
+Gaceta | Gazette | Gazeta | Gazette
+Luna llena | Full moon | Lua cheia | Pleine lune
+Duotono | Duotone | Duotone | Bichromie
+Pared | Wall | Parede | Paroi
+Tu hora | Your time | Sua hora | Votre heure
+Diagonal | Diagonal | Diagonal | Diagonale
+Azulejos | Tiles | Azulejos | Carreaux
+Pase | Pass | Passe | Laissez-passer
+Cintas | Ribbons | Fitas | Rubans
+Mesa de manicura | Manicure table | Mesa de manicure | Table de manucure
+Suéter | Sweater | Suéter | Pull
+Nude | Nude | Nude | Nude
+Otoño | Autumn | Outono | Automne
+Frasco | Bottle | Frasco | Flacon
+Primera plana | Front page | Primeira página | À la une
+Burbuja | Bubble | Bolha | Bulle
+Mitad y mitad | Half and half | Meio a meio | Moitié-moitié
+Salón | Salon | Salão | Salon
+Punta | Tip | Ponta | Pointe
+Paleta | Palette | Paleta | Palette
+Cupón | Coupon | Cupom | Coupon
+Estante | Shelf | Estante | Étagère
+Flor de campo | Wildflower | Flor do campo | Fleur des champs
+Serena | Serene | Serena | Sereine
+Pecas | Freckles | Sardas | Taches de rousseur
+Marfil | Ivory | Marfim | Ivoire
+Gota | Drop | Gota | Goutte
+Pastel | Pastel | Pastel | Pastel
+Gaceta de piel | Skin gazette | Gazeta da pele | Gazette de la peau
+Sol | Sun | Sol | Soleil
+Crema | Cream | Creme | Crème
+Recuadro | Frame | Moldura | Encadré
+Cabina | Cabin | Cabine | Cabine
+Pulso | Pulse | Pulso | Pulsation
+Baldosa | Floor tile | Ladrilho | Dalle
+Vale | Voucher | Vale | Bon
+Frasquería | Apothecary | Boticário | Flaconnerie
+Líneas | Lines | Linhas | Lignes
+Plaza | Square | Praça | Grande place
+Terapia | Therapy | Terapia | Thérapie
+Doctora | Doctor | Doutora | Docteure
+Guardia | On call | Plantão | De garde
+Confianza | Trust | Confiança | Confiance
+Boletín | Bulletin | Boletim | Bulletin
+Sonrisa | Smile | Sorriso | Sourire
+Dos partes | Two parts | Duas partes | Deux parties
+Mesa y silla | Table and chair | Mesa e cadeira | Table et chaise
+Mi turno | My turn | Minha vez | Mon tour
+Ruta | Route | Rota | Parcours
+Cuadrícula | Grid | Grade | Grille
+Pase médico | Medical pass | Passe médico | Passe médical
+Escucha | Listening | Escuta | Écoute
+Fachada | Storefront | Fachada | Façade
+Cuello | Neck | Pescoço | Cou
+Ramo | Bouquet | Buquê | Bouquet
+Estudio nocturno | Night studio | Estúdio noturno | Studio de nuit
+Prensa | Press | Imprensa | Presse
+Lupa | Magnifier | Lupa | Loupe
+Rojo vivo | Bright red | Vermelho vivo | Rouge vif
+Taller | Workshop | Oficina | Atelier
+Sesión | Session | Sessão | Séance
+Trazo | Stroke | Traço | Trait
+Muro | Mural | Muro | Mur
+Entrada | Entry | Entrada | Entrée
+Letra ancha | Wide type | Letra larga | Lettre large
+Mínimo | Minimal | Mínimo | Minimum
+Nave | Warehouse | Galpão | Hangar
+Barra | Barbell | Barra | Barre
+Constancia | Consistency | Constância | Constance
+Ring | Ring | Ringue | Ring
+Credencial | Member card | Carteirinha | Carte de membre
+Deportivo | Sports page | Esportivo | Sportif
+Alberca | Pool | Piscina | Piscine
+Anillas | Rings | Argolas | Anneaux
+Pared de roca | Rock wall | Parede de rocha | Mur de roche
+Rutina | Routine | Rotina | Routine
+Fuerza | Strength | Força | Force
+Tablones | Planks | Tábuas | Planches
+Entrada libre | Free entry | Entrada livre | Entrée libre
+Cancha | Court | Quadra | Terrain
+Sacos | Heavy bags | Sacos | Sacs de frappe
+Ballet | Ballet | Balé | Ballet
+De cabeza | Upside down | De cabeça | Tête en bas
+Violín | Violin | Violino | Violon
+Ensayo | Rehearsal | Ensaio | Répétition
+Guitarra | Guitar | Violão | Guitare
+Programa | Program | Programa | Programme
+Torno | Potter's wheel | Torno | Tour de potier
+Acuarela | Watercolor | Aquarela | Aquarelle
+Cocina | Kitchen | Cozinha | Cuisine
+Grupos | Groups | Grupos | Groupes
+Tatami | Tatami | Tatame | Tatami
+Ajedrez | Chess | Xadrez | Échecs
+Función | Showtime | Espetáculo | Spectacle
+Canto | Singing | Canto | Chant
+Orquesta | Orchestra | Orquestra | Orchestre
+Bañera | Bathtub | Banho | Baignoire
+Risa | Laughter | Risada | Rire
+Cachorro | Puppy | Filhote | Chiot
+Playa | Beach | Praia | Plage
+Limón | Lemon | Limão | Citron
+Crónica | Chronicle | Crônica | Chronique
+Pelota | Ball | Bola | Balle
+Peinado | Hairstyle | Penteado | Coiffure
+Cita al vet | Vet visit | Visita ao vet | Visite chez le véto
+Salto | Jump | Salto | Saut
+Fichas | Cards | Fichas | Fiches
+Vale por un baño | Bath voucher | Vale-banho | Bon pour un bain
+Pasto | Grass | Grama | Pelouse
+Bigote | Whiskers | Bigode | Moustaches

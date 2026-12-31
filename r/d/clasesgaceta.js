@@ -1,0 +1,8 @@
+// Lo arma herramientas/disenos.mjs (acomodo periodico): los cambios van en disenos.txt o en acomodos/
+export const letra = 'family=Merriweather:wght@900&family=Public+Sans:wght@400;600;700'
+export const ph = ['rc66','qc43'], gal = ['rc149','rc86','rc92','qc32']
+export const ej = { name: 'Tercera Llamada', description: 'Teatro para tímidos, para curiosos y para actores.', address: 'Centro, Xalapa', instagram: 'tercerallamada', policy: 'Ropa cómoda, agua y ganas de jugar.', services: [['Clase abierta', 'Juegos y presencia', 90, 120], ['Actuación inicial', 'Voz, cuerpo y texto', 120, 320], ['Improvisación', 'En grupo', 90, 250], ['Montaje', 'Con función al final', 150, 420]] }
+export default x => { const g = x.g('', '(min-width:900px) 25vw,50vw'); return `<div class="pg"><section class="he" id="inicio">${x.h(2)}<div class="fr"><span>${x.ab}</span><a href="#servicios">${x.t.menu}</a><a href="#contacto">Contacto</a></div><div class="pp"><figure>${x.i(0, '', '(min-width:900px) 60vw,100vw', 1)}</figure><div>${x.d ? `<p>${x.d}</p>` : ''}${x.c()}</div></div></section>
+<section class="cl" id="servicios"><h2>${x.t.serv}</h2><div>${x.s.map(s => `<button ${s.a}><b>${s.n}</b>${s.d ? `<span>${s.d}</span>` : ''}<p><strong>${s.p}</strong><em>${s.t}</em></p></button>`).join('') || x.vacio}</div></section>
+<section class="tr"><div id="horario"><h2>Horario</h2>${x.hs}</div><figure>${x.i(1, '', '(min-width:900px) 33vw,100vw')}</figure><div><h2>${x.t.antes}</h2>${x.pol}</div></section>
+${g.length ? `<section class="gp" id="fotos">${g.join('')}</section>` : ''}<section class="cx" id="contacto">${x.cot}</section><footer>${x.fin}</footer></div>` }
