@@ -200,7 +200,11 @@ const avatar = (n, img) => `<span class="av">${img ? `<img src="${esc(img)}" alt
 // Casilla: el nombre va adentro y sube al escribir
 const field = (id, label, input, hint = '') => `<div class="field"><div class="cp">${input.replace(/<(input|textarea)(?![^>]*placeholder)/, '<$1 placeholder=" "').replace('aria-label="@"', `aria-label="${label}"`)}<label for="${id}">${label}</label></div>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`
 // Ejemplo de lo que verá el cliente según cada cuánto se ofrecen horarios
-const horasEj = p => `<span>Tu cliente podrá escoger:</span> <b>${[0, 1, 2, 3].map(i => 600 + i * (p || 30)).filter(m => m <= 720).map(hora24).join(', ')}…</b><br><span>No cambia lo que dura la cita: eso se pone en cada servicio.</span>`
+const horasEj = p => {
+  const l = (d, n) => `<b>${[0, 1, 2, 3].slice(0, n).map(i => hora24(600 + i * d)).join(', ')}…</b>`
+  return p ? `<span>Tu cliente podrá escoger:</span> ${l(p, p > 30 ? 3 : 4)}<br><span>No cambia lo que dura la cita: eso se pone en cada servicio.</span>`
+    : `<span>Las horas se acomodan solas según lo que dura cada servicio:</span><br>${dur(60)}: ${l(60, 3)}<br>${dur(90)}: ${l(90, 3)}<br><span>Si ya tienes una cita, la siguiente hora empieza cuando esa termina.</span>`
+}
 const grupo = (t, html) => `<h3>${t}</h3><div class="card cc">${html}</div>`
 const badge = s => `<span class="badge ${s}">${STATUS[s]}</span>`
 const row = (icon, title, sub, act, val = '') => `<button class="row" ${act}>${icon.startsWith('<') ? icon : ico(icon)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${val ? `<em>${val}</em>` : ''}${ico('chevron-right', 18)}</button>`
@@ -489,7 +493,7 @@ const panels = {
       ${grupo('Al reservar', field('r-c', 'Cuando alguien reserva', select('r-c', 'auto', [[1, 'Se confirma sola'], [0, 'Yo confirmo cada cita']], b.auto_confirm ? 1 : 0))
       + field('r-n', 'Anticipación mínima', select('r-n', 'min_notice_hours', [[0, 'Sin mínimo'], [1, '1 hora'], [2, '2 horas'], [4, '4 horas'], [12, '12 horas'], [24, '1 día'], [48, '2 días']], b.min_notice_hours))
       + field('r-d', 'Se puede reservar hasta', select('r-d', 'max_days_ahead', [[7, '1 semana antes'], [15, '15 días antes'], [30, '1 mes antes'], [45, 'Mes y medio antes'], [60, '2 meses antes'], [90, '3 meses antes']], b.max_days_ahead))
-      + field('r-s', 'Cada cuánto ofreces horarios', select('r-s', 'slot_step', [10, 15, 20, 30, 60].map(m => [m, dur(m)]), b.slot_step), horasEj(b.slot_step)))}
+      + field('r-s', 'Cada cuánto ofreces horarios', select('r-s', 'slot_step', [[0, 'Automático, según el servicio'], ...[10, 15, 20, 30, 60].map(m => [m, dur(m)])], b.slot_step), horasEj(b.slot_step)))}
       ${grupo('Cambios y cancelaciones', field('r-x', 'Cancelar o cambiar en línea', select('r-x', 'cancel_hours', [[0, 'Hasta que empiece la cita'], [2, 'Hasta 2 horas antes'], [6, 'Hasta 6 horas antes'], [12, 'Hasta 12 horas antes'], [24, 'Hasta 1 día antes'], [48, 'Hasta 2 días antes']], b.cancel_hours)))}
       ${grupo('Mensaje para tus clientes', field('r-p', 'Mensaje (opcional)', `<textarea id="r-p" name="policy" rows="3" maxlength="400">${esc(b.policy)}</textarea>`, 'Por ejemplo: llega 5 minutos antes de tu cita'))}
       <button class="btn" type="submit">Guardar reglas</button></form>`) }),
@@ -681,10 +685,14 @@ const sinHojas = f => { closeSheets(); sinCapas(f) }
 // Lo que hay que saber de una hora antes de agendar: el dueño puede encajar citas fuera de su horario, pero se le avisa
 const hm = h => +h.slice(0, 2) * 60 + +h.slice(3, 5), hora24 = m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 const abiertas = k => S.off.some(o => k >= o.start_date && k <= o.end_date) ? [] : S.hours.filter(h => h.weekday === weekday(k))
-const chocan = (k, m, largo, salta) => S.appts.some(a => a.id !== salta && [...LIVE, 'completed'].includes(a.status) && dayKey(a.starts_at, tz()) === k && m < min(a.starts_at) + (new Date(a.blocked_until) - new Date(a.starts_at)) / 6e4 && m + largo > min(a.starts_at))
+const chocan = (k, m, largo, salta) => S.appts.find(a => a.id !== salta && [...LIVE, 'completed'].includes(a.status) && dayKey(a.starts_at, tz()) === k && m < min(a.starts_at) + (new Date(a.blocked_until) - new Date(a.starts_at)) / 6e4 && m + largo > min(a.starts_at))
 const yaPaso = (k, m) => k < today() || k === today() && m < min(Date.now())
 function primeraLibre(k, dura, largo) {
-  for (const h of abiertas(k)) for (let m = hm(h.opens); m + dura <= hm(h.closes); m += S.biz.slot_step || 30) if (!yaPaso(k, m) && !chocan(k, m, largo)) return hora24(m)
+  // En automático se avanza lo que dura el servicio, o hasta que termina la cita que estorba (igual que free_slots en la base)
+  for (const h of abiertas(k)) for (let m = hm(h.opens); m + dura <= hm(h.closes);) {
+    const c = chocan(k, m, largo); if (!yaPaso(k, m) && !c) return hora24(m)
+    m = S.biz.slot_step ? m + S.biz.slot_step : c ? Math.max(m + 5, Math.ceil((min(c.starts_at) + (new Date(c.blocked_until) - new Date(c.starts_at)) / 6e4) / 5) * 5) : m + largo
+  }
   return ''
 }
 function avisoHora(k, t, dura, largo, salta) {

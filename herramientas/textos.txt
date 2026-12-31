@@ -571,6 +571,9 @@ Se puede reservar hasta | Bookings open up to | Dá para reservar até | Réserv
 Mes y medio antes | 6 weeks ahead | Um mês e meio antes | 6 semaines avant
 {#} meses antes | {} months ahead | {} meses antes | {} mois avant
 Cada cuánto ofreces horarios | How often you offer times | Intervalo entre horários | Intervalle entre les horaires
+Automático, según el servicio | Automatic, by service | Automático, conforme o serviço | Automatique, selon le service
+Las horas se acomodan solas según lo que dura cada servicio: | Times adjust on their own to how long each service lasts: | Os horários se ajustam sozinhos à duração de cada serviço: | Les horaires s’ajustent tout seuls à la durée de chaque service :
+Si ya tienes una cita, la siguiente hora empieza cuando esa termina. | If you already have an appointment, the next time starts when it ends. | Se você já tem um atendimento, o próximo horário começa quando ele termina. | Si vous avez déjà un rendez-vous, l’horaire suivant commence quand il se termine.
 Tu cliente podrá escoger: | Your client can choose: | Seu cliente poderá escolher: | Votre client pourra choisir :
 No cambia lo que dura la cita: eso se pone en cada servicio. | This doesn’t change how long the appointment lasts: you set that in each service. | Não muda a duração do atendimento: isso se define em cada serviço. | Cela ne change pas la durée du rendez-vous : elle se règle dans chaque service.
 Cambios y cancelaciones | Changes and cancellations | Mudanças e cancelamentos | Modifications et annulations
