@@ -75,14 +75,22 @@ const PIC = {
   puntos: lleno('M4.500 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM19.500 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z'),
   orden: linea('<path d="M8 19.500V5M3.700 9.200 8 4.900l4.300 4.300M16 4.500V19M11.700 14.800l4.300 4.300 4.300-4.300"/>'), agrega: linea('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', 1.9)
 }
-const TABS = [['reservas', 'Reservas', 'agenda'], ['disenos', 'Diseños', 'tienda'], ['clientes', 'Clientes', 'gente'], ['menu', 'Menú', 'rayas']]
+// Mientras se configura, la app enseña los pasos y los diseños. Con la página activa, lo primero es la página y lo demás va en las rayitas
+const abierta = () => !!S.biz?.active, casa = () => abierta() ? 'inicio' : 'reservas'
+const TABS = () => [...(abierta() ? [['inicio', 'Mi página', 'tienda'], ['reservas', 'Agenda', 'agenda']] : [['reservas', 'Reservas', 'agenda'], ['disenos', 'Diseños', 'tienda']]), ['clientes', 'Clientes', 'gente'], ['menu', 'Menú', 'rayas']]
+const esTab = n => n in tabs && !(abierta() ? ['disenos', 'menu'] : ['inicio']).includes(n)
 // En compu las secciones van en una barra lateral con nombre; en celular se queda la barra que flota
-const LADO = [['', [['reservas', 'Agenda', 'calendar-days'], ['clientes', 'Clientes', 'users']]], ['Tu página', [['pagina', 'Mi página', 'link-2'], ['disenos', 'Diseños', 'palette'], ['negocio', 'Información', 'store']]], ['Tu negocio', [['servicios', 'Servicios', 'tag'], ['horario', 'Horario', 'clock-3'], ['libres', 'Días libres', 'sun'], ['reglas', 'Reglas de reserva', 'sliders-horizontal'], ['fotos', 'Fotos', 'camera'], ['lealtad', 'Tarjeta de lealtad', 'gift']]], ['Más', [['reportes', 'Estadísticas', 'chart-no-axes-column']]]]
-const RAIZ = [...LADO.flatMap(g => g[1].map(x => x[0])), 'ayuda', 'perfil']
-const lado = () => `<aside class="lado"><a class="lm" href="#/reservas">${MARCA}<b>${APP}</b></a><button class="btn" data-a="newappt" ${S.biz ? '' : 'hidden'}>${ico('plus', 19)}Nueva cita</button><nav aria-label="Menú">${LADO.map(([t, l]) => `${t ? `<p>${t}</p>` : ''}${l.map(([r, n, i]) => `<button data-go="${r === 'pagina' ? irPagina() : r}" data-r="${r}">${ico(i, 19)}<span>${n}</span>${r !== 'pagina' && cerrada(r) ? PIC.candado : ''}</button>`).join('')}`).join('')}</nav><div class="lp"><button data-go="ayuda" data-r="ayuda">${ico('circle-help', 19)}<span>Ayuda</span></button><button class="lc" data-go="perfil" data-r="perfil"><span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</span><span><b>${esc(mios().nombre || S.biz?.name || 'Tu cuenta')}</b><small>${esc(S.user.email)}</small></span></button></div></aside>`
+const NEGOCIO = ['Tu negocio', [['servicios', 'Servicios', 'tag'], ['horario', 'Horario', 'clock-3'], ['libres', 'Días libres', 'sun'], ['reglas', 'Reglas de reserva', 'sliders-horizontal'], ['fotos', 'Fotos', 'camera'], ['lealtad', 'Tarjeta de lealtad', 'gift']]], MAS = ['Más', [['reportes', 'Estadísticas', 'chart-no-axes-column']]]
+const LADO = () => abierta()
+  ? [['', [['inicio', 'Mi página', 'eye'], ['reservas', 'Agenda', 'calendar-days'], ['clientes', 'Clientes', 'users']]], ['Tu página', [['disenos', 'Diseñar mi página', 'palette'], ['pagina', 'Compartir mi página', 'share-2'], ['fotos', 'Fotos', 'camera'], ['negocio', 'Información de negocio', 'store']]], [NEGOCIO[0], NEGOCIO[1].filter(x => x[0] !== 'fotos')], MAS]
+  : [['', [['reservas', 'Agenda', 'calendar-days'], ['clientes', 'Clientes', 'users']]], ['Tu página', [['pagina', 'Mi página', 'link-2'], ['disenos', 'Diseños', 'palette'], ['negocio', 'Información', 'store']]], NEGOCIO, MAS]
+const RAIZ = ['inicio', 'reservas', 'clientes', 'disenos', 'pagina', 'negocio', ...NEGOCIO[1].map(x => x[0]), 'reportes', 'ayuda', 'perfil']
+const porVer = () => S.appts.filter(a => a.status === 'pending' && new Date(a.ends_at) > Date.now()).length
+const opciones = () => LADO().map(([t, l]) => `${t ? `<p>${t}</p>` : ''}${l.map(([r, n, i]) => `<button data-go="${r === 'pagina' ? irPagina() : r}" data-r="${r}">${ico(i, 19)}<span>${n}</span>${r !== 'pagina' && cerrada(r) ? PIC.candado : r === 'reservas' && abierta() && porVer() ? `<em aria-label="${porVer()} por confirmar">${porVer()}</em>` : ''}</button>`).join('')}`).join('')
+const lado = () => `<aside class="lado"><a class="lm" href="#/${casa()}">${MARCA}<b>${APP}</b></a><button class="btn" data-a="newappt" ${S.biz ? '' : 'hidden'}>${ico('plus', 19)}Nueva cita</button><nav aria-label="Menú">${opciones()}</nav><div class="lp"><button data-go="ayuda" data-r="ayuda">${ico('circle-help', 19)}<span>Ayuda</span></button><button class="lc" data-go="perfil" data-r="perfil"><span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</span><span><b>${esc(mios().nombre || S.biz?.name || 'Tu cuenta')}</b><small>${esc(S.user.email)}</small></span></button></div></aside>`
 function pintaLado() { const e = $('.lado'), y = $('.lado nav')?.scrollTop || 0; if (!e) return; e.outerHTML = lado(); $('.lado nav').scrollTop = y; marcaLado() }
 function marcaLado() { const r = route().name, k = { cliente: 'clientes', diseno: 'disenos', datos: 'perfil', privacidad: 'perfil', idioma: 'perfil' }[r] || r; $$('[data-r]').forEach(b => b.dataset.r === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); app.classList.toggle('raiz', RAIZ.includes(r)) }
-const route = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); return { name: a || 'reservas', id: b } }
+const route = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); return { name: a || casa(), id: b } }
 const go = h => { closeSheets(); quitaPop(); sinCapas(() => { location.hash = '#/' + h }) }
 let lastTab = 'reservas', depth = 0
 function back() { sinCapas(() => { if (depth > 0) history.back(); else go(lastTab) }) }
@@ -105,31 +113,55 @@ function cierra(p) {
 }
 function shell() {
   const ya = $('.esq'); pintado = today(); document.documentElement.classList.add('dentro'); scrollTo(0, 0)
-  app.innerHTML = `${lado()}<div class="shell"><main id="tab"></main></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div><i class="bola"></i>${TABS.map(([id, n, i]) => `<button data-tab="${id}" aria-label="${n}">${PIC[i]}</button>`).join('')}</div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
+  app.innerHTML = `${lado()}<div class="shell"><main id="tab"></main><section id="mia" aria-label="Mi página" hidden></section></div><div id="panel" hidden></div><nav class="nav" aria-label="Secciones"><div></div><button class="nav-c" data-a="newappt" ${S.biz ? '' : 'hidden'} aria-label="Nueva cita">${PIC.mas}</button></nav>`
+  // Al abrir la app sale su página, aunque la última vez se haya quedado en otra sección
+  if (abierta() && esTab(route().name) && performance.getEntriesByType('navigation')[0]?.type !== 'reload') history.replaceState(history.state, '', '#/inicio')
   if (!S.biz && !mios().giro && route().name === 'reservas') history.replaceState(history.state, '', '#/giro') // recién registrado: lo primero es su giro
   paint(true)
   if (!calm() && !ya) $('.nav').animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: 120, easing: SUAVE, fill: 'backwards' })
 }
 function paint(first) {
-  const r = route(), isTab = r.name in tabs, p = $('#panel')
-  app.classList.toggle('sin-nav', r.name === 'diseno'); marcaLado()
+  const r = route(), isTab = esTab(r.name), p = $('#panel')
+  app.classList.toggle('sin-nav', r.name === 'diseno'); app.classList.toggle('en-mia', r.name === 'inicio' && isTab); fondo(); marcaLado()
   if (isTab) {
     const change = lastTab !== r.name || first
     lastTab = r.name
     if (p.classList.contains('on')) { depth = Math.max(0, depth - 1); if (change) yTab = 0; cierra(p) }
     drawTab(change)
   } else if (panels[r.name]) {
-    if (first) drawTab(true)
+    if (first) { lastTab = casa(); drawTab(true) }
     const was = !p.hidden && p.classList.contains('on')
     if (!first) depth = was && p.dataset.at === location.hash ? depth : depth + 1
     drawPanel(true)
     if (!was) abre(p)
     const h = $('h1', p); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) }
-  } else go('reservas')
+  } else location.replace('#/' + casa())
+}
+// La barra cambia cuando la página se activa o se pausa
+function pintaNav() { const e = $('.nav>div'), k = casa(); if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = `<i class="bola"></i>${TABS().map(([id, n, i]) => `<button data-tab="${id}" aria-label="${n}">${PIC[i]}</button>`).join('')}` }
+// Mi página: la de verdad, a pantalla completa. Vive fuera de #tab para no cargarse otra vez en cada cambio; solo se vuelve a pedir si algo suyo cambió
+const huella = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = h * 33 ^ t.charCodeAt(i); return (h >>> 0).toString(36) }
+let colorMia = ''
+const fondo = () => { document.body.style.background = app.classList.contains('en-mia') ? colorMia : '' } // Safari pinta con este color lo que queda detrás de la dirección
+function pintaMia() {
+  const m = $('#mia'), b = S.biz, n = porVer(), v = huella(window.V + JSON.stringify([b, S.services, S.hours, S.off])), url = `r/?${b.slug}&mia&v=${v}`
+  if (!m.firstChild) {
+    m.innerHTML = '<header></header><iframe title="Mi página"></iframe>'
+    m.lastChild.addEventListener('lista', e => { colorMia = e.detail; fondo() })
+  }
+  m.firstChild.innerHTML = `<button class="round ray" data-a="cajon" aria-label="Menú" aria-haspopup="dialog">${PIC.rayas}${n ? '<i></i>' : ''}</button><div><h1>${esc(b.name)}</h1><p>Recibiendo reservas</p></div>${redondo(ico('share-2', 20), 'Compartir mi página', 'data-a="share"')}${campana()}`
+  if (m.dataset.v === v) return
+  const f = m.lastChild; if (m.dataset.v) f.contentWindow.location.replace(url); else f.src = url // replace: no deja pasos de más en "atrás"
+  m.dataset.v = v
+}
+function cajon() {
+  sheet(`<button class="yo-m" data-go="perfil"><span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : PIC.persona}</span><span><b>${esc(mios().nombre || S.biz.name)}</b><small>Ver y cambiar mi perfil</small></span>${ico('chevron-right', 18)}</button><nav aria-label="Menú">${opciones()}<button data-go="ayuda" data-r="ayuda">${ico('circle-help', 19)}<span>Ayuda</span></button></nav>`, 'Menú', 'cajon'); marcaLado()
 }
 function drawTab(anim) {
   const t = $('#tab'), y = scrollY, viva = !$('.shell').classList.contains('atras'), st = $('.strip', t)?.scrollLeft
-  ponSuyos(); t.innerHTML = tabs[lastTab](); pintaLado()
+  if (!esTab(lastTab)) lastTab = casa()
+  const mia = lastTab === 'inicio'; t.hidden = mia; $('#mia').hidden = !mia
+  ponSuyos(); t.innerHTML = mia ? '' : tabs[lastTab](); if (mia) pintaMia(); pintaLado(); pintaNav()
   const mas = $('.nav-c'); if (mas.hidden && S.biz) { mas.hidden = false; if (!calm()) mas.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.5,.5,1)' }) } else mas.hidden = !S.biz
   $$('.nav [data-tab]').forEach((b, i) => { const on = b.dataset.tab === lastTab; if (on) { b.setAttribute('aria-current', 'page'); $('.bola').style.setProperty('--n', i) } else b.removeAttribute('aria-current') })
   if (anim) { t.classList.remove('enter'); t.offsetWidth; t.classList.add('enter') } else t.classList.remove('enter')
@@ -144,7 +176,7 @@ function drawPanel(force) {
   if (p.classList.contains('on')) scrollTo(0, same ? y : 0)
   after[r.name]?.(p)
 }
-function draw() { if (!$('.shell')) return; pintado = today(); drawTab(false); if (!$('#panel').hidden) drawPanel(false) }
+function draw() { if (!$('.shell')) return; pintado = today(); const r = route().name; if (esTab(r) ? r !== lastTab : !panels[r]) return paint(true); drawTab(false); if (!$('#panel').hidden) drawPanel(false) }
 
 // ---------- Piezas ----------
 const redondo = (icon, label, attr) => `<button class="round" ${attr} aria-label="${label}">${icon}</button>`
@@ -272,6 +304,7 @@ function semana(ds) {
   return `<section class="card sem" aria-label="Semana"><header><span></span>${dias.map(k => `<button data-a="day" data-k="${k}" ${ds.includes(k) ? '' : 'disabled'} class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b></button>`).join('')}</header><div class="cu" style="--px:${PX}px;height:${(a - de) * PX}px"><div class="hs">${[...Array(a - de)].map((_, i) => `<small style="top:${i * PX}px">${hhmm(`${de + i}:00`).replace(':00', '')}</small>`).join('')}</div>${dias.map(col).join('')}</div></section>`
 }
 const tabs = {
+  inicio: () => '', // la pinta pintaMia()
   reservas() {
     const t = today(), list = S.appts.filter(a => dayKey(a.starts_at, tz()) === S.day), on = list.filter(a => a.status !== 'cancelled')
     const has = new Set(S.appts.filter(a => a.status !== 'cancelled').map(a => dayKey(a.starts_at, tz())))
@@ -289,7 +322,7 @@ const tabs = {
     const usa = S.biz?.design, mio = GIROS.includes(giroAct()) ? giroAct() : ''
     const uno = d => `<button class="item" data-go="diseno/${d.id}" aria-label="${d.g}, diseño ${d.name}${usa === d.id ? ', en uso' : ''}"><img src="img/disenos/${d.id}.webp" alt="" loading="lazy" width="390" height="780"><span><b>${d.name}</b>${usa === d.id ? '<em>En uso</em>' : ''}</span></button>`
     const sec = g => { const l = DESIGNS.filter(d => d.g === g).sort((a, b) => (b.id === usa) - (a.id === usa)); return `<section class="giro${g === mio ? ' mio' : ''}"><h2>${g}</h2><div>${l.map(uno).join('')}</div></section>` }
-    return `${top('Diseños', '', '')}<div class="giros">${(mio ? [mio] : GIROS).map(sec).join('')}</div>`
+    return `${top(abierta() ? 'Diseñar mi página' : 'Diseños', '', abierta() ? VOLVER : '')}<div class="giros">${(mio ? [mio] : GIROS).map(sec).join('')}</div>`
   },
   clientes() {
     if (!S.clients.length) return `${top('Clientes', '', '')}${cero('cliente', 'Haz que siempre regresen', 'Se guardan solos cuando reservan, y también puedes agregarlos tú', negro('Crear cliente', 'data-a="editclient"') + (S.biz ? '<button class="suelto" data-go="lealtad">Tarjeta de lealtad</button>' : ''))}`
@@ -421,6 +454,7 @@ function traba(titulo, im) {
 }
 const need = (k, titulo, im, f) => (...a) => cerrada(k) ? traba(titulo, im) : f(...a)
 const panels = {
+  disenos: () => `<div class="scroll">${tabs.disenos()}</div>`.replace(/^(<div class="scroll">)([^]*?<\/header>)/, '$2$1'),
   giro: () => screen('', `<div class="gi"><h1>¿A qué se dedica tu negocio?</h1><p>Te mostramos fotos y diseños solo de tu giro</p><div class="gis">${GIROS.map(g => `<button data-a="giro" data-g="${g}" aria-pressed="${giroAct() === g}"><img src="img/r/g/${FG[g]}-servicio.webp" alt="" width="400" height="300" decoding="async"><b>${g}</b></button>`).join('')}</div><button class="btn line" data-a="giro" data-g="Otro">Otro giro</button></div>`),
   negocio() {
     const b = S.biz || { category: giroAct() }, z = tz()
@@ -453,7 +487,7 @@ const panels = {
       ${grupo('Cambios y cancelaciones', field('r-x', 'Cancelar o cambiar en línea', select('r-x', 'cancel_hours', [[0, 'Hasta que empiece la cita'], [2, 'Hasta 2 horas antes'], [6, 'Hasta 6 horas antes'], [12, 'Hasta 12 horas antes'], [24, 'Hasta 1 día antes'], [48, 'Hasta 2 días antes']], b.cancel_hours)))}
       ${grupo('Mensaje para tus clientes', field('r-p', 'Mensaje (opcional)', `<textarea id="r-p" name="policy" rows="3" maxlength="400">${esc(b.policy)}</textarea>`, 'Por ejemplo: llega 5 minutos antes de tu cita'))}
       <button class="btn" type="submit">Guardar reglas</button></form>`) }),
-  pagina: need('pagina', 'Mi página', 'pagina', () => S.biz.active ? screen('Mi página', `<section class="card qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button></section>
+  pagina: need('pagina', 'Mi página', 'pagina', () => S.biz.active ? screen('Compartir mi página', `<section class="card qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button></section>
     <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Diseño', '', 'data-go="disenos"', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir')}${row('camera', 'Fotos', '', 'data-go="fotos"', S.biz.photos?.length || '')}${row('qr-code', 'Descargar código QR', '', 'data-a="dlqr"')}</section><button class="suelto rojo" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide())),
   diseno(id) {
     const l = deSuGiro(), d = l.find(x => x.id === id) || l[0], used = S.biz?.design === d.id, nf = d.nf, faltan = S.biz ? (S.biz.photos?.length || 0) < nf : false
@@ -518,7 +552,7 @@ const panels = {
     ['¿Cómo funciona la tarjeta de lealtad?', 'En Clientes, entra a Tarjeta de lealtad y elige cuántas visitas y qué premio. Cada cita terminada suma una visita, y cuando alguien la completa te avisamos.'],
     ['¿Cómo cierro un día?', 'En Menú, entra a Días libres y elige las fechas.'],
     ['¿Mis clientes necesitan una cuenta?', 'No. Solo dejan su nombre y teléfono. Con el link de su cita pueden cambiarla o cancelarla.'],
-    ['¿Cómo dejo de recibir reservas por un tiempo?', 'En Mi página, toca Pausar mi página. Tus datos y citas se quedan guardados.']
+    ['¿Cómo dejo de recibir reservas por un tiempo?', 'En el menú, entra a Compartir mi página y toca Pausar mi página. Tus datos y citas se quedan guardados.']
   ].map(([q, a]) => `<details><summary>${q}${ico('chevron-down', 20)}</summary><p>${a}</p></details>`).join('')}</section>`)
 }
 const ago = d => { const m = (Date.now() - new Date(d)) / 6e4; return m < 1 ? 'Ahora' : m < 60 ? `${m | 0} min` : m < 1440 ? `${m / 60 | 0} h` : `${m / 1440 | 0} d` }
@@ -672,7 +706,7 @@ function bookSheet(clientId) {
   revisaHora($('form', o.el), true)
 }
 function liveSheet() {
-  sheet(`<div class="yay"><svg viewBox="0 0 80 80" aria-hidden="true"><linearGradient id="dg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><circle cx="40" cy="40" r="38"/><path d="M24 41.500 35.500 53 57 30"/></svg><h2>Tu link ya está activo</h2><p>Compártelo donde te encuentran tus clientes</p><p class="url">${esc(link().replace(/^https?:\/\//, ''))}</p></div><div class="stack"><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button><button class="suelto" data-a="view">Ver mi página</button></div>`, 'Link activo'); confeti()
+  sheet(`<div class="yay"><svg viewBox="0 0 80 80" aria-hidden="true"><linearGradient id="dg" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#2B90FF"/><stop offset="1" stop-color="#8B4DFF"/></linearGradient><circle cx="40" cy="40" r="38"/><path d="M24 41.500 35.500 53 57 30"/></svg><h2>Tu link ya está activo</h2><p>Compártelo donde te encuentran tus clientes</p><p class="url">${esc(link().replace(/^https?:\/\//, ''))}</p></div><div class="stack"><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button><button class="suelto" data-go="inicio">Ver mi página</button></div>`, 'Link activo'); confeti()
 }
 
 // ---------- Acciones ----------
@@ -703,7 +737,7 @@ const acts = {
     const c = S.clients.find(x => x.id === d.id); if (!c || !gano(c) || !await confirmSheet('¿Entregar el premio?', `${c.name.split(' ')[0]} recibe: ${premio()}. Su tarjeta empieza otra vez.`, 'Entregar', false, 'Cancelar')) return
     if (await ponSellos(c, { stamps: c.stamps - S.biz.loyalty_visits, rewards: c.rewards + 1 })) toast('Premio entregado')
   },
-  copy: () => copy(link()), view: () => open(link(), '_blank', 'noopener'),
+  cajon, copy: () => copy(link()), view: () => open(link(), '_blank', 'noopener'),
   share: () => navigator.share ? navigator.share({ title: S.biz.name, text: T(`Reserva tu cita en ${S.biz.name}`), url: link() }).catch(() => {}) : copy(link()),
   giro(d) {
     if (S.biz) return go('negocio')
@@ -718,13 +752,13 @@ const acts = {
   async activate() {
     const falta = steps().find(s => s.req && !s.ok); if (falta) { toast(`Falta un paso: ${falta.t.toLowerCase()}`); return go(falta.go) }
     if (S.biz.active) return go('pagina')
-    await saveBiz({ active: true }); draw(); liveSheet()
+    await saveBiz({ active: true }); go('inicio'); setTimeout(liveSheet, calm() ? 60 : 420)
   },
   async pause() { if (await confirmSheet('¿Pausar tu página?', 'Nadie podrá reservar hasta que la actives otra vez. Tus citas se quedan.', 'Pausar')) { await saveBiz({ active: false }); go('reservas'); drawTab(false); toast('Tu página está en pausa') } },
   async dlqr() { await conQr(); const u = qr().createDataURL(16, 64), a = document.createElement('a'); a.href = u; a.download = `qr-${S.biz.slug}.gif`; a.click() },
   async usedesign(d) {
     if (!S.biz) { toast('Primero ponle nombre a tu negocio'); return go('negocio') }
-    await saveBiz({ design: d.id }); toast(`Tu página ahora usa ${DESIGNS.find(x => x.id === d.id).name}`); if (S.biz.active) { drawTab(false); go('disenos') } else avanza()
+    await saveBiz({ design: d.id }); toast(`Tu página ahora usa ${DESIGNS.find(x => x.id === d.id).name}`); if (S.biz.active) { drawTab(false); go('inicio') } else avanza()
   },
   async status(d) {
     if (d.s === 'cancelled' && !await confirmSheet('¿Cancelar esta cita?', 'La hora quedará libre. Avísale a tu cliente por WhatsApp o llamada.', 'Sí, cancelar')) return
@@ -766,6 +800,7 @@ const acts = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a],[data-go],[data-tab]'); if (!b || b.disabled || !S.user) return
   const d = b.dataset
+  if (d.tab === 'menu' && abierta()) return cajon()
   if (d.tab) return lastTab === d.tab && route().name === d.tab ? scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }) : go(d.tab)
   if (d.go) return go(d.go)
   busy(acts[d.a].constructor.name === 'AsyncFunction' ? b : null, () => acts[d.a](d, b))
@@ -943,7 +978,7 @@ async function enter(session) {
   try {
     S.user = session.user; const antes = datos(); await load()
     if (!$('.shell')) { stopAuth(); shell() } else if (antes !== datos()) draw()
-    if (S.biz && route().name === 'giro') go('reservas') // la copia guardada aún no tenía el negocio
+    if (S.biz && route().name === 'giro') go(casa()) // la copia guardada aún no tenía el negocio
     viejo = false; lento(); conSenal(); live()
   } catch (e) {
     lento(); if (!viejo) S.user = null
@@ -953,7 +988,7 @@ async function enter(session) {
 }
 function sale(fuera) {
   if (chan) { sb.removeChannel(chan); chan = null }
-  localStorage.removeItem(COPIA); conSenal(); viejo = false
+  localStorage.removeItem(COPIA); localStorage.removeItem('luxbel-mia'); colorMia = document.body.style.background = ''; app.classList.remove('en-mia', 'sin-nav'); conSenal(); viejo = false
   closeSheets(); document.documentElement.classList.remove('dentro'); scrollTo(0, 0); despierta(); Object.assign(S, { user: null, biz: null, services: [], hours: [], off: [], clients: [], appts: [], notes: [], day: null, q: '', ord: 'nuevo', mes: null }); claveNueva = null; lastTab = 'reservas'; depth = 0
   logoNuevo = puntoNuevo = null; if (fuera) sinCapas(() => history.replaceState(null, '', location.pathname))
   auth(app)

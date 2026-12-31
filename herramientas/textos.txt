@@ -107,6 +107,9 @@ o | or | ou | ou
 Gratis | Free | Grátis | Gratuit
 # --- Panel: secciones
 Reservas | Bookings | Reservas | Réservations
+Diseñar mi página | Design my page | Personalizar minha página | Personnaliser ma page
+Ver y cambiar mi perfil | View and edit my profile | Ver e editar meu perfil | Voir et modifier mon profil
+{} por confirmar | {} to confirm | {} a confirmar | {} à confirmer
 Diseños | Designs | Modelos | Modèles
 Clientes | Clients | Clientes | Clients
 Menú | Menu | Menu | Menu
@@ -647,7 +650,7 @@ En Menú, entra a Días libres y elige las fechas. | In Menu, open Days off and 
 ¿Mis clientes necesitan una cuenta? | Do my clients need an account? | Meus clientes precisam de uma conta? | Mes clients ont-ils besoin d’un compte ?
 No. Solo dejan su nombre y teléfono. Con el link de su cita pueden cambiarla o cancelarla. | No. They just leave their name and phone. With their appointment link they can change or cancel it. | Não. Só deixam nome e telefone. Com o link do agendamento podem mudar ou cancelar. | Non. Ils laissent seulement leur nom et leur téléphone. Avec le lien, ils peuvent modifier ou annuler.
 ¿Cómo dejo de recibir reservas por un tiempo? | How do I stop taking bookings for a while? | Como paro de receber reservas por um tempo? | Comment arrêter les réservations un moment ?
-En Mi página, toca Pausar mi página. Tus datos y citas se quedan guardados. | In My page, tap Pause my page. Your data and appointments stay saved. | Em Minha página, toque em Pausar minha página. Seus dados e agendamentos ficam salvos. | Dans Ma page, touchez Mettre ma page en pause. Vos données et rendez-vous sont conservés.
+En el menú, entra a Compartir mi página y toca Pausar mi página. Tus datos y citas se quedan guardados. | In the menu, open Share my page and tap Pause my page. Your data and appointments stay saved. | No menu, abra Compartilhar minha página e toque em Pausar minha página. Seus dados e agendamentos ficam salvos. | Dans le menu, ouvrez Partager ma page et touchez Mettre ma page en pause. Vos données et rendez-vous sont conservés.
 Contraseña nueva | New password | Nova senha | Nouveau mot de passe
 Mínimo 8 caracteres. | At least 8 characters. | Mínimo de 8 caracteres. | 8 caractères minimum.
 Escríbela otra vez | Enter it again | Digite de novo | Saisissez-le à nouveau

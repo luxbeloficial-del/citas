@@ -9,7 +9,7 @@ const chico = matchMedia('(max-width:759px)')
 
 const qs = new URLSearchParams(location.search)
 const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.get('n') || ''
-const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, preview = demo || !!forced
+const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, mia = qs.has('mia') && window.parent !== window, preview = demo || !!forced || mia // mia: el dueño viendo su página dentro de la app
 const page = $('#page')
 const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d.estilo, d.g) })
 let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
@@ -26,7 +26,12 @@ async function carga(d) {
 async function start(n = 1) {
   try {
     if (demo) { const d = DESIGNS.find(d => d.id === (forced || 'belleza')); B = sample(d); if (d.propio) { await carga(d); Object.assign(B, M.ej); if (M.ej.services) B.services = M.ej.services.map(([name, description, duration_min, price, ph], i) => ({ id: 's' + i, name, description, duration_min, price, ph })) } }
-    else if (slug) B = await window.__pide?.catch(() => 0) || await ask(sb.rpc('booking_page', { p_slug: slug })) // index.html ya la pidió
+    else if (slug) {
+      // En la app se abre al instante con lo último guardado; `v` cambia cuando el negocio cambia algo
+      const v = qs.get('v'); let g; if (mia) try { g = JSON.parse(localStorage.getItem('luxbel-mia')) } catch {}
+      B = g?.v === v && g?.s === slug ? g.B : await window.__pide?.catch(() => 0) || await ask(sb.rpc('booking_page', { p_slug: slug })) // index.html ya la pidió
+      if (mia && B) try { localStorage.setItem('luxbel-mia', JSON.stringify({ v, s: slug, B })) } catch {}
+    }
     if (!B) return blank('No encontramos esta página', 'Revisa que el link esté completo o pídeselo de nuevo al negocio.')
     suyo(B.name)
     // La cita se puede ver y cancelar aunque el negocio haya pausado su página
@@ -37,8 +42,8 @@ async function start(n = 1) {
     suyo(B.description, B.address === 'Ubicación en el mapa' ? '' : B.address, B.policy, B.instagram); for (const s of B.services) suyo(s.name, s.description)
     D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
     dz = D.estilo; if (D.propio && !M) await carga(D); giro = demo ? D.g : giroDe(B.category)
-    if (preview && !B.services.length) B.services = ejemplo(dz, giro).services
-    if (preview && !B.hours.length) B.hours = ejemplo(dz, giro).hours
+    if (forced && !B.services.length) B.services = ejemplo(dz, giro).services
+    if (forced && !B.hours.length) B.hours = ejemplo(dz, giro).hours
     document.body.dataset.d = D.id; if (!D.propio) loadFonts()
     document.title = T(`Reservar en ${B.name}`)
     if (lista) { token = null; return await misCitas() }
@@ -66,7 +71,7 @@ addEventListener('popstate', () => {
   if (n === 2 && slot) details(); else if (n) { const k = day; pick(true); if (k) choose(k) } else if (moving) { moving = false; manage().catch(e => toast(say(e))) } else { home(true); scrollTo(0, alto) }
 })
 function show(html, back) {
-  const go = () => { window.lista?.(); page.innerHTML = html; pinta(); scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
+  const go = () => { window.lista?.(); page.innerHTML = html; pinta(); scrollTo(0, 0); page.classList.remove('fwd', 'bwd'); page.offsetWidth; page.classList.add(back ? 'bwd' : 'fwd'); if (mia) window.frameElement.dispatchEvent(new CustomEvent('lista', { detail: getComputedStyle(document.body).backgroundColor })); const h = $('h1', page); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
   go()
 }
 const today = () => dayKey(Date.now(), B.timezone)
