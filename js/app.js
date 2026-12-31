@@ -1,4 +1,4 @@
-import { APP, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials, T, suyo, pinta, L, idiomaActual, listaIdiomas } from './common.js'
+import { APP, uid, malTel, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials, T, suyo, pinta, L, idiomaActual, listaIdiomas } from './common.js'
 import { auth, authClave, stopAuth, MARCA } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
@@ -212,7 +212,7 @@ const hojita = k => `<time class="hj" datetime="${k}"><small>${fmtDay(k, { month
 function citaCard(a, suyo) {
   const viva = LIVE.includes(a.status), paso = new Date(a.ends_at) < Date.now(), pil = (t, attr, c = '') => `<button class="pil ${c}" ${attr} data-id="${a.id}">${t}</button>`
   return `<div class="ci ${a.status}"><button class="ci-a" data-a="appt" data-id="${a.id}">${hojita(dayKey(a.starts_at, tz()))}<span><b>${esc(suyo ? a.service_name : a.client_name)}</b><small>${suyo ? price(a.price, cur()) : esc(a.service_name)}</small><small>${time(a.starts_at, tz())}</small></span></button>
-    <div>${suyo ? '' : letras(a.client_name)}${!viva ? badge(a.status) : paso ? pil('Marcar', 'data-a="appt"') : a.status === 'pending' ? pil('Confirmar', 'data-a="status" data-s="confirmed"', 'si') : pil('Cambiar hora', 'data-a="mover"')}</div></div>`
+    <div>${suyo ? '' : letras(a.client_name)}${!viva ? badge(a.status) : paso ? pil('Marcar', 'data-a="appt"') : a.status === 'pending' ? pil('Confirmar', 'data-a="status" data-era="pending" data-s="confirmed"', 'si') : pil('Cambiar hora', 'data-a="mover"')}</div></div>`
 }
 // Próximas y anteriores. Las del día que se está viendo ya salen arriba
 function misCitas() {
@@ -641,7 +641,7 @@ function tel(id, label, v, z, hint = '') {
 const nota = (id, v, max, t = 'Nota', mas = 'Agregar nota', lb = 'Solo la ves tú') => `${t ? `<h3>${t}</h3>` : ''}<button type="button" class="btn line izq" data-a="nota" ${v ? 'hidden' : ''}>${PIC.agrega}<span>${mas}</span>${ico('chevron-right', 18)}</button><div class="field" ${v ? '' : 'hidden'}><div class="cp"><textarea id="${id}" name="notes" rows="4" maxlength="${max}" placeholder=" ">${esc(v)}</textarea><label for="${id}">${lb}</label></div></div>`
 function apptSheet(id) {
   const a = S.appts.find(x => x.id === id); if (!a) return toast('Esa cita ya no está disponible.')
-  const c = S.clients.find(x => x.id === a.client_id), day = fmtDay(dayKey(a.starts_at, tz())), t = time(a.starts_at, tz()), b = (s, n, k = '') => `<button class="btn ${k}" data-a="status" data-id="${a.id}" data-s="${s}">${n}</button>`
+  const c = S.clients.find(x => x.id === a.client_id), day = fmtDay(dayKey(a.starts_at, tz())), t = time(a.starts_at, tz()), b = (s, n, k = '') => `<button class="btn ${k}" data-a="status" data-id="${a.id}" data-era="${a.status}" data-s="${s}">${n}</button>`
   const nom = a.client_name.split(' ')[0]
   const va = LIVE.includes(a.status), llego = dayKey(a.starts_at, tz()) <= today(), mover = `<button class="btn line" data-a="mover" data-id="${a.id}">Cambiar hora</button>`
   const msg = a.status === 'cancelled' ? [`Hola ${nom}, tu cita de ${a.service_name} del ${baja(day)} a las ${t} quedó cancelada.`, S.biz.active && `Si quieres otra hora, reserva aquí: ${link()}&cita=${a.token}`].filter(Boolean).map(T).join(' ')
@@ -766,7 +766,9 @@ const acts = {
   },
   async status(d) {
     if (d.s === 'cancelled' && !await confirmSheet('¿Cancelar esta cita?', 'La hora quedará libre. Avísale a tu cliente por WhatsApp o llamada.', 'Sí, cancelar')) return
-    const r = await ask(sb.from('appointments').update({ status: d.s }).eq('id', d.id).select().single())
+    // Solo si sigue como se veía: si el cliente la canceló mientras tanto, no se revive
+    const [r] = await ask(sb.from('appointments').update({ status: d.s }).eq('id', d.id).eq('status', d.era).select())
+    if (!r) { await load(); closeSheets(); draw(); if (S.appts.some(a => a.id === d.id)) apptSheet(d.id); return toast('Esta cita ya había cambiado. Así está ahora.') }
     const antes = S.appts.find(a => a.id === r.id)?.stamped; S.appts = S.appts.map(a => a.id === r.id ? r : a)
     if (antes !== r.stamped) await load()
     const c = r.stamped && S.clients.find(x => x.id === r.client_id)
@@ -822,7 +824,7 @@ const forms = {
     const v = { name: val(f, 'name'), category: val(f, 'category'), description: val(f, 'description'), phone: readTel(f) || null, address: val(f, 'address'), instagram: (val(f, 'instagram') || '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@/, '') || null, currency: val(f, 'currency'), timezone: val(f, 'timezone') }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre de tu negocio.')
     if (!v.category) return fail(f, 'category', 'Elige tu tipo de negocio.')
-    if (v.phone && digits(v.phone).length < 8) return fail(f, 'phone', 'Revisa el número de teléfono.')
+    if (v.phone && malTel(v.phone)) return fail(f, 'phone', malTel(v.phone))
     if (v.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(v.instagram)) return fail(f, 'instagram', 'Escribe solo tu usuario de Instagram.')
     const g = DESIGNS.find(d => d.id === S.biz?.design)?.g, otro = g && GIROS.includes(v.category) && g !== v.category
     if (otro) v.design = designFor(v.category) // cambió de giro: su diseño y sus fotos de muestra ya no le quedan
@@ -858,6 +860,8 @@ const forms = {
   },
   async libre(f) {
     const a = val(f, 'a'), b = val(f, 'b') || a; if (!a || b < a) return fail(f, 'b', 'La fecha final debe ser igual o después de la inicial.')
+    const n = S.appts.filter(x => ['pending', 'confirmed'].includes(x.status) && new Date(x.ends_at) > Date.now() && dayKey(x.starts_at, tz()) >= a && dayKey(x.starts_at, tz()) <= b).length
+    if (n && !await confirmSheet(n === 1 ? 'Ya tienes una cita en esas fechas' : `Ya tienes ${n} citas en esas fechas`, 'Bloquear los días no las cancela. Cámbialas o cancélalas desde tu agenda y avísales a tus clientes.', 'Bloquear de todos modos', false)) return
     await ask(sb.from('time_off').insert({ business_id: S.biz.id, start_date: a, end_date: b, reason: val(f, 'reason') })); await load(); drawPanel(true); toast('Días bloqueados')
   },
   async mapa(f) {
@@ -878,7 +882,7 @@ const forms = {
   async cliente(f) {
     const v = { name: [val(f, 'name'), val(f, 'ape')].filter(Boolean).join(' '), phone: readTel(f) || null, email: val(f, 'email'), notes: val(f, 'notes') }
     if ((v.name || '').length < 2) return fail(f, 'name', 'Escribe el nombre.')
-    if (v.phone && digits(v.phone).length < 8) return fail(f, 'phone', 'Revisa el número de teléfono.')
+    if (v.phone && malTel(v.phone)) return fail(f, 'phone', malTel(v.phone))
     await ask(f.dataset.id ? sb.from('clients').update(v).eq('id', f.dataset.id) : sb.from('clients').insert({ ...v, business_id: S.biz?.id || null })); await load(); closeSheets(); draw(); toast('Cliente guardado')
   },
   async mover(f) {
@@ -890,9 +894,12 @@ const forms = {
   async cita(f) {
     const c = val(f, 'client'); if (!c && (val(f, 'name') || '').length < 2) return fail(f, 'name', 'Escribe el nombre del cliente.')
     if (!val(f, 'date') || !val(f, 'time')) return toast('Elige día y hora.')
-    const day = val(f, 'date')
-    await ask(sb.rpc('owner_book', { p_service: val(f, 'service'), p_date: day, p_time: val(f, 'time'), p_client: c, p_name: val(f, 'name'), p_phone: c ? null : readTel(f), p_notes: val(f, 'notes') }))
-    await load(); closeSheets(); if (route().name === 'reservas') setDay(day); else draw(); toast('Cita agendada')
+    const day = val(f, 'date'), hora = val(f, 'time').slice(0, 5), tel = c ? '' : readTel(f), id = f.clave ||= uid() // la misma en cada intento: si el primero sí llegó, no se hace otra
+    if (tel && malTel(tel)) return fail(f, 'phone', malTel(tel))
+    await ask(sb.rpc('owner_book', { p_id: id, p_service: val(f, 'service'), p_date: day, p_time: val(f, 'time'), p_client: c, p_name: val(f, 'name'), p_phone: tel || null, p_notes: val(f, 'notes') }))
+    await load(); closeSheets(); const q = S.appts.find(a => a.id === id)
+    if (q && (dayKey(q.starts_at, tz()) !== day || new Intl.DateTimeFormat('en-GB', { timeZone: tz(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(q.starts_at)) !== hora)) { draw(); apptSheet(id); return toast('Tu primer intento sí se guardó. Revisa la hora.') }
+     if (route().name === 'reservas') setDay(day); else draw(); toast('Cita agendada')
   }
 }
 function leave(msg) { toast(msg); if (S.biz.active) { drawTab(false); back() } else avanza() }

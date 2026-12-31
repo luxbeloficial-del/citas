@@ -8,7 +8,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'd0930ed12d'
+const V = '3e51ce3d2e'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -88,13 +88,22 @@ export function telField(id, value, tz, req) {
   if (m && codes.includes(m[1])) { code = m[1]; num = m[2] }
   return `<div class="tel"><select id="${id}-c" name="code" aria-label="Código de país">${codes.map(c => `<option value="${c}"${c === code ? ' selected' : ''}>+${c}</option>`).join('')}</select><input id="${id}" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" value="${esc(num)}" placeholder="Número"${req ? ' required' : ''}></div>`
 }
-export const readTel = f => { const n = f.phone.value.replace(/[^\d ]/g, '').trim(); return n ? `+${f.code.value} ${n}` : '' }
+// Quien repite la clave del país dentro del número ("52 55…", "044 55…") queda igual que quien no: así un cliente no sale dos veces
+const LARGO = { 52: 10, 1: 10, 57: 10 }, SOBRA = { 52: /^(?:521?|1|04[45])(\d{10})$/, 1: /^1(\d{10})$/, 57: /^57(\d{10})$/ }
+export const readTel = f => { const c = f.code.value, n = f.phone.value.replace(/[^\d ]/g, '').trim(), m = SOBRA[c] && digits(n).match(SOBRA[c]); return n ? `+${c} ${m ? m[1] : n}` : '' }
+// Vacío si está bien; si no, qué le falta
+export function malTel(p) {
+  const [, c, n] = String(p).match(/^\+(\d+) (.*)$/) || [], t = digits(n).length
+  return LARGO[c] ? t === LARGO[c] ? '' : 'Revisa el número: deben ser 10 dígitos.' : t >= 6 && t + (c || '').length <= 15 ? '' : 'Revisa el número de teléfono.'
+}
+export const uid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16))
 export const wa = (phone, text) => `https://wa.me/${digits(phone)}?text=${encodeURIComponent(T(text))}`
 
 // ---------- Errores en palabras claras ----------
 const ERR = {
   slot_taken: 'Esa hora ya está ocupada. Elige otra.', page_inactive: 'Esta página no está recibiendo reservas ahora.', service_gone: 'Ese servicio ya no está disponible.',
   bad_name: 'Escribe el nombre completo.', bad_phone: 'Revisa el número de teléfono.', too_many: 'Ya tienes 3 citas pendientes en este negocio. Cancela una para reservar otra.',
+  not_found: 'Esa cita ya cambió. Vuelve a abrirla.',
   too_late: 'Ya no se puede cambiar en línea. Escríbele al negocio.', hours_overlap: 'Hay turnos encimados en el mismo día.', setup_incomplete: 'Agrega al menos un servicio y un horario antes de activar.',
   appointments_no_overlap: 'Esa hora ya está ocupada por otra cita.', businesses_slug_key: 'Ese link ya lo usa otro negocio. Prueba con otro.', services_name_unique: 'Ya tienes un servicio con ese nombre.',
   clients_business_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', clients_owner_id_phone_key_key: 'Ya tienes un cliente con ese teléfono.', time_off_business_id: 'Esas fechas ya están marcadas.',

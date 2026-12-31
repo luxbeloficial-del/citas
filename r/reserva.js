@@ -1,4 +1,4 @@
-import { sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, sinCapas, calm, wait, myTz, mapsUrl, T, suyo, pinta, L, globo } from '../js/common.js'
+import { uid, malTel, sb, sinSenal, esc, ico, $, $$, ask, say, toast, busy, price, dur, time, dayKey, addDays, weekday, fmtDay, hhmm, telField, readTel, wa, loadFonts, DESIGNS, designFor, giroDe, confirmSheet, sinCapas, calm, wait, myTz, mapsUrl, T, suyo, pinta, L, globo } from '../js/common.js'
 import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
 import { kit, cabe } from './kit.js'
@@ -12,7 +12,7 @@ const slug = [...qs.entries()].find(([k, v]) => !v && k !== 'demo')?.[0] || qs.g
 const demo = qs.has('demo'), forced = DESIGNS.find(d => d.id === qs.get('d'))?.id, mia = qs.has('mia') && window.parent !== window, preview = demo || !!forced || mia // mia: el dueño viendo su página dentro de la app
 const page = $('#page')
 const sample = d => ({ active: true, slug: 'demo', phone: '', logo: '', photos: [], timezone: 'America/Mexico_City', currency: 'MXN', max_days_ahead: 30, cancel_hours: 12, auto_confirm: true, time_off: [], ...ejemplo(d.estilo, d.g) })
-let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}
+let M, B, D, giro, dz, svc, day, slot, done, token = qs.get('cita'), moving = false, req = 0, form = {}, intento // la clave de la cita que se está pidiendo: es la misma si hay que repetir el intento
 // Las citas hechas o abiertas en este celular, para verlas juntas (?negocio&citas)
 const lista = qs.has('citas'), GUARDA = 'luxbel-citas', todas = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || {} } catch { return {} } }, mias = () => todas()[slug] || []
 const esMio = () => { try { return localStorage.getItem('luxbel-mio') === slug } catch {} } // este celular ya entró a la app como dueño
@@ -222,7 +222,7 @@ document.addEventListener('click', async e => {
     if (moving) {
       await busy(b, async () => {
         try { await ask(sb.rpc('change_my_appointment', { p_token: token, p_start: slot.iso })); moving = false; await limpia(); await manage('moved') }
-        catch (x) { toast(say(x)); choose(day) }
+        catch (x) { toast(say(x)); if (/too_late|not_found|page_inactive/.test(x?.message)) { moving = false; await limpia(); await manage() } else choose(day) }
       })
     } else details()
   }
@@ -241,7 +241,7 @@ document.addEventListener('click', async e => {
   else if ('cancel' in d) {
     const r = await confirmSheet('¿Cancelar tu cita?', B.active ? 'Puedes cambiarla de día, o cancelarla ahora y volver a agendar cuando tú quieras.' : 'Tu lugar quedará libre para otra persona.', 'Cancelar cita', true, 'Dejarla como está', B.active ? 'Cambiar día u hora' : '')
     if (r === 'otra') sinCapas(mueve)
-    else if (r) await busy(b, async () => { await ask(sb.rpc('change_my_appointment', { p_token: token })); await manage() })
+    else if (r) await busy(b, async () => { await ask(sb.rpc('change_my_appointment', { p_token: token })).catch(x => { if (sinSenal(x)) throw x; toast(say(x)) }); await manage() }) // si el negocio ya la había cambiado, se ve cómo quedó
   }
 })
 document.addEventListener('submit', async e => {
@@ -251,15 +251,20 @@ document.addEventListener('submit', async e => {
   const err = $('#err'), fail = (m, id) => { err.textContent = m; if (id) $(id).focus() }
   err.textContent = ''
   if (form.name.trim().length < 2) return fail('Escribe tu nombre.', '#nm')
-  if (form.phone.replace(/\D/g, '').length < 8) return fail('Revisa tu número de teléfono.', '#ph')
+  if (malTel(form.phone)) return fail(malTel(form.phone), '#ph')
   if (form.email && !/^\S+@\S+\.\S+$/.test(form.email.trim())) return fail('Revisa tu correo.', '#em')
   if (preview) return fail('Esto es una vista previa: aquí no se guardan reservas.')
   const b = $('#f button[type=submit]')
   if (b.classList.contains('busy')) return
+  intento ||= uid()
   await busy(b, async () => {
     try {
-      const r = await ask(sb.rpc('book_appointment', { p_slug: slug, p_service: svc.id, p_start: slot.iso, p_name: form.name, p_phone: form.phone, p_email: form.email, p_notes: form.notes }))
-      token = r.token; vuelve = null; await limpia(); history.replaceState(null, '', link()); await manage('new')
+      const r = await ask(sb.rpc('book_appointment', { p_token: intento, p_slug: slug, p_service: svc.id, p_start: slot.iso, p_name: form.name, p_phone: form.phone, p_email: form.email, p_notes: form.notes })).catch(async x => {
+        // Se cortó la señal: puede que sí haya quedado. Se pregunta antes de decir que falló
+        const c = sinSenal(x) && await Promise.race([ask(sb.rpc('my_appointment', { p_token: intento })).catch(() => 0), wait(8000)]); if (c) return { token: intento, starts_at: c.starts_at }; throw x
+      })
+      if (+new Date(r.starts_at) !== +new Date(slot.iso)) setTimeout(toast, 400, 'Tu primer intento sí se guardó. Si quieres otra hora, cámbiala aquí.')
+      token = r.token; intento = vuelve = null; await limpia(); history.replaceState(null, '', link()); await manage('new')
     } catch (x) {
       if (token) return blank('Tu cita quedó reservada', 'No pudimos mostrarla, pero ya está guardada. Vuelve a cargar la página para verla.', true)
       if (/slot_taken/.test(x?.message)) { toast(say(x)); history.back() } else fail(say(x))

@@ -832,6 +832,15 @@ Hola, soy {}. Tengo una cita de {} el {} a las {t}. | Hi, I’m {}. I have a {} 
 Escribir al negocio | Message the business | Escrever para o negócio | Écrire au commerce
 Menú de mi negocio | My business menu | Menu do meu negócio | Menu de mon commerce
 Esta barra solo te sale a ti | Only you can see this bar | Só você vê esta barra | Vous seul voyez cette barre
+Revisa el número: deben ser 10 dígitos. | Check the number: it should have 10 digits. | Confira o número: devem ser 10 dígitos. | Vérifiez le numéro : il doit avoir 10 chiffres.
+Esa cita ya cambió. Vuelve a abrirla. | That appointment has changed. Open it again. | Esse horário mudou. Abra de novo. | Ce rendez-vous a changé. Rouvrez-le.
+Esta cita ya había cambiado. Así está ahora. | This appointment had already changed. Here is how it stands now. | Este horário já tinha mudado. Veja como está agora. | Ce rendez-vous avait déjà changé. Voici où il en est.
+Ya tienes una cita en esas fechas | You already have an appointment on those dates | Você já tem um horário marcado nessas datas | Vous avez déjà un rendez-vous à ces dates
+Ya tienes {#} citas en esas fechas | You already have {} appointments on those dates | Você já tem {} horários marcados nessas datas | Vous avez déjà {} rendez-vous à ces dates
+Bloquear los días no las cancela. Cámbialas o cancélalas desde tu agenda y avísales a tus clientes. | Blocking the days does not cancel them. Move or cancel them from your calendar and let your clients know. | Bloquear os dias não cancela esses horários. Mude ou cancele pela sua agenda e avise seus clientes. | Bloquer ces jours ne les annule pas. Déplacez-les ou annulez-les depuis votre agenda et prévenez vos clients.
+Bloquear de todos modos | Block anyway | Bloquear mesmo assim | Bloquer quand même
+Tu primer intento sí se guardó. Revisa la hora. | Your first try was saved. Check the time. | Sua primeira tentativa foi salva. Confira a hora. | Votre premier essai a bien été enregistré. Vérifiez l’heure.
+Tu primer intento sí se guardó. Si quieres otra hora, cámbiala aquí. | Your first try was saved. If you want another time, change it here. | Sua primeira tentativa foi salva. Se quiser outra hora, mude aqui. | Votre premier essai a bien été enregistré. Pour une autre heure, changez-la ici.
 Cambiar hora | Change time | Mudar horário | Changer l’heure
 Ya no se puede cambiar en línea. Si no puedes ir, escríbele al negocio. | It can no longer be changed online. If you can’t go, message the business. | Não dá mais para mudar online. Se não puder ir, escreva para o negócio. | Modification en ligne impossible. Si vous ne pouvez pas venir, écrivez au commerce.
 Ver la página del negocio | View the business page | Ver a página do negócio | Voir la page du commerce
@@ -856,7 +865,6 @@ Cancelado, no cuenta en ingresos | Cancelled, not counted as income | Cancelado,
 ¿Cancelar tu cita? | Cancel your appointment? | Cancelar seu horário? | Annuler votre rendez-vous ?
 Tu lugar quedará libre para otra persona. | Your spot will be free for someone else. | Seu lugar ficará livre para outra pessoa. | Votre place sera libérée pour quelqu’un d’autre.
 Escribe tu nombre. | Enter your name. | Digite seu nome. | Saisissez votre nom.
-Revisa tu número de teléfono. | Check your phone number. | Confira seu número de telefone. | Vérifiez votre numéro de téléphone.
 Revisa tu correo. | Check your email. | Confira seu e-mail. | Vérifiez votre e-mail.
 Esto es una vista previa: aquí no se guardan reservas. | This is a preview: bookings aren’t saved here. | Esta é uma prévia: aqui as reservas não são salvas. | Ceci est un aperçu : les réservations ne sont pas enregistrées.
 No pudimos mostrarla, pero ya está guardada. Vuelve a cargar la página para verla. | We couldn’t show it, but it’s saved. Reload the page to see it. | Não conseguimos mostrar, mas já está salvo. Recarregue a página para ver. | Impossible de l’afficher, mais il est enregistré. Rechargez la page pour le voir.
