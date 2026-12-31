@@ -280,6 +280,8 @@ const mios = () => S.user?.user_metadata || {}, miFoto = () => mios().foto ? fot
 async function guardaMios(v) { S.user = (await ask(sb.auth.updateUser({ data: v }))).user; drawTab(false) }
 // La cita que sigue y cómo va el día
 const min = d => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: tz(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(d)).split(':'); return h * 60 + +m }
+// Lo cancelado se ve, pero nunca entra en los ingresos
+const noCuenta = l => { const x = l.filter(a => a.status === 'cancelled'), v = x.reduce((s, a) => s + +a.price, 0); return x.length ? `<p class="hint out">${x.length === 1 ? '1 cancelada' : `${x.length} canceladas`}${v ? `, ${money(v, cur())} que ya no cuentan` : ''}</p>` : '' }
 function resumen() {
   const t = today(), ya = Date.now(), hoy = S.appts.filter(a => dayKey(a.starts_at, tz()) === t && a.status !== 'cancelled'), va = S.appts.filter(a => LIVE.includes(a.status) && new Date(a.ends_at) > ya).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
   if (!va && !hoy.length) return ''
@@ -316,7 +318,7 @@ const tabs = {
     <div class="strip">${ds.map(k => `<button data-a="day" data-k="${k}" aria-pressed="${k === S.day}" class="${k === t ? 'today' : ''}" aria-label="${fmtDay(k)}${has.has(k) ? ', con citas' : ''}"><small>${fmtDay(k, { weekday: 'short' }).slice(0, 3)}</small><b>${+k.slice(8)}</b><i class="${has.has(k) ? 'has' : ''}"></i></button>`).join('')}</div>` : '<h1 class="vh">Inicio</h1>'}</header>
     <div class="wrap ini">${S.biz?.active ? `${resumen()}${linkCard()}` : guide()}
     ${list.length ? `<section id="dia"><h3>${S.day === t ? 'Hoy' : fmtDay(S.day)}${on.length ? `<small>${on.length} ${on.length === 1 ? 'cita' : 'citas'} · ${money(total, cur())}</small>` : ''}</h3>
-    <div class="card">${list.map(a => apptRow(a)).join('')}</div></section>` : ''}${misCitas()}${ver ? semana(ds) : ''}</div>`
+    <div class="card">${list.map(a => apptRow(a)).join('')}</div>${noCuenta(list)}</section>` : ''}${misCitas()}${ver ? semana(ds) : ''}</div>`
   },
   disenos() {
     const usa = S.biz?.design, mio = GIROS.includes(giroAct()) ? giroAct() : ''
@@ -527,7 +529,7 @@ const panels = {
     return screen('Estadísticas', `<button class="fecha" data-a="mes">${ico('calendar-days', 19)}${fmtDay(m + '-01', { month: 'long', year: 'numeric' })}${ico('chevron-down', 18)}</button>
       <section class="card graf"><p>Ingresos de citas terminadas</p><b>${money(gana, cur())}</b>${vs(gana, va.filter(a => a.status === 'completed').reduce((s, a) => s + +a.price, 0))}${grafica(por(ok, a => +a.price), m, 'd')}</section>
       <section class="card graf"><p>Citas en este mes</p><b>${vivas.length}</b>${vs(hasta(vivas).length, va.filter(a => a.status !== 'cancelled').length)}${grafica(por(vivas, () => 1), m, 'n')}</section>
-      <section class="card totales">${ok.length ? `<div><span>Promedio por cita</span><b>${money(Math.round(gana / ok.length), cur())}</b></div>` : ''}<div><span>Terminadas</span><b>${ok.length}</b></div><div><span>Canceladas</span><b>${l.length - vivas.length}</b></div><div><span>No asistieron</span><b>${l.filter(a => a.status === 'no_show').length}</b></div></section>
+      <section class="card totales">${ok.length ? `<div><span>Promedio por cita</span><b>${money(Math.round(gana / ok.length), cur())}</b></div>` : ''}<div><span>Terminadas</span><b>${ok.length}</b></div><div><span>Canceladas</span><b>${l.length - vivas.length}</b></div>${l.some(a => a.status === 'cancelled' && +a.price) ? `<div><span>Cancelado, no cuenta en ingresos</span><b>${money(l.filter(a => a.status === 'cancelled').reduce((s, a) => s + +a.price, 0), cur())}</b></div>` : ''}<div><span>No asistieron</span><b>${l.filter(a => a.status === 'no_show').length}</b></div></section>
       ${topS.length ? `<section class="card graf"><p>Servicios más pedidos</p><ul class="bars">${topS.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b><i style="width:${c / mx * 100}%"></i></li>`).join('')}</ul></section>` : ''}<p class="hint out">Marca tus citas como terminadas para que cuenten en los ingresos.</p>`, '', 'est2')
   }),
   perfil: () => screen('Cuenta', `<div class="cta"><button class="card yo-c" data-go="datos" aria-label="Tus datos">${`<span class="av">${miFoto() ? `<img src="${esc(miFoto())}" alt="">` : esc(S.user.email[0].toUpperCase())}</span>`}<b>${esc(S.user.email)}</b>${ico('chevron-right', 20)}</button>
@@ -640,11 +642,11 @@ function apptSheet(id) {
   const c = S.clients.find(x => x.id === a.client_id), day = fmtDay(dayKey(a.starts_at, tz())), t = time(a.starts_at, tz()), b = (s, n, k = '') => `<button class="btn ${k}" data-a="status" data-id="${a.id}" data-s="${s}">${n}</button>`
   const nom = a.client_name.split(' ')[0]
   const va = LIVE.includes(a.status), llego = dayKey(a.starts_at, tz()) <= today(), mover = `<button class="btn line" data-a="mover" data-id="${a.id}">Cambiar hora</button>`
-  const msg = a.status === 'cancelled' ? [`Hola ${nom}, tu cita de ${a.service_name} del ${baja(day)} a las ${t} quedó cancelada.`, S.biz.active && `Si quieres otra hora, reserva aquí: ${link()}`].filter(Boolean).map(T).join(' ')
+  const msg = a.status === 'cancelled' ? [`Hola ${nom}, tu cita de ${a.service_name} del ${baja(day)} a las ${t} quedó cancelada.`, S.biz.active && `Si quieres otra hora, reserva aquí: ${link()}&cita=${a.token}`].filter(Boolean).map(T).join(' ')
     : a.status === 'completed' ? `Hola ${nom}, gracias por tu visita a ${S.biz.name}.` : a.status === 'no_show' ? [`Hola ${nom}, te esperábamos para tu cita de ${a.service_name}.`, S.biz.active && `Si quieres otra hora, reserva aquí: ${link()}`].filter(Boolean).map(T).join(' ')
     : a.status === 'pending' ? `Hola ${nom}, recibimos tu solicitud de ${a.service_name} para el ${baja(day)} a las ${t}.` : [`Hola ${nom}, te recordamos tu cita de ${a.service_name} el ${baja(day)} a las ${t} en ${S.biz.name}.`, `Para cambiarla o cancelarla: ${link()}&cita=${a.token}`, S.biz.lat != null && `Cómo llegar: ${mapsUrl(S.biz)}`].filter(Boolean).map(T).join(' ')
   const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`
-  sheet(`<div class="cita-t"><h2>${esc(a.client_name)}</h2>${badge(a.status)}</div><div class="card totales">${fila('Día', day)}${fila('Hora', `${t} a ${time(a.ends_at, tz())}`)}${fila('Servicio', esc(a.service_name))}${fila('Total', price(a.price, cur()))}</div>${a.notes ? `<p class="quote">${esc(a.notes)}</p>` : ''}
+  sheet(`<div class="cita-t"><h2>${esc(a.client_name)}</h2>${badge(a.status)}</div><div class="card totales">${fila('Día', day)}${fila('Hora', `${t} a ${time(a.ends_at, tz())}`)}${fila('Servicio', esc(a.service_name))}${fila(a.status === 'cancelled' ? 'No cuenta en tus ingresos' : 'Total', a.status === 'cancelled' ? `<s>${price(a.price, cur())}</s>` : price(a.price, cur()))}</div>${a.notes ? `<p class="quote">${esc(a.notes)}</p>` : ''}
     ${c && gano(c) && ['pending', 'confirmed', 'completed'].includes(a.status) ? `<p class="premio-l">${PIC.regalo}<span>Tiene premio: <b>${esc(premio())}</b></span></p>` : ''}<div class="stack">${c?.phone ? `<div class="duo"><a class="btn line" href="tel:+${digits(c.phone)}">${ico('phone', 19)}Llamar</a><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(c.phone, msg))}">${ico('message-circle', 19)}${a.status === 'confirmed' ? 'Recordar' : a.status === 'cancelled' ? 'Avisarle' : 'WhatsApp'}</a></div>` : ''}
     ${va && new Date(a.ends_at) < Date.now() || a.status === 'confirmed' && llego ? b('completed', 'Marcar como terminada') + `<div class="duo">${b('no_show', 'No asistió', 'line')}${mover}</div>${b('cancelled', 'Cancelar cita', 'line rojo')}` : va ? `${a.status === 'pending' ? b('confirmed', 'Confirmar cita') : ''}<div class="duo">${mover}${a.status === 'pending' ? b('cancelled', 'Rechazar', 'line rojo') : b('cancelled', 'Cancelar cita', 'line rojo')}</div>` : a.status === 'cancelled' ? b('confirmed', 'Volver a agendar', 'line') : b('confirmed', 'Volver a confirmada', 'line')}
     ${c ? `<button class="suelto" data-go="cliente/${c.id}">Ver cliente</button>` : ''}</div>`, 'Detalle de la cita')

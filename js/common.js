@@ -8,7 +8,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = 'f701dd4892'
+const V = '686f1d2391'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V
@@ -193,13 +193,14 @@ addEventListener('keydown', e => {
   if (e.shiftKey && (document.activeElement === f[0] || !f.includes(document.activeElement))) { e.preventDefault(); f.at(-1).focus() }
   else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus() }
 })
-export function confirmSheet(title, text, yes, danger = true, no = 'Volver') {
+export function confirmSheet(title, text, yes, danger = true, no = 'Volver', otra = '') {
   const b = $('.busy'); b?.classList.remove('busy') // mientras preguntas no está cargando nada
   return new Promise(res => {
-    const o = sheet(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="stack"><button class="btn ${danger ? 'danger' : ''}" data-yes>${esc(yes)}</button><button class="btn plain" data-no>${esc(no)}</button></div>`, title, 'cuadro')
+    const o = sheet(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="stack">${otra ? `<button class="btn" data-cambia>${esc(otra)}</button>` : ''}<button class="btn ${otra ? 'line' : danger ? 'danger' : ''}" data-yes>${esc(yes)}</button><button class="${otra ? 'txt' : 'btn plain'}" data-no>${esc(no)}</button></div>`, title, 'cuadro')
     const c = o.close; o.close = () => { c(); res(false) }
     $('.shade', o.el).onclick = o.close
     $('[data-yes]', o.el).onclick = () => { b?.classList.add('busy'); res(true); c() }
+    if (otra) $('[data-cambia]', o.el).onclick = () => { res('otra'); c() }
     $('[data-no]', o.el).onclick = o.close
   })
 }

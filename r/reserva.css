@@ -28,7 +28,7 @@ input,textarea,select{width:100%;min-height:50px;padding:12px 14px;border:1px so
 .btn.line,.btn.plain{background:none;color:var(--ink);border-color:var(--line);--spin:var(--ink)}.stack{display:grid;gap:10px;margin-top:20px}.mute{color:var(--mute)}
 .ok{display:grid;gap:12px;justify-items:center;text-align:center;padding-top:calc(48px + env(safe-area-inset-top))}.ok h1{font-size:30px}.ticket{width:100%;text-align:left;margin:10px 0}.ticket hr{width:100%;border:0;border-top:1px dashed var(--line);margin:12px 0}.st{font-weight:600;color:var(--mute);font-size:14px}
 .tick{width:84px;overflow:visible;fill:none;stroke:var(--on);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.tick *{stroke-dasharray:190;animation:draw .8s .1s cubic-bezier(.5,0,.2,1) both}.tick path{animation-delay:.45s}.tick circle{fill:var(--ac);stroke:none;animation:sale .5s cubic-bezier(.3,1.6,.5,1) both;transform-origin:center}@keyframes sale{from{transform:scale(0)}}@keyframes draw{from{stroke-dashoffset:190}to{stroke-dashoffset:0}}
-.two{display:flex;gap:20px;justify-content:center}.txt{min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:4px;--spin:var(--ink)}
+.two{display:flex;gap:20px;justify-content:center}.txt{min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:4px;--spin:var(--ink)}.stack .txt{justify-self:center}
 
 
 /* ---------- Páginas de negocio ---------- */

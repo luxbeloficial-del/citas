@@ -836,6 +836,21 @@ Ver la página del negocio | View the business page | Ver a página do negócio 
 Reservar otra cita | Book another appointment | Reservar outro horário | Prendre un autre rendez-vous
 Es una página de ejemplo. | This is a sample page. | É uma página de exemplo. | C’est une page d’exemple.
 Mi cita | My appointment | Meu horário | Mon rendez-vous
+Ya pasó | Past | Já passou | Passé
+Tu lugar quedó libre. Cuando quieras volver, agenda desde aquí. | Your spot is free now. Whenever you want to come back, book from here. | Seu lugar ficou livre. Quando quiser voltar, agende por aqui. | Votre place est libérée. Quand vous voudrez revenir, réservez ici.
+Por ahora {} no está recibiendo reservas en línea. | {} isn’t taking online bookings right now. | No momento {} não está recebendo reservas online. | {} ne prend pas de réservations en ligne pour le moment.
+Ese servicio ya no está disponible. Elige otro. | That service is no longer available. Choose another one. | Esse serviço não está mais disponível. Escolha outro. | Ce service n’est plus disponible. Choisissez-en un autre.
+Hola, soy {}. Te escribo por mi cita cancelada de {} el {} a las {t}. | Hi, I’m {}. I’m writing about my cancelled {} appointment on {} at {}. | Olá, sou {}. Escrevo sobre meu horário cancelado de {} em {} às {}. | Bonjour, je suis {}. Je vous écris pour mon rendez-vous annulé {} le {} à {}.
+Hola, soy {}. Tuve una cita de {} el {} a las {t}. | Hi, I’m {}. I had a {} appointment on {} at {}. | Olá, sou {}. Tive um horário de {} em {} às {}. | Bonjour, je suis {}. J’ai eu un rendez-vous {} le {} à {}.
+Puedes cambiarla de día, o cancelarla ahora y volver a agendar cuando tú quieras. | You can move it to another day, or cancel now and book again whenever you like. | Você pode mudar o dia, ou cancelar agora e agendar de novo quando quiser. | Vous pouvez changer de jour, ou annuler maintenant et reprendre rendez-vous quand vous voulez.
+Cambiar día u hora | Change day or time | Mudar dia ou hora | Changer le jour ou l’heure
+Dejarla como está | Keep it as is | Deixar como está | La garder telle quelle
+No cuenta en tus ingresos | Not counted in your income | Não conta na sua receita | Non compté dans vos revenus
+Cancelado, no cuenta en ingresos | Cancelled, not counted as income | Cancelado, não conta na receita | Annulé, non compté dans les revenus
+1 cancelada | 1 cancelled | 1 cancelado | 1 annulé
+{#} canceladas | {} cancelled | {} cancelados | {} annulés
+1 cancelada, {} que ya no cuentan | 1 cancelled, {} no longer counted | 1 cancelado, {} que não contam mais | 1 annulé, {} non comptés
+{#} canceladas, {} que ya no cuentan | {} cancelled, {} no longer counted | {} cancelados, {} que não contam mais | {} annulés, {} non comptés
 ¿Cancelar tu cita? | Cancel your appointment? | Cancelar seu horário? | Annuler votre rendez-vous ?
 Tu lugar quedará libre para otra persona. | Your spot will be free for someone else. | Seu lugar ficará livre para outra pessoa. | Votre place sera libérée pour quelqu’un d’autre.
 Escribe tu nombre. | Enter your name. | Digite seu nome. | Saisissez votre nom.
