@@ -11,7 +11,7 @@ for (const f of filas) {
   if (f.length !== 4 || f.some(x => !x || n(x) !== n(f[0]))) { console.error('textos.txt, línea mal hecha:', f.join(' | ')); process.exit(1) }
   Object.keys(dic).forEach((l, i) => { dic[l][f[0]] = f[i + 1] })
 }
-const DE_ENTRADA = { 'index.html': ['Iniciar sesión', 'Crea tu página de citas y recibe reservas en un solo lugar', 'Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas.', 'Comenzar', 'Luxbel: agenda de citas y reservas'], 'r/index.html': ['Reservar cita'] }
+const DE_ENTRADA = { 'index.html': ['Iniciar sesión', 'Crea tu página de citas y recibe reservas en un solo lugar', 'Para salones, barberías, uñas, spas, consultorios, gimnasios y todo negocio que trabaja con cita.', 'Comenzar', 'Luxbel: agenda de citas y reservas'], 'r/index.html': ['Reservar cita'] }
 const AVISOS = ['Cargando…', 'Cargando de nuevo…', 'Reintentar', 'Intentar de nuevo', 'Algo falló al abrir.', 'Está tardando más de lo normal.']
 const inicio = p => { const t = Object.fromEntries(Object.entries(dic).map(([l, d]) => [l, Object.fromEntries([...DE_ENTRADA[p], ...AVISOS].map(k => { if (!d[k]) throw new Error('Falta en textos.txt: ' + k); return [k, d[k]] }))])); return lee('herramientas/idioma.inline.js').toString().trim().replace('/*T*/{}', () => '(' + JSON.stringify(t) + ')').replace('/*B*/', p[0] === 'r' ? '../' : '') }
 const IDI = Object.fromEntries(Object.entries(dic).map(([l, d]) => [`js/idiomas/${l}.js`, `// NO EDITAR: sale de herramientas/textos.txt\nwindow.DIC=${JSON.stringify(d)}\n`]))

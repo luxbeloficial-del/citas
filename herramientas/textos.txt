@@ -2,7 +2,28 @@
 # --- Portada y acceso
 Iniciar sesión | Log in | Entrar | Connexion
 Crea tu página de citas y recibe reservas en un solo lugar | Create your booking page and take appointments in one place | Crie sua página de agendamentos e receba reservas em um só lugar | Créez votre page de rendez-vous et recevez vos réservations au même endroit
-Agenda, clientes y reservas en línea para salones de belleza, uñas, barberías, spas y estilistas. | Calendar, clients and online booking for beauty salons, nail studios, barbershops, spas and stylists. | Agenda, clientes e reservas online para salões de beleza, unhas, barbearias, spas e cabeleireiros. | Agenda, clients et réservation en ligne pour salons de beauté, ongleries, barbiers, spas et coiffeurs.
+Para salones, barberías, uñas, spas, consultorios, gimnasios y todo negocio que trabaja con cita. | For salons, barbershops, nail studios, spas, clinics, gyms and any business that works by appointment. | Para salões, barbearias, unhas, spas, consultórios, academias e todo negócio que atende com hora marcada. | Pour salons, barbiers, ongleries, spas, cabinets, salles de sport et tout commerce qui travaille sur rendez-vous.
+Abres la app y lo primero que ves es tu página | Open the app and your page is the first thing you see | Você abre o app e a primeira coisa que vê é sua página | Ouvrez l’app : la première chose que vous voyez, c’est votre page
+Tal como la ven tus clientes. Lo demás está en el menú de las rayitas. | Just as your clients see it. Everything else is in the menu. | Do jeito que seus clientes veem. O resto está no menu. | Telle que vos clients la voient. Le reste se trouve dans le menu.
+Cámbiala cuando quieras | Change it anytime | Mude quando quiser | Changez-la quand vous voulez
+Otro diseño, tus fotos, tus precios. Se actualiza al momento y tu link sigue igual. | A new design, your photos, your prices. It updates right away and your link stays the same. | Outro modelo, suas fotos, seus preços. Atualiza na hora e seu link continua igual. | Un autre modèle, vos photos, vos prix. Tout se met à jour aussitôt et votre lien ne change pas.
+Compártela en un toque | Share it in one tap | Compartilhe com um toque | Partagez-la en un geste
+Mándala por WhatsApp, ponla en Instagram o imprime tu código QR. | Send it on WhatsApp, add it to Instagram or print your QR code. | Mande pelo WhatsApp, coloque no Instagram ou imprima seu QR code. | Envoyez-la sur WhatsApp, ajoutez-la à Instagram ou imprimez votre code QR.
+Tus clientes reservan solos | Your clients book on their own | Seus clientes reservam sozinhos | Vos clients réservent tout seuls
+Eligen servicio, día y hora, sin descargar nada ni crear una cuenta. | They choose a service, day and time, with nothing to download and no account. | Escolhem serviço, dia e hora, sem baixar nada nem criar conta. | Ils choisissent le service, le jour et l’heure, sans rien télécharger ni créer de compte.
+La página de un negocio dentro de la app | A business page inside the app | A página de um negócio dentro do app | La page d’un commerce dans l’app
+El menú con todas las opciones | The menu with all the options | O menu com todas as opções | Le menu avec toutes les options
+Busca tu giro y mira cómo quedaría | Find your type of business and see how it would look | Encontre seu ramo e veja como ficaria | Trouvez votre métier et voyez le résultat
+{#} diseños hechos por giro. Toca uno para abrirlo completo. | {} designs made for each kind of business. Tap one to open it in full. | {} modelos feitos por ramo. Toque em um para abrir completo. | {} modèles conçus par métier. Touchez-en un pour l’ouvrir en entier.
+Giros | Business types | Ramos | Métiers
+Por confirmar, a la vista | Pending bookings in plain sight | A confirmar, à vista | À confirmer, bien visible
+El menú te dice cuántas citas esperan tu respuesta. | The menu tells you how many appointments are waiting for your reply. | O menu mostra quantos agendamentos esperam sua resposta. | Le menu indique combien de rendez-vous attendent votre réponse.
+Y agrega tus servicios, precios y horario. | Then add your services, prices and hours. | E adicione seus serviços, preços e horário. | Puis ajoutez vos services, prix et horaires.
+¿Puedo cambiar el diseño después? | Can I change the design later? | Posso mudar o modelo depois? | Puis-je changer de modèle plus tard ?
+Sí, las veces que quieras. Tus citas, tus clientes y tu link se quedan igual. | Yes, as many times as you like. Your appointments, clients and link stay the same. | Sim, quantas vezes quiser. Seus agendamentos, clientes e link continuam iguais. | Oui, autant de fois que vous voulez. Vos rendez-vous, vos clients et votre lien ne changent pas.
+Tu página puede quedar lista hoy | Your page can be ready today | Sua página pode ficar pronta hoje | Votre page peut être prête aujourd’hui
+Crea tu cuenta, elige tu diseño y comparte tu link. | Create your account, choose your design and share your link. | Crie sua conta, escolha seu modelo e compartilhe seu link. | Créez votre compte, choisissez votre modèle et partagez votre lien.
+Página, agenda y reservas para negocios que trabajan con cita | Page, calendar and booking for businesses that work by appointment | Página, agenda e reservas para negócios que atendem com hora marcada | Page, agenda et réservations pour les commerces sur rendez-vous
 Comenzar | Get started | Começar | Commencer
 Ver cómo funciona | See how it works | Ver como funciona | Voir comment ça marche
 Luxbel: agenda de citas y reservas | Luxbel: appointments and booking | Luxbel: agenda e reservas | Luxbel : rendez-vous et réservations
@@ -20,14 +41,10 @@ Sí. Es la misma cuenta y todo se actualiza en los dos. | Yes. It’s the same a
 Bloqueas esos días y nadie puede reservar. También puedes pausar tu página cuando quieras. | You block those days and nobody can book. You can also pause your page whenever you want. | Você bloqueia esses dias e ninguém consegue reservar. Também dá para pausar sua página quando quiser. | Vous bloquez ces jours et personne ne peut réserver. Vous pouvez aussi mettre votre page en pause quand vous voulez.
 Tu día completo, sin libreta ni mensajes perdidos | Your whole day, with no notebook or lost messages | Seu dia completo, sem caderno nem mensagens perdidas | Toute votre journée, sans carnet ni messages perdus
 Cada reserva cae en su hora. Ves quién sigue, qué servicio pidió y cuánto llevas en el día. | Every booking lands in its slot. See who’s next, what they asked for and how much you’ve made today. | Cada reserva cai no seu horário. Você vê quem é o próximo, o que pediu e quanto já fez no dia. | Chaque réservation se place à son heure. Vous voyez qui suit, ce qu’il a demandé et combien vous avez gagné.
-Reservan a cualquier hora | They book at any hour | Reservam a qualquer hora | On réserve à toute heure
-Tus clientes eligen servicio, día y hora desde tu link. No tienen que crear una cuenta. | Your clients choose a service, day and time from your link. No account needed. | Seus clientes escolhem serviço, dia e hora pelo seu link. Não precisam criar conta. | Vos clients choisissent le service, le jour et l’heure depuis votre lien. Sans créer de compte.
 Nadie se encima | No double bookings | Ninguém se sobrepõe | Aucun doublon
 En cuanto alguien toma una hora, deja de aparecer para los demás. | As soon as someone takes a time, it disappears for everyone else. | Assim que alguém pega um horário, ele some para os outros. | Dès que quelqu’un prend un horaire, il disparaît pour les autres.
 Tú pones las reglas | You set the rules | Você define as regras | Vous fixez les règles
 Horario, días libres, anticipación y si confirmas cada cita o se confirma sola. | Hours, days off, notice, and whether you confirm each booking or it confirms itself. | Horário, folgas, antecedência e se você confirma cada reserva ou se ela se confirma sozinha. | Horaires, jours de congé, délai, et confirmation manuelle ou automatique.
-Una página que sí parece tu negocio | A page that really looks like your business | Uma página com a cara do seu negócio | Une page qui ressemble vraiment à votre commerce
-{#} diseños hechos por giro. Pones tus fotos y tus servicios, y ya está lista para compartir. | {} designs made for each kind of business. Add your photos and services, and it’s ready to share. | {} modelos feitos por ramo. Coloque suas fotos e serviços e já pode compartilhar. | {} modèles conçus par métier. Ajoutez vos photos et vos services, et elle est prête à partager.
 Clientes que regresan | Clients who come back | Clientes que voltam | Des clients qui reviennent
 Se guardan solos cuando reservan, con su historial y lo que han gastado. | They’re saved automatically when they book, with their history and what they’ve spent. | São salvos sozinhos quando reservam, com histórico e quanto gastaram. | Ils s’enregistrent tout seuls quand ils réservent, avec leur historique et leurs dépenses.
 Eliges cuántas visitas y qué premio. Cada cita terminada suma una. | You choose how many visits and which reward. Each completed appointment adds one. | Você escolhe quantas visitas e qual prêmio. Cada atendimento concluído soma uma. | Vous choisissez le nombre de visites et la récompense. Chaque rendez-vous terminé en ajoute une.
@@ -36,17 +53,12 @@ Mándales su recordatorio o avísales que ya ganaron su premio. | Send them a re
 Números claros | Clear numbers | Números claros | Des chiffres clairs
 Ingresos del mes, citas y los servicios que más te piden. | Monthly income, appointments and your most requested services. | Receita do mês, atendimentos e os serviços mais pedidos. | Revenus du mois, rendez-vous et services les plus demandés.
 Lista en tres pasos | Ready in three steps | Pronta em três passos | Prête en trois étapes
-Cuéntanos de tu negocio | Tell us about your business | Conte sobre seu negócio | Parlez-nous de votre commerce
-Tus servicios, tus precios y tu horario. | Your services, prices and hours. | Seus serviços, preços e horários. | Vos services, vos prix et vos horaires.
 Elige tu diseño | Choose your design | Escolha seu modelo | Choisissez votre modèle
 Solo ves los que van con tu giro. | You only see the ones that fit your business. | Você só vê os que combinam com seu ramo. | Vous ne voyez que ceux de votre métier.
 Comparte tu link | Share your link | Compartilhe seu link | Partagez votre lien
 En WhatsApp, en Instagram o con tu código QR. | On WhatsApp, Instagram or with your QR code. | No WhatsApp, no Instagram ou com seu QR code. | Sur WhatsApp, Instagram ou avec votre code QR.
 Preguntas frecuentes | Frequently asked questions | Perguntas frequentes | Questions fréquentes
-Abre tu agenda hoy | Open your calendar today | Abra sua agenda hoje | Ouvrez votre agenda aujourd’hui
-Crea tu cuenta, llena tus datos y comparte tu link. | Create your account, fill in your details and share your link. | Crie sua conta, preencha seus dados e compartilhe seu link. | Créez votre compte, remplissez vos informations et partagez votre lien.
 Crear mi cuenta | Create my account | Criar minha conta | Créer mon compte
-Citas y reservas para negocios de belleza y bienestar | Appointments and booking for beauty and wellness businesses | Agendamentos e reservas para negócios de beleza e bem-estar | Rendez-vous et réservations pour la beauté et le bien-être
 ¡Bienvenido! Inicia sesión para continuar. | Welcome! Log in to continue. | Boas-vindas! Entre para continuar. | Connectez-vous pour continuer.
 ¿No tienes cuenta? | Don’t have an account? | Não tem conta? | Pas encore de compte ?
 Crear cuenta | Create account | Criar conta | Créer un compte
