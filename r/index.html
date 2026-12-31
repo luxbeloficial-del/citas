@@ -28,7 +28,7 @@ var t=({"en":{"Reservar cita":"Book appointment","Cargando…":"Loading…","Car
 w.trae1=function(q){var i=document.createTreeWalker(document.querySelector(q),4),x;while(x=i.nextNode())if(t[x.data])x.data=t[x.data]}
 if(l!='es'){document.documentElement.lang=w.IDI.loc;document.title=w.tr(document.title);document.write('<script defer src="../js/idiomas/'+l+'.js"><\/script>')}})(window);/*FIN*/
 // Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
-(function(){var w=window,d=document,yendo;w.V='90b4b6ac8c'
+(function(){var w=window,d=document,yendo;w.V='f9e65c3910'
 w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=w.tr(t);if(b){var x=d.createElement('button');x.textContent=w.tr(b);x.onclick=f||function(){location.reload()};a.appendChild(x)}}
 function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
 w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Cargando de nuevo…','Reintentar');baja()}
@@ -67,11 +67,11 @@ html{color-scheme:only light}body{margin:0}.esq{height:100vh;height:100dvh;overf
 <body data-d="belleza">
 <main id="page" aria-live="polite"><div class="esq" role="status" aria-label="Cargando"><i></i><i></i><i></i><i></i></div></main>
 <noscript>Activa JavaScript para reservar tu cita.</noscript>
-<link rel="stylesheet" href="../css/base.css?v=90b4b6ac8c">
-<link rel="stylesheet" href="../css/designs.css?v=90b4b6ac8c">
-<link rel="stylesheet" href="reserva.css?v=90b4b6ac8c">
-<link rel="stylesheet" href="movil.css?v=90b4b6ac8c">
-<link rel="stylesheet" href="pg.css?v=90b4b6ac8c">
+<link rel="stylesheet" href="../css/base.css?v=f9e65c3910">
+<link rel="stylesheet" href="../css/designs.css?v=f9e65c3910">
+<link rel="stylesheet" href="reserva.css?v=f9e65c3910">
+<link rel="stylesheet" href="movil.css?v=f9e65c3910">
+<link rel="stylesheet" href="pg.css?v=f9e65c3910">
 <script type="module" src="reserva.js"></script>
 </body>
 </html>

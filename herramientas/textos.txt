@@ -570,7 +570,9 @@ Se puede reservar hasta | Bookings open up to | Dá para reservar até | Réserv
 1 mes antes | 1 month ahead | 1 mês antes | 1 mois avant
 Mes y medio antes | 6 weeks ahead | Um mês e meio antes | 6 semaines avant
 {#} meses antes | {} months ahead | {} meses antes | {} mois avant
-Mostrar horas cada | Show times every | Mostrar horários a cada | Afficher un horaire toutes les
+Cada cuánto ofreces horarios | How often you offer times | Intervalo entre horários | Intervalle entre les horaires
+Tu cliente podrá escoger: | Your client can choose: | Seu cliente poderá escolher: | Votre client pourra choisir :
+No cambia lo que dura la cita: eso se pone en cada servicio. | This doesn’t change how long the appointment lasts: you set that in each service. | Não muda a duração do atendimento: isso se define em cada serviço. | Cela ne change pas la durée du rendez-vous : elle se règle dans chaque service.
 Cambios y cancelaciones | Changes and cancellations | Mudanças e cancelamentos | Modifications et annulations
 Cancelar o cambiar en línea | Cancel or change online | Cancelar ou mudar online | Annuler ou modifier en ligne
 Hasta que empiece la cita | Until the appointment starts | Até o atendimento começar | Jusqu’au début du rendez-vous

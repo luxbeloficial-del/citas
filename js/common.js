@@ -8,7 +8,7 @@ const URL_SB = 'https://ertycamsmzpguksirvet.supabase.co'
 const KEY_SB = 'sb_publishable_5Rb_98RbnAjVsPBi9IUhDg_0qS9pZmA'
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 // Si el celular guardó una portada de otra versión que este código, se baja todo de nuevo una sola vez y se recarga
-const V = '90b4b6ac8c'
+const V = 'f9e65c3910'
 if (window.V !== V) try {
   if (sessionStorage.version !== V) {
     sessionStorage.version = V

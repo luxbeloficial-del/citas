@@ -199,6 +199,8 @@ const letras = n => `<span class="av le" aria-hidden="true">${esc(initials(n))}<
 const avatar = (n, img) => `<span class="av">${img ? `<img src="${esc(img)}" alt="">` : esc(initials(n))}</span>`
 // Casilla: el nombre va adentro y sube al escribir
 const field = (id, label, input, hint = '') => `<div class="field"><div class="cp">${input.replace(/<(input|textarea)(?![^>]*placeholder)/, '<$1 placeholder=" "').replace('aria-label="@"', `aria-label="${label}"`)}<label for="${id}">${label}</label></div>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`
+// Ejemplo de lo que verá el cliente según cada cuánto se ofrecen horarios
+const horasEj = p => `<span>Tu cliente podrá escoger:</span> <b>${[0, 1, 2, 3].map(i => 600 + i * (p || 30)).filter(m => m <= 720).map(hora24).join(', ')}…</b><br><span>No cambia lo que dura la cita: eso se pone en cada servicio.</span>`
 const grupo = (t, html) => `<h3>${t}</h3><div class="card cc">${html}</div>`
 const badge = s => `<span class="badge ${s}">${STATUS[s]}</span>`
 const row = (icon, title, sub, act, val = '') => `<button class="row" ${act}>${icon.startsWith('<') ? icon : ico(icon)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${val ? `<em>${val}</em>` : ''}${ico('chevron-right', 18)}</button>`
@@ -487,7 +489,7 @@ const panels = {
       ${grupo('Al reservar', field('r-c', 'Cuando alguien reserva', select('r-c', 'auto', [[1, 'Se confirma sola'], [0, 'Yo confirmo cada cita']], b.auto_confirm ? 1 : 0))
       + field('r-n', 'Anticipación mínima', select('r-n', 'min_notice_hours', [[0, 'Sin mínimo'], [1, '1 hora'], [2, '2 horas'], [4, '4 horas'], [12, '12 horas'], [24, '1 día'], [48, '2 días']], b.min_notice_hours))
       + field('r-d', 'Se puede reservar hasta', select('r-d', 'max_days_ahead', [[7, '1 semana antes'], [15, '15 días antes'], [30, '1 mes antes'], [45, 'Mes y medio antes'], [60, '2 meses antes'], [90, '3 meses antes']], b.max_days_ahead))
-      + field('r-s', 'Mostrar horas cada', select('r-s', 'slot_step', [10, 15, 20, 30, 60].map(m => [m, dur(m)]), b.slot_step)))}
+      + field('r-s', 'Cada cuánto ofreces horarios', select('r-s', 'slot_step', [10, 15, 20, 30, 60].map(m => [m, dur(m)]), b.slot_step), horasEj(b.slot_step)))}
       ${grupo('Cambios y cancelaciones', field('r-x', 'Cancelar o cambiar en línea', select('r-x', 'cancel_hours', [[0, 'Hasta que empiece la cita'], [2, 'Hasta 2 horas antes'], [6, 'Hasta 6 horas antes'], [12, 'Hasta 12 horas antes'], [24, 'Hasta 1 día antes'], [48, 'Hasta 2 días antes']], b.cancel_hours)))}
       ${grupo('Mensaje para tus clientes', field('r-p', 'Mensaje (opcional)', `<textarea id="r-p" name="policy" rows="3" maxlength="400">${esc(b.policy)}</textarea>`, 'Por ejemplo: llega 5 minutos antes de tu cita'))}
       <button class="btn" type="submit">Guardar reglas</button></form>`) }),
@@ -944,6 +946,7 @@ document.addEventListener('change', e => {
   if (t.id === 'yf' && t.files[0]) { const a = t.files[0]; t.value = ''; return busy(null, () => retoca(a, b => ponMia(b), true)) }
   if (t.id === 's-f' && t.files[0]) ponFoto(t.form, t.files[0])
   else if (t.dataset.hd) { hoursDraft[t.dataset.hd] = t.checked ? [['09:00', '18:00']] : []; $('#hrs').innerHTML = hoursRows(); $(`[data-hd="${t.dataset.hd}"]`).focus({ preventScroll: true }) }
+  else if (t.id === 'r-s') t.closest('.field').querySelector('.hint').innerHTML = horasEj(+t.value)
   else if (t.id === 'n-c') $('#n-new').hidden = !!t.value
   else if (['n-s', 'n-d', 'n-h'].includes(t.id)) { if (t.id === 'n-h') t.form.tocada = true; revisaHora(t.form, true) }
   else if (t.id === 'o-a') { const b = $('#o-b'); b.min = t.value; if (b.value < t.value) b.value = t.value }
