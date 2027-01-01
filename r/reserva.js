@@ -3,6 +3,7 @@ import { PLANTILLAS, sitio, ejemplo } from './plantillas.js'
 import { movil, vivir, fotoServicio } from './movil.js'
 import { kit, cabe } from './kit.js'
 import { mini } from './foto.js'
+import { ponGiro, EJ } from '../js/palabras.js'
 import { confeti } from '../js/mueve.js'
 
 const chico = matchMedia('(max-width:759px)')
@@ -42,7 +43,7 @@ async function start(n = 1) {
     if (B.lat != null) B.address ||= 'Ubicación en el mapa'
     suyo(B.description, B.address === 'Ubicación en el mapa' ? '' : B.address, B.policy, B.instagram); for (const s of B.services) suyo(s.name, s.description)
     D = DESIGNS.find(d => d.id === forced) || DESIGNS.find(d => d.id === B.design) || DESIGNS.find(d => d.id === designFor(B.category))
-    dz = D.estilo; if (D.propio && !M) await carga(D); giro = demo ? D.g : giroDe(B.category)
+    dz = D.estilo; if (D.propio && !M) await carga(D); giro = demo ? D.g : giroDe(B.category); ponGiro(giro)
     if (forced && !B.services.length) B.services = ejemplo(dz, giro).services
     if (forced && !B.hours.length) B.hours = ejemplo(dz, giro).hours
     document.body.dataset.d = D.id; if (!D.propio) loadFonts()
@@ -146,7 +147,7 @@ function details(back) {
     <form id="f" novalidate><label for="nm">Nombre y apellido</label><input id="nm" name="name" autocomplete="name" maxlength="80" value="${esc(form.name)}">
     <label for="ph">Teléfono</label>${telField('ph', form.phone, B.timezone)}
     <label for="em">Correo <span>(opcional)</span></label><input id="em" name="email" type="email" autocomplete="email" maxlength="120" value="${esc(form.email)}">
-    <label for="nt">¿Algo que debamos saber? <span>(opcional)</span></label><textarea id="nt" name="notes" rows="3" maxlength="500">${esc(form.notes)}</textarea>
+    <label for="nt">¿Algo que debamos saber? <span>(opcional)</span></label><textarea id="nt" name="notes" rows="3" maxlength="500" placeholder="${(EJ[giro] || EJ.Otro)[0]}">${esc(form.notes)}</textarea>
     <p class="err" id="err" role="alert"></p>
     <button class="btn" type="submit">${B.auto_confirm ? 'Reservar cita' : 'Pedir cita'}</button>
     ${B.policy ? `<p class="note">${esc(B.policy)}</p>` : ''}<p class="note">${reglaCambio()}</p>

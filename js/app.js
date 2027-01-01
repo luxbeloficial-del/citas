@@ -1,4 +1,5 @@
 import { APP, uid, malTel, sb, sinSenal, wait, esc, ico, $, $$, ask, say, toast, busy, sheet, closeSheets, confirmSheet, encima, capa, sinCapas, mapsUrl, copy, calm, DESIGNS, GIROS, designFor, COUNTRIES, guess, myTz, telField, readTel, wa, digits, DAYS, dayKey, time, addDays, weekday, fmtDay, hhmm, dur, money, price, initials, T, suyo, pinta, L, idiomaActual, listaIdiomas } from './common.js'
+import { ponGiro, EJ } from './palabras.js'
 import { auth, authClave, stopAuth, MARCA } from './auth.js'
 import { SUAVE, barra, bolitas, confeti } from './mueve.js'
 
@@ -28,6 +29,7 @@ async function load() {
 }
 // Lo que escribió el negocio y sus clientes no se traduce
 function ponSuyos() {
+  ponGiro(giroAct()) // clase, sesión, consulta… según el giro
   const b = S.biz
   if (b) suyo(b.name, b.description, b.address, b.policy, b.instagram, b.name.split(' ')[0])
   for (const s of S.services) suyo(s.name, s.description)
@@ -495,7 +497,7 @@ const panels = {
       + field('r-d', 'Se puede reservar hasta', select('r-d', 'max_days_ahead', [[7, '1 semana antes'], [15, '15 días antes'], [30, '1 mes antes'], [45, 'Mes y medio antes'], [60, '2 meses antes'], [90, '3 meses antes']], b.max_days_ahead))
       + field('r-s', 'Cada cuánto ofreces horarios', select('r-s', 'slot_step', [[0, 'Automático, según el servicio'], ...[10, 15, 20, 30, 60].map(m => [m, dur(m)])], b.slot_step), horasEj(b.slot_step)))}
       ${grupo('Cambios y cancelaciones', field('r-x', 'Cancelar o cambiar en línea', select('r-x', 'cancel_hours', [[0, 'Hasta que empiece la cita'], [2, 'Hasta 2 horas antes'], [6, 'Hasta 6 horas antes'], [12, 'Hasta 12 horas antes'], [24, 'Hasta 1 día antes'], [48, 'Hasta 2 días antes']], b.cancel_hours)))}
-      ${grupo('Mensaje para tus clientes', field('r-p', 'Mensaje (opcional)', `<textarea id="r-p" name="policy" rows="3" maxlength="400">${esc(b.policy)}</textarea>`, 'Por ejemplo: llega 5 minutos antes de tu cita'))}
+      ${grupo('Mensaje para tus clientes', field('r-p', 'Mensaje (opcional)', `<textarea id="r-p" name="policy" rows="3" maxlength="400">${esc(b.policy)}</textarea>`, (EJ[b.category] || EJ.Otro)[1]))}
       <button class="btn" type="submit">Guardar reglas</button></form>`) }),
   pagina: need('pagina', 'Mi página', 'pagina', () => S.biz.active ? screen('Compartir mi página', `<section class="card qr"><div id="qr"></div><a href="${esc(link())}" target="_blank" rel="noopener">${esc(link().replace(/^https?:\/\//, ''))}</a><button class="btn" data-a="share">Compartir mi página</button><button class="btn line" data-a="copy">Copiar link</button></section>
     <section class="card">${row('eye', 'Ver mi página', '', 'data-a="view"')}${row('palette', 'Diseño', '', 'data-go="disenos"', DESIGNS.find(d => d.id === S.biz.design)?.name || 'Sin elegir')}${row('camera', 'Fotos', '', 'data-go="fotos"', S.biz.photos?.length || '')}${row('qr-code', 'Descargar código QR', '', 'data-a="dlqr"')}</section><button class="suelto rojo" data-a="pause">Pausar mi página</button>`) : screen('Mi página', guide())),
@@ -669,7 +671,7 @@ function serviceSheet(id) {
   const fila = (n, sel) => `<div class="fs"><b>${n}</b><em class="${/value="0" selected/.test(sel) && n === 'Estado del servicio' ? 'no' : ''}">${sel.match(/ selected>([^<]*)/)?.[1] || ''}</em>${sel.replace('<select', '<select class="vh" tabindex="-1" aria-hidden="true"').replace('@', n)}${ico('chevron-right', 18)}</div>`
   alta('servicio', id, id ? 'Editar servicio' : 'Agregar servicio', `<div class="card est">${fila('Estado del servicio', select('s-v', 'active', [[1, 'Activo'], [0, 'Oculto']], s.active ? 1 : 0))}</div>
     <div class="dos"><label class="card sfoto" for="s-f"><span class="sf">${s.photo ? `<img src="${esc(fotoUrl(s.photo))}" alt="">` : `${PIC.imagen}<b>${ico('plus', 16)}Agregar foto</b>`}</span><input class="vh" id="s-f" name="foto" type="file" accept="image/*" aria-label="Foto del servicio"></label>
-    <div class="card nyp"><input id="s-n" name="name" maxlength="60" placeholder="Nombre" aria-label="Nombre" autocapitalize="sentences" autocomplete="off" value="${esc(s.name)}"><div><input id="s-p" name="price" inputmode="decimal" autocomplete="off" placeholder="Precio" aria-label="Precio" value="${s.price === '' ? '' : +s.price}"><small>${cur()}</small></div></div></div>
+    <div class="card nyp"><input id="s-n" name="name" maxlength="60" placeholder="${(EJ[S.biz.category] || EJ.Otro)[2] || 'Nombre'}" aria-label="Nombre" autocapitalize="sentences" autocomplete="off" value="${esc(s.name)}"><div><input id="s-p" name="price" inputmode="decimal" autocomplete="off" placeholder="Precio" aria-label="Precio" value="${s.price === '' ? '' : +s.price}"><small>${cur()}</small></div></div></div>
     <div class="fbs"><button type="button" data-a="albumserv">${PIC.imagen}${nAlbum()}</button><button type="button" data-a="editserv" ${s.photo ? '' : 'hidden'}>${ico('pencil', 17)}Editar foto</button></div>
     ${nota('s-t', s.description, 200, '', 'Agregar descripción', 'Descripción').replace('name="notes"', 'name="description"')}
     <h3>Tiempo</h3><div class="card">${fila('Duración', select('s-d', 'duration_min', [...new Set([...mins, s.duration_min])].sort((a, b) => a - b).map(m => [m, dur(m)]), s.duration_min))}${fila('Descanso después', select('s-b', 'buffer_min', [0, 5, 10, 15, 20, 30, 45, 60].map(m => [m, m ? dur(m) : 'Ninguno']), s.buffer_min))}</div>

@@ -46,7 +46,7 @@ export function sitio(B, id, demo, giro) {
   // La galería solo muestra fotos del propio negocio (o las de ejemplo en la demostración)
   const g = own.length > 1 ? own.slice(1) : demo && !ajeno ? (id === 'belleza' ? [5, 6, 7, 8] : [2, 3, 4, 5].filter(n => n <= N[id])).map(n => `../img/${id}-${n}.webp`) : []
   const galeria = t => g.length > 1 ? `<section class="galeria n${Math.min(g.length, 7)}"><h2>${t}</h2><div>${g.map(u => fotoDe(u, '', '40vw')).join('')}</div></section>` : ''
-  const pie = `<footer class="pie"><div><strong>${esc(B.name)}</strong>${contacto}</div><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p>${globo()}</footer><div class="fija">${cita('Reservar cita')}</div>`
+  const pie = `<footer class="pie"><div><strong>${esc(B.name)}</strong>${contacto}</div><p>${demo ? 'Página de ejemplo. El negocio, los precios y los datos son ficticios.' : `© ${new Date().getFullYear()} ${esc(B.name)}`}</p>${globo()}</footer><div class="fija">${cita(t.cta)}</div>`
   const foto2 = (n, cls) => ajeno && !own[n - 1] ? '' : foto(n, cls)
   return { t, foto2, B, src, foto, junto, abierto, turn, cita, nav, nombre, horas, contacto, mapa, antes, vacio, galeria, pie, p: s => price(s.price, B.currency), maps }
 }
@@ -87,5 +87,5 @@ export const PLANTILLAS = {
     <section class="tabla" id="servicios"><h2>Servicios</h2><div>${x.B.services.map(s => `<button data-svc="${esc(s.id)}"><span><b>${esc(s.name)}</b>${s.description ? `<small>${esc(s.description)}</small>` : ''}</span><span class="n"><b>${x.p(s)}</b><small>${dur(s.duration_min)}</small></span>${ico('chevron-right', 20)}</button>`).join('') || x.vacio}</div></section>
     <section class="prep">${x.foto2(2)}<div><h2>${x.t.antes}</h2>${x.antes}</div></section>
     ${x.B.photos?.length > 1 ? x.galeria(x.t.gal) : ''}
-    <section class="datos" id="horario"><div><h2>Horario de consulta</h2>${x.horas}</div><div><h2>Cómo llegar</h2>${x.contacto}</div></section>${x.mapa}${x.pie}</div>`
+    <section class="datos" id="horario"><div><h2>${x.t.menu === 'Consultas' ? 'Horario de consulta' : 'Horario'}</h2>${x.horas}</div><div><h2>Cómo llegar</h2>${x.contacto}</div></section>${x.mapa}${x.pie}</div>`
 }

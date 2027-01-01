@@ -31,7 +31,7 @@ if(l!='es'){document.documentElement.lang=w.IDI.loc;document.title=w.tr(document
 // Con sesión guardada se ve el esqueleto del panel; sin sesión, la bienvenida
 try{document.documentElement.className=/^#clave=/.test(location.hash)?'clave':localStorage.getItem('sb-ertycamsmzpguksirvet-auth-token')?'con':'sin'}catch(e){document.documentElement.className='sin'}
 // Vigila el arranque: si un archivo no baja o la señal es mala, avisa y vuelve a intentar. Nunca se queda en blanco.
-(function(){var w=window,d=document,yendo;w.V='f1c1466ff4'
+(function(){var w=window,d=document,yendo;w.V='a36c49303a'
 w.aviso=function(t,b,f){var a=d.getElementById('aviso');if(!t)return a&&a.remove();if(!d.body)return setTimeout(function(){w.aviso(t,b,f)},50);if(!a){a=d.createElement('div');a.id='aviso';a.setAttribute('role','status');d.body.appendChild(a)}a.textContent=w.tr(t);if(b){var x=d.createElement('button');x.textContent=w.tr(b);x.onclick=f||function(){location.reload()};a.appendChild(x)}}
 function baja(){if(w.__ok)return;var l=[].slice.call(d.querySelectorAll('script[src],link[rel=modulepreload]:not([data-d]),body>link[rel=stylesheet]:not([data-d])')).map(function(e){return e.src||e.href}).filter(function(u){return u.indexOf(location.origin)==0});Promise.all(l.map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(){if(w.__ok)return;var n=0;try{n=+sessionStorage.re||0;sessionStorage.re=n+1}catch(e){n=9}if(n<2)location.reload();else w.aviso('Algo falló al abrir.','Intentar de nuevo')},function(){setTimeout(baja,4000)})}
 w.falla=function(){if(w.__ok||yendo)return;yendo=1;w.aviso('Cargando de nuevo…','Reintentar');baja()}
@@ -65,6 +65,9 @@ html{color-scheme:only light;background:#fff}
 #aviso{position:fixed;z-index:95;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;min-height:44px;border-radius:22px;background:#242424;color:#fff;font:500 15px/1.3 Instrument,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}#aviso{animation:up .4s both;animation-name:sube}@keyframes sube{from{opacity:0}}.sin .welcome~#aviso,.sin:has(.welcome) #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top))}#aviso button{flex:none;border:0;background:none;color:#a9c8ff;font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
 </style>
 <link rel="modulepreload" href="js/common.js">
+<link rel="modulepreload" href="js/idioma.js">
+<link rel="modulepreload" href="js/palabras.js">
+<link rel="modulepreload" href="js/idiomas/base.js">
 <link rel="modulepreload" href="js/icons.js">
 <link rel="modulepreload" href="js/disenos.js">
 <link rel="modulepreload" href="js/auth.js">
@@ -80,9 +83,9 @@ html{color-scheme:only light;background:#fff}
 import { pasarela } from './js/mueve.js'
 const p = document.querySelector('.sin .pasarela'); if (p && !p.firstChild) pasarela(p)
 </script>
-<link rel="stylesheet" href="css/base.css?v=f1c1466ff4">
-<link rel="stylesheet" href="css/app.css?v=f1c1466ff4">
+<link rel="stylesheet" href="css/base.css?v=a36c49303a">
+<link rel="stylesheet" href="css/app.css?v=a36c49303a">
 <script defer src="vendor/supabase.js"></script>
-<script type="module" src="js/app.js?v=f1c1466ff4"></script>
+<script type="module" src="js/app.js?v=a36c49303a"></script>
 </body>
 </html>

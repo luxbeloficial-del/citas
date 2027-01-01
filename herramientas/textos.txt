@@ -1174,3 +1174,34 @@ Fichas | Cards | Fichas | Fiches
 Vale por un baño | Bath voucher | Vale-banho | Bon pour un bain
 Pasto | Grass | Grama | Pelouse
 Bigote | Whiskers | Bigode | Moustaches
+# --- Ejemplos de cada giro
+Por ejemplo: el estilo de corte que buscas | For example: the haircut style you want | Por exemplo: o estilo de corte que você quer | Par exemple : le style de coupe que vous voulez
+Por ejemplo: te esperamos hasta 10 minutos después de tu hora | For example: we hold your spot for up to 10 minutes | Por exemplo: esperamos até 10 minutos depois do seu horário | Par exemple : nous vous attendons jusqu’à 10 minutes après l’heure
+Ej. Corte y barba | E.g. Haircut and beard | Ex.: Corte e barba | Ex. : Coupe et barbe
+Por ejemplo: el largo de tu cabello o el look que buscas | For example: your hair length or the look you want | Por exemplo: o comprimento do seu cabelo ou o visual que você quer | Par exemple : la longueur de vos cheveux ou le look que vous voulez
+Por ejemplo: si vienes por color, trae el cabello seco y sin productos | For example: if you’re coming for color, arrive with dry, product-free hair | Por exemplo: se for fazer cor, venha com o cabelo seco e sem produtos | Par exemple : pour une couleur, venez cheveux secs et sans produit
+Ej. Corte y secado | E.g. Cut and blow-dry | Ex.: Corte e escova | Ex. : Coupe et brushing
+Por ejemplo: si traes gel o acrílico, o el diseño que quieres | For example: if you have gel or acrylic on, or the design you want | Por exemplo: se está com gel ou acrílico, ou o desenho que quer | Par exemple : si vous avez du gel ou de l’acrylique, ou le motif souhaité
+Por ejemplo: si traes gel de otro lugar, avísanos para apartar tiempo de retiro | For example: if you have gel from elsewhere, tell us so we save time to remove it | Por exemplo: se está com gel de outro lugar, avise para reservarmos tempo de remoção | Par exemple : si vous avez du gel posé ailleurs, dites-le-nous pour prévoir la dépose
+Ej. Manicure en gel | E.g. Gel manicure | Ex.: Manicure em gel | Ex. : Manucure gel
+Por ejemplo: alergias o tratamientos recientes | For example: allergies or recent treatments | Por exemplo: alergias ou tratamentos recentes | Par exemple : allergies ou soins récents
+Por ejemplo: llega sin maquillaje a los tratamientos faciales | For example: come without makeup for facial treatments | Por exemplo: venha sem maquiagem para os tratamentos faciais | Par exemple : venez sans maquillage pour les soins du visage
+Ej. Limpieza facial | E.g. Facial cleansing | Ex.: Limpeza de pele | Ex. : Nettoyage du visage
+Por ejemplo: una lesión, embarazo o la presión que prefieres | For example: an injury, pregnancy or the pressure you prefer | Por exemplo: uma lesão, gravidez ou a pressão que prefere | Par exemple : une blessure, une grossesse ou la pression souhaitée
+Por ejemplo: llega 15 minutos antes para relajarte | For example: arrive 15 minutes early to relax | Por exemplo: chegue 15 minutos antes para relaxar | Par exemple : arrivez 15 minutes avant pour vous détendre
+Ej. Masaje relajante | E.g. Relaxing massage | Ex.: Massagem relaxante | Ex. : Massage relaxant
+Por ejemplo: el motivo de tu consulta | For example: the reason for your visit | Por exemplo: o motivo da sua consulta | Par exemple : le motif de votre consultation
+Por ejemplo: trae tus estudios recientes | For example: bring your recent test results | Por exemplo: traga seus exames recentes | Par exemple : apportez vos examens récents
+Ej. Consulta general | E.g. General consultation | Ex.: Consulta geral | Ex. : Consultation générale
+Por ejemplo: tu idea, el tamaño y en qué parte del cuerpo | For example: your idea, the size and where on your body | Por exemplo: sua ideia, o tamanho e em que parte do corpo | Par exemple : votre idée, la taille et l’endroit du corps
+Por ejemplo: come bien antes de venir y trae identificación | For example: eat well beforehand and bring ID | Por exemplo: coma bem antes de vir e traga um documento | Par exemple : mangez bien avant de venir et apportez une pièce d’identité
+Ej. Tatuaje chico | E.g. Small tattoo | Ex.: Tatuagem pequena | Ex. : Petit tatouage
+Por ejemplo: tu meta o si tienes una lesión | For example: your goal or if you have an injury | Por exemplo: sua meta ou se tem alguma lesão | Par exemple : votre objectif ou si vous avez une blessure
+Por ejemplo: trae toalla y agua | For example: bring a towel and water | Por exemplo: traga toalha e água | Par exemple : apportez une serviette et de l’eau
+Ej. Sesión personal | E.g. Personal session | Ex.: Sessão individual | Ex. : Séance individuelle
+Por ejemplo: tu nivel o si es tu primera vez | For example: your level or if it’s your first time | Por exemplo: seu nível ou se é sua primeira vez | Par exemple : votre niveau ou si c’est votre première fois
+Por ejemplo: trae ropa cómoda | For example: wear comfortable clothes | Por exemplo: venha com roupa confortável | Par exemple : venez en tenue confortable
+Ej. Clase muestra | E.g. Trial class | Ex.: Aula experimental | Ex. : Cours d’essai
+Por ejemplo: el nombre, la raza y la edad de tu mascota | For example: your pet’s name, breed and age | Por exemplo: o nome, a raça e a idade do seu pet | Par exemple : le nom, la race et l’âge de votre animal
+Por ejemplo: trae su cartilla de vacunación y su correa | For example: bring their vaccination record and leash | Por exemplo: traga a carteira de vacinação e a guia | Par exemple : apportez son carnet de vaccination et sa laisse
+Ej. Baño y corte | E.g. Bath and haircut | Ex.: Banho e tosa | Ex. : Bain et coupe

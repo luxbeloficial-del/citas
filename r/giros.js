@@ -31,6 +31,6 @@ export const TEMA = {
   'Tatuajes': [[/boceto|asesor|dise/, 'tat8'], [/chico|peque|l[ií]nea|mini/, 'tat7'], [/mediano/, 'tat14'], [/larga|grande|espalda|manga/, 'tat2'], [/retoque|tatua/, 'tat5']],
   'Entrenamiento': [[/primera|valorac|medida|avance/, 'gym1'], [/personal|privad/, 'gym5'], [/grupo|funcional/, 'gym18'], [/pareja/, 'gym8'], [/fuerza|pesas/, 'gym2'], [/yoga/, 'gym11']],
   'Clases': [[/yoga/, 'gym11'], [/pilates/, 'gym7'], [/movilidad|estira/, 'gym3'], [/zumba|baile|aer[oó]bic/, 'gym18'], [/muestra|grupo/, 'spa24'], [/privada|personal/, 'gym12']],
-  'Mascotas': [[/ba[ñn]o y corte|corte.*(pelo|raza)|grooming|est[eé]tica/, 'mas8'], [/ba[ñn]o/, 'mas1'], [/consulta|veterin|vacuna|gato/, 'mas14'], [/perro|paseo|guarder/, 'mas11']],
+  'Mascotas': [[/gat[oa]/, 'mas14'], [/ba[ñn]o y corte|corte.*(pelo|raza)|grooming|est[eé]tica/, 'mas8'], [/ba[ñn]o/, 'mas1'], [/consulta|veterin|vacuna|gato/, 'mas14'], [/perro|paseo|guarder/, 'mas11']],
   'Otro': []
 }
